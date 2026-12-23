@@ -6,7 +6,7 @@ Un logiciel gratuit qui vérifie la santé d'un PC Windows, explique ce qui ne v
 
 ## Ce qu'il fait
 
-- **Diagnostic complet en 5 étapes :** virus, état du PC, Internet et mises à jour, fichiers inutiles, puis un plan d'action où tu coches ce que tu veux faire. À la fin, une note sur 100 et un rapport.
+- **Diagnostic complet en 5 étapes :** virus, état du PC, Internet et mises à jour, fichiers inutiles, puis un plan d'action où tu coches ce que tu veux faire. À la fin, une note sur 100 et un rapport : ce qui est à traiter vient en premier, avec un bouton qui ouvre directement le bon réglage, le bon fichier ou le bon site.
 - **Mises à jour :** logiciels, Windows et pilotes, classés par importance.
 - **Applications :** désinstallation propre et gestion des tâches planifiées.
 - **Doublons :** fichiers en double, gros fichiers oubliés, restes de logiciels.
@@ -16,12 +16,12 @@ Un logiciel gratuit qui vérifie la santé d'un PC Windows, explique ce qui ne v
 - **Disques :** optimisation (TRIM ou défragmentation), recherche d'erreurs, réparation du disque et des fichiers de Windows.
 - **Clé USB :** analyse de tous les fichiers, visibles ou cachés, puis formatage en NTFS, exFAT, FAT32 ou FAT.
 - **Paramètres :** étapes du diagnostic, éléments à ignorer, mode nuit, jour ou automatique, rappel régulier, menu clic droit de Windows.
-- **Mise à jour du logiciel :** il te prévient quand une nouvelle version sort et l'installe si tu acceptes, après avoir contrôlé chaque fichier.
+- **Mise à jour du logiciel :** il te prévient quand une nouvelle version sort et l'installe si tu acceptes, après avoir contrôlé chaque fichier. Une page « Nouveautés » montre ensuite ce qui a changé.
 
 | | |
 |---|---|
-| ![Diagnostic](captures/diagnostic.png) | ![Mode jour](captures/mode-jour.png) |
-| ![Doublons](captures/doublons.png) | ![Rappel](captures/rappel.png) |
+| ![Résultats](captures/resultats.png) | ![Diagnostic](captures/diagnostic.png) |
+| ![Doublons](captures/doublons.png) | ![Mode jour](captures/mode-jour.png) |
 
 ## Ce qu'il faut
 
@@ -30,13 +30,13 @@ Un logiciel gratuit qui vérifie la santé d'un PC Windows, explique ce qui ne v
 - Rien à installer : PowerShell 5.1 est déjà dans Windows
 
 > [!NOTE]
-> Le logiciel a été testé sur un seul PC, sous Windows 11. Si tu l'essaies sur un portable ou sous Windows 10, ton retour est précieux.
+> Le logiciel a été testé sur deux PC seulement. Si tu l'essaies sur un portable ou sous Windows 10, ton retour est précieux.
 
 ## Le lancer
 
 1. Télécharge **`Diagnostic-PC.zip`** depuis la [dernière version](https://github.com/GabiWare/Diagnostic-PC/releases/latest).
 2. **Extrais tout le ZIP** dans un dossier. Le logiciel ne marche pas depuis l'intérieur du ZIP.
-3. Double-clique sur **`Diagnostic PC.bat`**, puis réponds **Oui** à Windows.
+3. Double-clique sur **`Diagnostic PC.bat`**, puis réponds **Oui** à Windows. Pour les fois suivantes, **Paramètres → Démarrage** peut créer un raccourci sur le Bureau, sans fenêtre noire.
 
 Si Windows affiche « Windows a protégé votre ordinateur », c'est parce que le fichier vient d'Internet et n'est pas signé. Le code est lisible en entier : tu peux le vérifier avant de cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
 
@@ -55,7 +55,7 @@ Le logiciel n'envoie aucun rapport et n'a pas de statistiques d'utilisation. Il 
 | Chercher et installer les mises à jour | Windows Update, winget |
 | Chercher une nouvelle version du logiciel, une fois par jour (désactivable) | GitHub |
 | Deuxième avis antivirus, si tu le demandes | Microsoft Safety Scanner |
-| Chercher un pilote ou un BIOS, si tu le demandes | Catalogue Microsoft, Bing (avec le modèle du matériel) |
+| Chercher un pilote, un BIOS ou une mise à jour, si tu le demandes | Catalogue Microsoft, Bing (avec le modèle du matériel ou le nom du logiciel), site de l'éditeur |
 
 Le partage par QR code passe par ton réseau local, pendant une durée limitée. Le QR code « Pas sur le même Wi-Fi ? » contient directement le résumé, sans réseau.
 
@@ -67,7 +67,7 @@ Ce logiciel peut désinstaller des programmes, supprimer des fichiers et formate
 
 `Diagnostic PC\outils\sceau.json` contient l'empreinte SHA-256 de chaque fichier. L'empreinte de cette version est affichée dans **Paramètres → À propos**, où le bouton « Vérifier les fichiers » les contrôle.
 
-Empreinte de la version v4.03 : **403D-87BC**
+Empreinte de la version v4.04 : **4D81-4156**
 
 ## Droits
 

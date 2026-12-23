@@ -16,5 +16,5 @@ echo.
 pause
 exit /b 1
 :lancer
-powershell.exe -NoProfile -WindowStyle Hidden -Command "Start-Process conhost.exe -Verb RunAs -ArgumentList ('--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File \"' + $env:DPC_F + '\" -UsbDrive ' + $env:DPC_D)"
+start "" conhost.exe --headless powershell.exe -NoProfile -WindowStyle Hidden -Command "Start-Process conhost.exe -Verb RunAs -ArgumentList ('--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File \"' + $env:DPC_F + '\" -UsbDrive ' + $env:DPC_D)"
 exit
