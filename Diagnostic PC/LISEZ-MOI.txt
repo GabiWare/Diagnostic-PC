@@ -91,7 +91,7 @@ Partie 5 : PLAN D'ACTION. Tu choisis, étape par étape, ce qui doit être fait 
    - programmer un test de la mémoire RAM ;
    - analyse antivirus complète ;
    - deuxième avis antivirus (Microsoft Safety Scanner) ;
-   - chercher une mise à jour du BIOS (ouvre la recherche, ne flashe rien).
+   - chercher une mise à jour du BIOS (ouvre la page du fabricant, ne flashe rien).
    Avant toute installation ou réparation, un point de restauration est créé.
    Les fichiers supprimés vont dans la Corbeille : tu peux les récupérer.
 
@@ -121,8 +121,9 @@ MISES À JOUR ET APPLICATIONS
 - Une mise à jour qui ne passe pas affiche la raison en clair, et un bouton
   "Télécharger sur le site" pour l'installer à la main. Un logiciel installé "pour
   ta session" est réessayé tout seul sans les droits administrateur.
-- "Pilotes des périphériques" (en bas des mises à jour) : appareils en panne,
-  carte graphique et pilotes de plus de 3 ans, avec le lien pour les trouver.
+- "BIOS et pilotes des périphériques" (sous les mises à jour) : la version installée et
+  un bouton vers la page officielle pour le BIOS, la carte mère, la carte graphique,
+  les appareils en panne et les pilotes de plus de 3 ans.
 - Désinstallation : si le désinstalleur d'un logiciel n'existe plus ou ne
   marche pas, "Effacer ses traces" enlève tout ce qui reste de lui (après ton
   accord, avec une copie de sauvegarde du registre).
