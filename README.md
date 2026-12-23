@@ -7,7 +7,7 @@ Un logiciel gratuit qui vérifie la santé d'un PC Windows, explique ce qui ne v
 ## Ce qu'il fait
 
 - **Diagnostic complet en 5 étapes :** virus, état du PC, Internet et mises à jour, fichiers inutiles, puis un plan d'action où tu coches ce que tu veux faire. À la fin, une note sur 100 et un rapport : ce qui est à traiter vient en premier, avec un bouton qui ouvre directement le bon réglage, le bon fichier ou le bon site.
-- **Mises à jour :** logiciels, Windows et pilotes, classés par importance.
+- **Mises à jour :** logiciels, Windows et pilotes, classés par importance. Un bouton ouvre la page officielle pour le BIOS, la carte mère, la carte graphique et les périphériques, avec la version installée à comparer.
 - **Applications :** désinstallation propre et gestion des tâches planifiées.
 - **Doublons :** fichiers en double, gros fichiers oubliés, restes de logiciels. Tu choisis : Corbeille ou suppression définitive.
 - **Fiche du PC :** tout le matériel sur une page, à exporter ou à ouvrir sur le téléphone.
@@ -58,7 +58,7 @@ Le logiciel n'envoie aucun rapport et n'a pas de statistiques d'utilisation. Il 
 | Chercher et installer les mises à jour | Windows Update, winget |
 | Chercher une nouvelle version du logiciel, à chaque ouverture (désactivable) | GitHub |
 | Deuxième avis antivirus, si tu le demandes | Microsoft Safety Scanner |
-| Chercher un pilote, un BIOS ou une mise à jour, si tu le demandes | Catalogue Microsoft, Bing (avec le modèle du matériel ou le nom du logiciel), site de l'éditeur |
+| Chercher un pilote, un BIOS ou une mise à jour, si tu le demandes | Catalogue Microsoft, site du fabricant ou de l'éditeur, Bing (avec le modèle du matériel ou le nom du logiciel) |
 
 Le partage par QR code passe par ton réseau local, pendant une durée limitée. Le QR code « Pas sur le même Wi-Fi ? » contient directement le résumé, sans réseau.
 
@@ -72,7 +72,7 @@ La surveillance des clés USB a ses limites : Windows rend une clé accessible d
 
 `Diagnostic PC\outils\sceau.json` contient l'empreinte SHA-256 de chaque fichier. L'empreinte de cette version est affichée dans **Paramètres → À propos**, où le bouton « Vérifier les fichiers » les contrôle.
 
-Empreinte de la version v5.0 : **8D6C-AF06**
+Empreinte de la version v5.01 : **3FB4-7EBA**
 
 ## Droits
 
