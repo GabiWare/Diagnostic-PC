@@ -13,13 +13,14 @@ Le logiciel lui-même est rangé dans le dossier "Diagnostic PC", à côté.
   Paramètres : le rappel (une tâche planifiée de Windows qui affiche une petite
   fenêtre, sans rien analyser) et le menu clic droit. Les couper les enlève du PC.
 
-L'ACCUEIL
----------
-- "Diagnostic" : le bouton se déplie et montre les 5 étapes, puis le bouton
-  "Démarrer" apparaît.
-- "Comptes utilisateurs" : les sessions du PC, comme la commande "net user".
-- "Rapports" : tous les rapports des diagnostics précédents, à revoir dans
-  le logiciel (ou à mettre à la Corbeille).
+L'ACCUEIL ET LE MENU
+-------------------
+- L'accueil présente le logiciel. Le bouton "Diagnostic" l'ouvre et montre les
+  5 étapes, puis "Démarrer" lance l'analyse.
+- Le menu de gauche est rangé par thème : santé, logiciels, stockage, ordinateur.
+- Les paramètres sont l'engrenage, en bas à gauche, à côté du nom du PC.
+- Raccourci : dans Paramètres, "Démarrage", "Créer le raccourci" en met un sur
+  le Bureau. Il ouvre le logiciel sans fenêtre noire.
 
 PENDANT LE DIAGNOSTIC
 ---------------------
@@ -98,14 +99,16 @@ RÉSULTATS ET RAPPORTS
 ---------------------
 Affichés directement dans la fenêtre, à la fin :
    - note sur 100 de l'état du PC et évolution depuis la dernière fois ;
-   - résumé, puis les points à traiter par ordre d'importance ;
+   - les points à traiter, par ordre d'importance, chacun avec un bouton qui ouvre
+     l'endroit où le régler (site, réglage de Windows, fichier, onglet) ;
+   - le résumé ;
    - détail de chaque catégorie (clique sur une catégorie pour l'ouvrir).
 Chaque rapport est enregistré dans le logiciel (dossier "Rapports") et se
-revoit depuis le bouton "Rapports" de l'accueil.
+revoit depuis l'onglet "Rapports".
 
 COMPTES UTILISATEURS
 --------------------
-Le bouton "Comptes utilisateurs" montre les sessions du PC, comme la commande
+L'onglet "Comptes" montre les sessions du PC, comme la commande
 "net user" : nom, type (administrateur ou standard, compte local ou
 Microsoft), état, dernière connexion, date du mot de passe.
 - Les mots de passe ne peuvent PAS être affichés : Windows ne les garde
@@ -116,7 +119,7 @@ Microsoft), état, dernière connexion, date du mot de passe.
 MISES À JOUR ET APPLICATIONS
 ----------------------------
 - Une mise à jour qui ne passe pas affiche la raison en clair, et un bouton
-  "Voir sur le site" pour l'installer à la main. Un logiciel installé "pour
+  "Télécharger sur le site" pour l'installer à la main. Un logiciel installé "pour
   ta session" est réessayé tout seul sans les droits administrateur.
 - "Pilotes des périphériques" (en bas des mises à jour) : appareils en panne,
   carte graphique et pilotes de plus de 3 ans, avec le lien pour les trouver.
@@ -143,6 +146,7 @@ optimisation.
   au prochain redémarrage, et tu peux l'annuler avant.
 - Optimisation automatique : active ou coupe celle de Windows.
 - Réparer Windows : remplace les fichiers système abîmés (DISM + sfc).
+
 CLÉ USB
 -------
 L'onglet "Clé USB" vérifie une clé entière et peut la formater.
@@ -157,14 +161,17 @@ L'onglet "Clé USB" vérifie une clé entière et peut la formater.
   Si le contenu de la clé change, il devient "À REVÉRIFIER".
 - "Aucun risque trouvé" ne garantit pas tout : un virus tout récent, ou caché
   dans l'électronique de la clé, peut échapper à n'importe quel outil.
+
 PARAMÈTRES
 ----------
-L'onglet "Paramètres" règle la page d'ouverture, les étapes du diagnostic, le
+L'engrenage en bas à gauche règle la page d'ouverture, les étapes du diagnostic, le
 nombre de rapports gardés, les dossiers et logiciels à ignorer, la durée du QR
 code, les animations et la taille de l'affichage.
 - Nouvelle version : dans "À propos", le logiciel cherche sur GitHub une version
   plus récente et l'installe si tu acceptes. Chaque fichier est contrôlé avant, et
   l'ancienne version est gardée dans Rapports\MajLogiciel\precedente.
+- Nouveautés : après une mise à jour, un onglet montre ce qui a changé. Il se
+  retrouve dans "À propos".
 - Menu clic droit : ajoute "Diagnostic PC" au clic droit partout : bureau, fichiers,
   dossiers et disques (Windows 11 : dans "Afficher plus d'options"). Désactivé au départ.
   Coupe-le avant de supprimer le logiciel.
