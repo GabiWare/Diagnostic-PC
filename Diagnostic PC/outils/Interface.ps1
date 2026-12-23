@@ -16,7 +16,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
 $Engine    = Join-Path $ScriptDir 'Diagnostic.ps1'
 $Author    = 'GabiWare'
-$Version = 'v4.03'
+$Version = 'v4.04'
 
 function Show-Message([string]$text, [string]$icon = 'Information', [string]$buttons = 'OK') {
     return [System.Windows.MessageBox]::Show($text, 'Diagnostic PC', $buttons, $icon)
@@ -261,7 +261,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Grid x:Name="g" Background="Transparent" Margin="0,0,0,2" MinHeight="39">
+            <Grid x:Name="g" Background="Transparent" Margin="0,0,0,2" MinHeight="{DynamicResource TabH}">
               <Border x:Name="bg" Background="{StaticResource BtnGraphite}" BorderBrush="#566270" BorderThickness="1" CornerRadius="0" Opacity="0"/>
               <ContentPresenter Margin="16,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Grid>
@@ -270,6 +270,35 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <Trigger Property="IsChecked" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/><Setter TargetName="bg" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="bg" Property="BorderBrush" Value="#2DBFA8"/><Setter Property="Foreground" Value="#E6FFFB"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="g" Property="Opacity" Value="0.35"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Titre d'un groupe d'onglets -->
+    <Style x:Key="TabGroup" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#73FFFFFF"/>
+      <Setter Property="Margin" Value="12,9,0,4"/>
+    </Style>
+    <!-- Paramètres : engrenage dans l'encart du PC -->
+    <Style x:Key="TabGear" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="GroupName" Value="Onglets"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" Width="38" Height="38" Background="Transparent" BorderBrush="#566270" BorderThickness="1">
+              <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#2DBFA8"/><Setter Property="Foreground" Value="#5EEAD4"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#2DBFA8"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#2DBFA8"/><Setter Property="Foreground" Value="#E6FFFB"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -597,28 +626,33 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <TextBlock Text="État de santé du PC" Foreground="#5EEAD4" FontSize="12" Margin="0,1,0,0"/>
           </StackPanel>
         </StackPanel>
-        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource LineFill}" Margin="6,20,6,18"/>
-        <Border DockPanel.Dock="Bottom" CornerRadius="0" Background="{StaticResource BtnGraphite}" BorderBrush="#566270" BorderThickness="1" Padding="14,12">
-          <StackPanel>
-            <TextBlock Text="CE PC" FontSize="12" FontWeight="SemiBold" Foreground="#73FFFFFF"/>
-            <TextBlock x:Name="SideMachine" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="SideInfo" FontSize="12" Foreground="#99FFFFFF" Margin="0,3,0,0" TextWrapping="Wrap" LineHeight="17"/>
-          </StackPanel>
+        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource LineFill}" Margin="6,16,6,6"/>
+        <Border DockPanel.Dock="Bottom" CornerRadius="0" Background="{StaticResource BtnGraphite}" BorderBrush="#566270" BorderThickness="1" Padding="14,10,10,10" Margin="0,8,0,0">
+          <DockPanel>
+            <RadioButton x:Name="TabSet" DockPanel.Dock="Right" Style="{StaticResource TabGear}" Tag="set" ToolTip="Paramètres" AutomationProperties.Name="Paramètres" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="CE PC" FontSize="11" FontWeight="SemiBold" Foreground="#73FFFFFF"/>
+              <TextBlock x:Name="SideMachine" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DockPanel>
         </Border>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ScrollViewer x:Name="TabScroll" VerticalScrollBarVisibility="Hidden" Focusable="False">
         <StackPanel x:Name="TabBar">
-          <TextBlock Text="MENU" FontSize="12" FontWeight="SemiBold" Foreground="#73FFFFFF" Margin="12,0,0,10"/>
+          <RadioButton x:Name="TabNews" Style="{StaticResource Tab}" Tag="news" Visibility="Collapsed"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE789;"/><TextBlock Text="Nouveautés" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <TextBlock Text="SANTÉ" Style="{StaticResource TabGroup}"/>
           <RadioButton x:Name="TabDiag" Style="{StaticResource Tab}" Tag="diag" IsChecked="True"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE9D9;"/><TextBlock Text="Diagnostic" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <RadioButton x:Name="TabRep" Style="{StaticResource Tab}" Tag="rep"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE9F9;"/><TextBlock Text="Rapports" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <TextBlock Text="LOGICIELS" Style="{StaticResource TabGroup}"/>
           <RadioButton x:Name="TabUpd" Style="{StaticResource Tab}" Tag="upd"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE895;"/><TextBlock Text="Mises à jour" VerticalAlignment="Center"/></StackPanel></RadioButton>
           <RadioButton x:Name="TabApps" Style="{StaticResource Tab}" Tag="apps"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE71D;"/><TextBlock Text="Applications" VerticalAlignment="Center"/></StackPanel></RadioButton>
           <RadioButton x:Name="TabStart" Style="{StaticResource Tab}" Tag="start"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE7E8;"/><TextBlock Text="Démarrage" VerticalAlignment="Center"/></StackPanel></RadioButton>
-          <RadioButton x:Name="TabDup" Style="{StaticResource Tab}" Tag="dup"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE8C8;"/><TextBlock Text="Doublons" VerticalAlignment="Center"/></StackPanel></RadioButton>
-          <RadioButton x:Name="TabPc" Style="{StaticResource Tab}" Tag="pc"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE7F4;"/><TextBlock Text="Fiche du PC" VerticalAlignment="Center"/></StackPanel></RadioButton>
-          <RadioButton x:Name="TabUsers" Style="{StaticResource Tab}" Tag="users"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE716;"/><TextBlock Text="Comptes" VerticalAlignment="Center"/></StackPanel></RadioButton>
-          <RadioButton x:Name="TabRep" Style="{StaticResource Tab}" Tag="rep"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE9F9;"/><TextBlock Text="Rapports" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <TextBlock Text="STOCKAGE" Style="{StaticResource TabGroup}"/>
           <RadioButton x:Name="TabDisk" Style="{StaticResource Tab}" Tag="disk"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xEDA2;"/><TextBlock Text="Disques" VerticalAlignment="Center"/></StackPanel></RadioButton>
           <RadioButton x:Name="TabUsb" Style="{StaticResource Tab}" Tag="usb"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE88E;"/><TextBlock Text="Clé USB" VerticalAlignment="Center"/></StackPanel></RadioButton>
-          <RadioButton x:Name="TabSet" Style="{StaticResource Tab}" Tag="set"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE713;"/><TextBlock Text="Paramètres" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <RadioButton x:Name="TabDup" Style="{StaticResource Tab}" Tag="dup"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE8C8;"/><TextBlock Text="Doublons" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <TextBlock Text="ORDINATEUR" Style="{StaticResource TabGroup}"/>
+          <RadioButton x:Name="TabPc" Style="{StaticResource Tab}" Tag="pc"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE7F4;"/><TextBlock Text="Fiche du PC" VerticalAlignment="Center"/></StackPanel></RadioButton>
+          <RadioButton x:Name="TabUsers" Style="{StaticResource Tab}" Tag="users"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabIcon}" Text="&#xE716;"/><TextBlock Text="Comptes" VerticalAlignment="Center"/></StackPanel></RadioButton>
         </StackPanel>
         </ScrollViewer>
       </DockPanel>
@@ -667,14 +701,6 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="840">
             <TextBlock Text="Diagnostic PC" FontSize="30" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
             <TextBlock x:Name="HomeSub" Text="Que veux-tu faire ?" FontSize="15" Foreground="#AAB3BF" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-            <!-- Menu de départ -->
-            <StackPanel x:Name="HomeMenu" Width="480" Margin="0,26,0,0" Visibility="Collapsed">
-              <Button x:Name="BtnDiag" Style="{StaticResource Primary}" Content="Diagnostic" FontSize="21" Height="64"/>
-              <UniformGrid Columns="2" Margin="0,12,0,0">
-                <Button x:Name="BtnUsers" Style="{StaticResource Ghost}" Content="Comptes utilisateurs" FontSize="15" Height="52" Margin="0,0,6,0"/>
-                <Button x:Name="BtnReports" Style="{StaticResource Ghost}" Content="Rapports" FontSize="15" Height="52" Margin="6,0,0,0"/>
-              </UniformGrid>
-            </StackPanel>
             <!-- Le bouton « Diagnostic » se déplie : les 5 étapes, puis le bouton « Démarrer » -->
             <Border x:Name="HomeDiag" Width="780" Margin="0,26,0,0" CornerRadius="0" BorderThickness="1" BorderBrush="#2DBFA8" Background="{StaticResource FPanel}" Padding="26,18" Visibility="Collapsed" RenderTransformOrigin="0.5,0">
               <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
@@ -682,7 +708,6 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
                 <TextBlock Text="Le diagnostic se déroule en 5 étapes :" FontSize="14" Foreground="#AAB3BF" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                 <UniformGrid x:Name="HomeParts" Rows="1" Margin="0,6,0,0"/>
                 <Grid Margin="0,22,0,4">
-                  <Button x:Name="BtnHomeBack" Style="{StaticResource Ghost}" Content="Retour" HorizontalAlignment="Left" Height="52" Width="120" Visibility="Collapsed"/>
                   <Button x:Name="BtnStart" Style="{StaticResource Primary}" Content="Démarrer" FontSize="20" Width="260" Height="56" HorizontalAlignment="Center" Opacity="0"/>
                 </Grid>
               </StackPanel>
@@ -1106,6 +1131,26 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           </ScrollViewer>
         </Grid>
 
+        <!-- NOUVEAUTÉS -->
+        <Grid x:Name="vNews" Visibility="Collapsed" Margin="30,24,30,22">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <DockPanel Grid.Row="0">
+            <Button x:Name="BtnNewsOk" Style="{StaticResource Primary}" Content="C'est noté" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+            <StackPanel Margin="0,0,24,0">
+              <TextBlock Text="Quoi de neuf ?" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#E8EBEF"/>
+              <TextBlock x:Name="NewsSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DockPanel>
+          <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
+          <ScrollViewer x:Name="NewsScroll" Grid.Row="2" Style="{StaticResource Page}">
+            <StackPanel x:Name="NewsPanel"/>
+          </ScrollViewer>
+        </Grid>
+
         <!-- RÉSULTATS -->
         <Grid x:Name="vResults" Visibility="Collapsed" Margin="30,24,30,22">
           <Grid.RowDefinitions>
@@ -1152,7 +1197,6 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         </Border>
         <TextBlock Text="Diagnostic PC" FontSize="44" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,24,0,0"/>
         <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="16" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="24" MaxWidth="640" Margin="0,12,0,0"/>
-        <WrapPanel x:Name="WelChips" HorizontalAlignment="Center" Margin="0,26,0,0"/>
       </StackPanel>
       <StackPanel x:Name="WelBottom" Grid.Row="1" HorizontalAlignment="Center" Margin="0,0,0,40">
         <Button x:Name="BtnWelcome" Style="{StaticResource Hero}" FontSize="20" Width="320" Height="62">
@@ -1252,6 +1296,7 @@ function New-Cfg {
         RepKeep = 0                                                                     # rapports gardés par PC (0 = tous)
         DupMin = 1; DupExcl = @()                                                       # doublons : taille minimale (Mo), dossiers ignorés
         UpdRestore = $true; UpdIgnore = @()                                             # mises à jour
+        SeenVer = ''                                                                    # dernière version dont les nouveautés ont été montrées
         SelfCheck = $true                                                               # cherche une nouvelle version du logiciel, une fois par jour
         ShareMin = 15                                                                   # durée du lien du QR code (minutes)
         Anim = $true; TextSize = 100; Theme = 'dark'; DayStart = 480; NightStart = 1200   # heures en minutes depuis minuit
@@ -1483,7 +1528,7 @@ $ViewFade = New-Object System.Windows.Media.Animation.DoubleAnimation(0, 1, [Tim
 $ViewSlide = New-Object System.Windows.Media.Animation.DoubleAnimation(8, 0, [TimeSpan]::FromMilliseconds(220))
 $qe = New-Object System.Windows.Media.Animation.QuadraticEase; $qe.EasingMode = 'EaseOut'; $ViewFade.EasingFunction = $qe; $ViewSlide.EasingFunction = $qe
 function Show-View([string]$name) {
-    foreach ($v in 'vHome', 'vRun', 'vPlan', 'vDetail', 'vUsers', 'vReports', 'vResults', 'vDup', 'vPc', 'vUpd', 'vApps', 'vStart', 'vDisk', 'vUsb', 'vSet') {
+    foreach ($v in 'vHome', 'vRun', 'vPlan', 'vDetail', 'vUsers', 'vReports', 'vResults', 'vDup', 'vPc', 'vUpd', 'vApps', 'vStart', 'vDisk', 'vUsb', 'vSet', 'vNews') {
         $el = $U[$v]
         if ($v -ne $name) { $el.Visibility = 'Collapsed'; continue }
         if ($el.Visibility -eq 'Visible') { continue }
@@ -1515,7 +1560,20 @@ function Set-TitleBar {
     } catch {}
 }
 $U.Footer.Text = "© $((Get-Date).Year) $Author  ·  Tous droits réservés"
-$U.HdrRightText.Text = $(if ($isAdmin) { "Administrateur  ·  $Version" } else { "Session standard  ·  $Version" }); $U.SideMachine.Text = $env:COMPUTERNAME; $U.SideInfo.Visibility = 'Collapsed'   # la version est déjà affichée en haut à droite
+$U.HdrRightText.Text = $(if ($isAdmin) { "Administrateur  ·  $Version" } else { "Session standard  ·  $Version" }); $U.SideMachine.Text = $env:COMPUTERNAME; $U.SideMachine.ToolTip = $env:COMPUTERNAME
+# Hauteur des onglets : ils tiennent tous sans défiler, même dans une petite fenêtre
+$Win.Resources['TabH'] = [double]36
+function Set-TabHeight {
+    $n = 0; $used = 0.0
+    foreach ($c in $U.TabBar.Children) {
+        if ($c.Visibility -ne 'Visible') { continue }
+        if ($c -is [System.Windows.Controls.RadioButton]) { $n++ } else { $used += $c.ActualHeight + $c.Margin.Top + $c.Margin.Bottom }
+    }
+    if (-not $n -or $U.TabScroll.ActualHeight -le 0) { return }
+    $h = [math]::Max(25.0, [math]::Min(40.0, [math]::Floor(($U.TabScroll.ActualHeight - $used) / $n) - 2))
+    if ($Win.Resources['TabH'] -ne $h) { $Win.Resources['TabH'] = [double]$h }
+}
+$U.TabScroll.Add_SizeChanged({ Set-TabHeight }); $U.TabNews.Add_IsVisibleChanged({ Set-TabHeight })
 # Date et heure du PC : en-tête et page d'accueil, mises à jour pile au changement de minute
 $FrCulture = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
 function Update-Clock {
@@ -1823,6 +1881,110 @@ $U.BtnSkip.Add_Click({
 })
 
 # =====================================================================
+#  Accès rapide : le bouton à côté d'un point ouvre l'endroit où le régler.
+#  Seules ces destinations existent : une page Web, un onglet du logiciel, l'emplacement d'un fichier
+#  ou un outil de Windows de cette liste (un rapport ne peut donc rien lancer d'autre).
+# =====================================================================
+$QuickTools = @{
+    'defender'  = @('windowsdefender://threat/')
+    'parefeu'   = @('windowsdefender://network/')
+    'activation' = @('ms-settings:activation')
+    'wupdate'   = @('ms-settings:windowsupdate')
+    'batterie'  = @('ms-settings:powersleep')
+    'stockage'  = @('ms-settings:storagesense')
+    'recup'     = @('ms-settings:recovery')
+    'connexion' = @('ms-settings:signinoptions')
+    'proxy'     = @('ms-settings:network-proxy')
+    'reseau'    = @('ms-settings:network-status')
+    'store'     = @('ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1')
+    'taches'    = @('taskmgr.exe')
+    'planif'    = @('mmc.exe', 'taskschd.msc')
+    'services'  = @('mmc.exe', 'services.msc')
+    'appareils' = @('mmc.exe', 'devmgmt.msc')
+    'tpm'       = @('mmc.exe', 'tpm.msc')
+    'uac'       = @('UserAccountControlSettings.exe')
+    'fiabilite' = @('perfmon.exe', '/rel')
+    'memoire'   = @('mdsched.exe')
+    'hosts'     = @('notepad.exe', "$env:WINDIR\System32\drivers\etc\hosts")
+    'bitlocker' = @('control.exe', '/name Microsoft.BitLockerDriveEncryption')
+}
+# Titre du point -> boutons. La première ligne qui correspond l'emporte.
+$QuickMap = @(
+    , @('non recherchées$|^Recherche de virus non faite|^Fichiers en double non recherchés', @('Ouvrir les paramètres', 'tab:TabSet'))
+    , @('winget\) est absent|recherche des mises à jour a échoué', @('Installer depuis le Microsoft Store', 'win:store'))
+    , @('Windows Update|mise à jour Windows|à jour Windows|redémarrage est en attente', @('Ouvrir Windows Update', 'win:wupdate'))
+    , @('logiciel\(s\) (pas encore à jour|n.ont pas pu être mis|que winget)', @('Voir les mises à jour', 'tab:TabUpd'))
+    , @('Pare-feu', @('Ouvrir le pare-feu', 'win:parefeu'))
+    , @('UAC', @('Ouvrir le réglage', 'win:uac'))
+    , @('menace|antivirus|Protection en temps réel|Safety Scanner|analyse complète|Windows Defender|Deuxième avis|lancement de Windows a été modifié', @('Ouvrir Sécurité Windows', 'win:defender'))
+    , @('pas activé$', @('Ouvrir l''activation', 'win:activation'))
+    , @('Peu d.espace', @('Libérer de la place', 'win:stockage'), @('Voir les doublons', 'tab:TabDup'))
+    , @('^Mémoire (presque|un peu)|^Processeur|^Peu de mémoire|programme\(s\) en cours|connecté\(s\) à Internet', @('Gestionnaire des tâches', 'win:taches'))
+    , @('Batterie|Économie d.énergie', @('Ouvrir l''alimentation', 'win:batterie'))
+    , @('TPM présente', @('Voir l''état de la puce', 'win:tpm'))
+    , @('Démarrage sécurisé|TPM absente|mode ancien', @('Redémarrer vers le BIOS', 'win:recup'))
+    , @('appareil\(s\)|carte réseau n.a pas de pilote', @('Gestionnaire de périphériques', 'win:appareils'), @('Voir les pilotes', 'tab:TabUpd'))
+    , @('chiffré', @('Ouvrir le chiffrement', 'win:bitlocker'))
+    , @('session n.a pas de mot de passe', @('Ajouter un mot de passe', 'win:connexion'))
+    , @('Administrateur|Comptes administrateurs', @('Voir les comptes', 'tab:TabUsers'))
+    , @('tâche\(s\) planifiée', @('Planificateur de tâches', 'win:planif'))
+    , @('service\(s\) (à vérifier|très suspect)', @('Ouvrir les services', 'win:services'), @('Désinstaller un logiciel', 'tab:TabApps'))
+    , @('au démarrage|^Démarrage (très )?lent|ralentissent souvent', @('Gérer le démarrage', 'tab:TabStart'))
+    , @('hosts', @('Ouvrir le fichier', 'win:hosts'))
+    , @('proxy', @('Ouvrir le réglage', 'win:proxy'))
+    , @('logiciel\(s\) à vérifier|crack', @('Désinstaller un logiciel', 'tab:TabApps'))
+    , @('plantent souvent', @('Chercher leurs mises à jour', 'tab:TabUpd'), @('Voir l''historique', 'win:fiabilite'))
+    , @('écran\(s\) bleu|arrêt\(s\) brutal|erreurs système|erreur\(s\) matérielle', @('Voir l''historique des plantages', 'win:fiabilite'))
+    , @('test (MemTest86|de la mémoire)', @('Tester la mémoire', 'win:memoire'))
+    , @('fichiers de Windows|La réparation|réparation non lisible', @('Réparer Windows', 'tab:TabDisk'))
+    , @('en double|raccourci\(s\) cassé|dossier\(s\) de logiciels', @('Ouvrir le nettoyage', 'tab:TabDup'))
+    , @('Wi-Fi|la box|La box|Internet|aucun réseau|Temps de réponse', @('Ouvrir les réglages réseau', 'win:reseau'))
+)
+function Get-PointActions($p) {
+    $o = New-Object System.Collections.ArrayList
+    if ([string]$p.Niveau -eq 'OK') { return @() }
+    $lk = $p.PSObject.Properties['Liens']   # liens propres à ce point (absents des anciens rapports)
+    if ($lk) { foreach ($l in @($lk.Value | Where-Object { $_ -and $_.Url } | Select-Object -First 5)) { [void]$o.Add([pscustomobject]@{ Text = [string]$l.Text; Url = [string]$l.Url }) } }
+    foreach ($m in $QuickMap) {
+        if ([string]$p.Titre -notmatch $m[0]) { continue }
+        for ($i = 1; $i -lt $m.Count; $i++) { [void]$o.Add([pscustomobject]@{ Text = $m[$i][0]; Url = $m[$i][1] }) }
+        break
+    }
+    return @($o)
+}
+function Open-Quick([string]$t) {
+    try {
+        if ($t -match '^https?://') { Start-Process $t -ErrorAction Stop }
+        elseif ($t -match '^tab:(Tab\w+)$') {
+            $n = $Matches[1]; if ($TabNames -notcontains $n) { return }
+            if (-not $U[$n].IsEnabled) { [void](Show-Message "Le diagnostic n'est pas terminé.`n`nCet onglet s'ouvrira dès qu'il aura fini." 'Information'); return }
+            $U[$n].IsChecked = $true
+        }
+        elseif ($t.StartsWith('dossier:')) {
+            $f = $t.Substring(8)
+            if (Test-Path -LiteralPath $f) { Start-Process explorer.exe -ArgumentList ('/select,"' + $f + '"') -ErrorAction Stop }
+            else { [void](Show-Message "Ce fichier n'est plus là.`n`n$f`n`nIl a été supprimé ou déplacé depuis le diagnostic." 'Information') }
+        }
+        elseif ($t -match '^win:(\w+)$' -and $QuickTools.ContainsKey($Matches[1])) {
+            $q = $QuickTools[$Matches[1]]
+            if ($q.Count -gt 1) { Start-Process $q[0] -ArgumentList $q[1] -ErrorAction Stop } else { Start-Process $q[0] -ErrorAction Stop }
+        }
+    } catch { [void](Show-Message ("Windows n'a pas pu ouvrir cette page :`n`n" + $_.Exception.Message) 'Warning') }
+}
+function New-QuickBar($p) {
+    $acts = @(Get-PointActions $p); if (-not $acts.Count) { return $null }
+    $w = New-Object System.Windows.Controls.WrapPanel; $w.Margin = '0,8,0,0'
+    foreach ($a in $acts) {
+        $b = New-Object System.Windows.Controls.Button; $b.Style = $Win.FindResource('Ghost')
+        $x = $a.Text; if ($x.Length -gt 48) { $x = $x.Substring(0, 47) + '…' }
+        $b.Content = $x; $b.MinHeight = 30; $b.FontSize = 12.5; $b.Padding = '12,0'; $b.Margin = '0,0,8,4'; $b.Tag = $a.Url
+        if ($a.Url -match '^(https?://|dossier:)') { $b.ToolTip = $a.Url -replace '^dossier:', '' }
+        $b.Add_Click({ param($s, $e) Open-Quick ([string]$s.Tag) }); [void]$w.Children.Add($b)
+    }
+    return $w
+}
+
+# =====================================================================
 #  Résultats
 # =====================================================================
 function New-Card([string]$bg = '#2A2F37', [string]$border = '#4A5462') {
@@ -1848,6 +2010,7 @@ function New-Point($p, [switch]$WithSection) {
     [void]$sp.Children.Add($hd)
     if ($p.Detail) { $d = Text ([string]$p.Detail) 13.5 '#C5CCD6'; $d.Margin = '0,5,0,0'; [void]$sp.Children.Add($d) }
     if ($p.Conseil) { $c = Text ('→ ' + $p.Conseil) 13.5 '#BFDBFE'; $c.Margin = '0,5,0,0'; [void]$sp.Children.Add($c) }
+    $qb = New-QuickBar $p; if ($qb) { [void]$sp.Children.Add($qb) }
     $b.Child = $sp
     return $b
 }
@@ -1886,7 +2049,7 @@ function New-ItemView($it) {
                 $hl = New-Object System.Windows.Documents.Hyperlink
                 [void]$hl.Inlines.Add($l.Text)
                 $hl.Tag = $l.Url
-                $hl.Add_Click({ param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} })
+                $hl.Add_Click({ param($s, $e) Open-Quick ([string]$s.Tag) })
                 [void]$tb.Inlines.Add($hl)
                 [void]$sp.Children.Add($tb)
             }
@@ -1935,6 +2098,11 @@ function New-ItemView($it) {
 function Sort-Stable($pts) {
     $j = 0
     @($pts | ForEach-Object { [pscustomobject]@{ P = $_; J = $j }; $j++ } | Sort-Object { $LvlInfo[[string]$_.P.Niveau].Rank }, J | ForEach-Object { $_.P })
+}
+# Catégories : celles qui ont un problème d'abord
+function Sort-Sections($secs) {
+    $j = 0
+    @($secs | ForEach-Object { $rk = $LvlInfo['OK'].Rank; foreach ($p in $_.Points) { $x = $LvlInfo[[string]$p.Niveau]; if ($x -and $x.Rank -lt $rk) { $rk = $x.Rank } }; if ($rk -gt $LvlInfo['Attention'].Rank) { $rk = 9 }; [pscustomobject]@{ S = $_; K = $rk; J = $j }; $j++ } | Sort-Object K, J | ForEach-Object { $_.S })
 }
 # Jauge circulaire : anneau qui se remplit jusqu'au score, note au centre
 function New-ScoreGauge([int]$score, [double]$size) {
@@ -1998,14 +2166,27 @@ function Build-Results($r) {
     [void]$hg.Children.Add($sc); [void]$hg.Children.Add($info)
     $hero.Child = $hg
     [void]$ResP.Children.Add($hero)
-    # Le rapport sur le téléphone, juste sous la note (le QR code n'apparaît qu'au clic)
-    Stop-PhoneShare
-    [void]$ResP.Children.Add((New-PhoneCard $r))
     if ($r.Reboot) {
         $rb = New-Card '#2F2A1E' '#FCD34D'
         $rb.Child = (Text 'Redémarre le PC pour terminer les mises à jour ou les réparations.' 14 '#FCD34D' 'SemiBold')
         [void]$ResP.Children.Add($rb)
     }
+    # D'abord ce qui est à traiter, avec un accès direct à la solution
+    $all = foreach ($s in $r.Sections) { foreach ($p in $s.Points) { $p } }
+    $prio = @(Sort-Stable @($all | Where-Object { $_.Niveau -eq 'Critique' -or $_.Niveau -eq 'Attention' }))
+    if ($prio.Count) {
+        [void]$ResP.Children.Add((New-Heading "À traiter, par ordre d'importance  ($($prio.Count))"))
+        foreach ($p in $prio) { [void]$ResP.Children.Add((New-Point $p -WithSection)) }
+    }
+    # Pas compté dans la note, mais à faire à la main : programmes illisibles, logiciels que winget ne sait pas mettre à jour…
+    $hand = @($all | Where-Object { $_.Niveau -eq 'Info' -and $_.PSObject.Properties['Liens'] -and @($_.Liens | Where-Object { $_ }).Count })
+    if ($hand.Count) {
+        [void]$ResP.Children.Add((New-Heading 'À regarder toi-même, sans urgence'))
+        foreach ($p in $hand) { [void]$ResP.Children.Add((New-Point $p -WithSection)) }
+    }
+    # Le rapport sur le téléphone (le QR code n'apparaît qu'au clic)
+    Stop-PhoneShare
+    $pc = New-PhoneCard $r; if ($prio.Count + $hand.Count) { $pc.Margin = '0,14,0,10' }; [void]$ResP.Children.Add($pc)
     # Résumé
     [void]$ResP.Children.Add((New-Heading 'Résumé'))
     $card = New-Card
@@ -2024,16 +2205,9 @@ function Build-Results($r) {
     }
     $card.Child = $g
     [void]$ResP.Children.Add($card)
-    # Priorités
-    $all = foreach ($s in $r.Sections) { foreach ($p in $s.Points) { $p } }
-    $prio = @(Sort-Stable @($all | Where-Object { $_.Niveau -eq 'Critique' -or $_.Niveau -eq 'Attention' }))
-    if ($prio.Count) {
-        [void]$ResP.Children.Add((New-Heading 'À traiter, par ordre d''importance'))
-        foreach ($p in $prio) { [void]$ResP.Children.Add((New-Point $p -WithSection)) }
-    }
     # Détail par catégorie (le contenu est créé à l'ouverture, pour rester rapide)
     [void]$ResP.Children.Add((New-Heading 'Détail par catégorie'))
-    foreach ($s in $r.Sections) {
+    foreach ($s in (Sort-Sections $r.Sections)) {
         $worst = 'OK'
         foreach ($p in $s.Points) { if ($LvlInfo[[string]$p.Niveau].Rank -lt $LvlInfo[$worst].Rank) { $worst = [string]$p.Niveau } }
         $li = $LvlInfo[$worst]
@@ -2352,20 +2526,21 @@ $(if ($r.Evo) { "<p><b>Évolution : $(& $E $r.Evo)</b></p>" })
 <p class="cnt">$($r.Crit) problème(s) · $($r.Warn) à vérifier · $($r.Ok) OK · $when</p></div></div>
 "@)
     if ($r.Reboot) { [void]$sb.Append('<div class="pt warn"><b>Redémarre le PC pour terminer les mises à jour ou les réparations.</b></div>') }
-    [void]$sb.Append('<h2>Résumé</h2><div class="card"><dl class="kv">')
+    $sum = '<h2>Résumé</h2><div class="card"><dl class="kv">'
     foreach ($row in $r.Summary) {
         $c = $colHex[[string]$row.Color]; $st = $(if ($c) { " style=""color:$c""" } else { '' })
-        [void]$sb.Append("<dt>$(& $E $row.Label)</dt><dd$st>$(& $E $row.Value)</dd>")
+        $sum += "<dt>$(& $E $row.Label)</dt><dd$st>$(& $E $row.Value)</dd>"
     }
-    [void]$sb.Append('</dl></div></div><div class="col colB">')
+    [void]$sb.Append('</div><div class="col colB">')
     $all = foreach ($s in $r.Sections) { foreach ($p in $s.Points) { $p } }
     $prio = @(Sort-Stable @($all | Where-Object { $_.Niveau -eq 'Critique' -or $_.Niveau -eq 'Attention' }))
     if ($prio.Count) {
         [void]$sb.Append('<h2>À traiter, par ordre d''importance</h2>')
         foreach ($p in $prio) { [void]$sb.Append((& $point $p $true)) }
     }
+    [void]$sb.Append($sum + '</dl></div>')
     [void]$sb.Append('<h2>Détail par catégorie</h2>')
-    foreach ($s in $r.Sections) {
+    foreach ($s in (Sort-Sections $r.Sections)) {
         $worst = 'OK'
         foreach ($p in $s.Points) { if ($LvlInfo[[string]$p.Niveau].Rank -lt $LvlInfo[$worst].Rank) { $worst = [string]$p.Niveau } }
         $l = $lv[$worst]
@@ -2725,7 +2900,6 @@ function Show-Reports {
     Sync-Tab 'TabRep'
     Show-View 'vReports'
 }
-$U.BtnReports.Add_Click({ $U.HomeMsg.Visibility = 'Collapsed'; Show-Reports })
 $U.BtnRepBack.Add_Click({ Show-Home })
 
 # =====================================================================
@@ -2745,9 +2919,7 @@ function Fade($el, [double]$from, [double]$to, [int]$delayMs, [int]$durMs = 260)
     $an.EasingFunction = New-Object System.Windows.Media.Animation.QuadraticEase
     $el.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $an)
 }
-$U.BtnDiag.Add_Click({ Open-DiagCard })
 function Open-DiagCard {
-    $U.HomeMenu.Visibility = 'Collapsed'
     $U.HomeSub.Text = 'Diagnostic de l''état de santé du PC'
     $U.HomeDiag.Visibility = 'Visible'
     # Le cadre s'ouvre depuis le bouton, les étapes arrivent une par une, puis « Démarrer »
@@ -2767,21 +2939,11 @@ function Open-DiagCard {
     $U.BtnStart.Opacity = 0
     Fade $U.BtnStart 0 1 (260 + 140 * $i) 320
 }
-$U.BtnHomeBack.Add_Click({ Show-Home })
 
 # =====================================================================
 #  Page d'accueil : brève présentation, sans les onglets ; « Diagnostic » ouvre le logiciel
 # =====================================================================
-foreach ($c in @(@(0xE895, 'Mises à jour', 'TabUpd'), @(0xE71D, 'Applications', 'TabApps'), @(0xE7E8, 'Démarrage', 'TabStart'), @(0xE8C8, 'Doublons', 'TabDup'), @(0xE7F4, 'Fiche du PC', 'TabPc'), @(0xE716, 'Comptes', 'TabUsers'), @(0xE9F9, 'Rapports', 'TabRep'), @(0xEDA2, 'Disques', 'TabDisk'), @(0xE88E, 'Clé USB', 'TabUsb'), @(0xE713, 'Paramètres', 'TabSet'))) {
-    $chip = New-Object System.Windows.Controls.Button
-    $chip.Style = $Win.FindResource('Ghost'); $chip.Width = 158; $chip.MinHeight = 38; $chip.Padding = '10,0'; $chip.Margin = '5,5,5,5'; $chip.Tag = $c[2]
-    $sp = New-Object System.Windows.Controls.StackPanel; $sp.Orientation = 'Horizontal'
-    $ic = Text ([string][char]$c[0]) 14 '#5EEAD4'; $ic.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $ic.Margin = '0,0,8,0'; $ic.VerticalAlignment = 'Center'; $ic.LineHeight = [double]::NaN
-    $lb = Text $c[1] 13 '#E6EAEE'; $lb.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add($ic); [void]$sp.Children.Add($lb); $chip.Content = $sp
-    $chip.Add_Click({ param($s, $e) $t = [string]$s.Tag; Enter-App; if (-not $U[$t].IsChecked) { $U[$t].IsChecked = $true } })
-    [void]$U.WelChips.Children.Add($chip)
-}# Grand électrocardiogramme derrière la présentation : trois battements sur toute la largeur. Le « bip » est un dégradé
+# Grand électrocardiogramme derrière la présentation : trois battements sur toute la largeur. Le « bip » est un dégradé
 # posé sur le trait lui-même (pas de masque) : très léger pour le processeur.
 $WelTrace = & {
     $d = 'M0,60'
@@ -2836,7 +2998,7 @@ $U.BtnWelcome.Add_Click({ Enter-App })
 #  Onglets : chaque option du logiciel a le sien
 # =====================================================================
 $script:TabSync = $false
-$TabNames = @('TabDiag', 'TabUpd', 'TabApps', 'TabStart', 'TabDup', 'TabPc', 'TabUsers', 'TabRep', 'TabDisk', 'TabUsb', 'TabSet')
+$TabNames = @('TabDiag', 'TabUpd', 'TabApps', 'TabStart', 'TabDup', 'TabPc', 'TabUsers', 'TabRep', 'TabDisk', 'TabUsb', 'TabSet', 'TabNews')
 # Coche l'onglet qui correspond à l'écran affiché, sans relancer son ouverture
 function Sync-Tab([string]$name) {
     if ($U[$name].IsChecked) { return }
@@ -2865,10 +3027,11 @@ function Open-Tab([string]$tag) {
         'disk'  { Show-Disks }
         'usb'   { Show-Usb }
         'set'   { Show-Settings }
+        'news'  { Show-News }
     }
 }
 foreach ($t in $TabNames) {
-    $U[$t].Add_Checked({ param($s, $e) $U.PageTitle.Text = [string]$s.Content.Children[1].Text; if (-not $script:TabSync) { Open-Tab ([string]$s.Tag) } })
+    $U[$t].Add_Checked({ param($s, $e) $U.PageTitle.Text = $(if ($s.Content) { [string]$s.Content.Children[1].Text } else { [string]$s.ToolTip }); if (-not $script:TabSync) { Open-Tab ([string]$s.Tag) } })
 }
 
 # =====================================================================
@@ -3379,6 +3542,7 @@ $S.Status = 'Logiciels : recherche avec winget…'
 try {
     $r = Run-Winget @('upgrade', '--include-unknown', '--accept-source-agreements', '--disable-interactivity') 300
     $res.Winget = @(Parse-WingetTable $r.Text)
+        Add-WingetSites $res.Winget (Find-Winget)
     if (-not $res.Winget.Count -and $r.Text -notmatch '(?i)aucun|no installed package|no applicable|no available upgrade|----') { $res.WingetErr = 'winget n''a pas répondu correctement (code ' + $r.Code + ').' }
 } catch { $res.WingetErr = $_.Exception.Message }
 $S.Status = 'Windows Update : recherche (ça peut prendre 1 à 3 minutes)…'
@@ -3719,7 +3883,7 @@ function Render-Updates {
             if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge '✓ INSTALLÉE' '#34D399' '#1A3D36')) }
             else {
                 if ($it.Etat -eq 'fail' -and $it.Url) {
-                    $ws = New-UpdSmallButton $(if ($it.Source -eq 'Windows') { 'Catalogue Microsoft' } else { 'Voir sur le site' }) ([string]$it.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
+                    $ws = New-UpdSmallButton $(if ($it.Source -eq 'Windows') { 'Télécharger (Microsoft)' } else { 'Télécharger sur le site' }) ([string]$it.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
                     $ws.Margin = '0,0,8,0'; $ws.ToolTip = 'Pour l''installer à la main : ' + [string]$it.Url; [void]$right.Children.Add($ws)
                 }
                 [void]$right.Children.Add((New-UpdSmallButton $(if ($it.Etat -eq 'fail') { 'Réessayer' } else { 'Installer' }) $it { param($s, $e) Install-UpdItems @($s.Tag) }))
@@ -3754,7 +3918,7 @@ function Render-UpdSkip {
         $v = Text $(if ($k.Version) { "Installé : $($k.Version)   ·   annoncé : $($k.Nouvelle)" } else { 'Version installée inconnue' }) 12.5 '#AAB3BF'; $v.Margin = '0,3,0,0'; [void]$sp.Children.Add($v)
         $m = Text $k.Msg 12.5 '#C5CCD6'; $m.Margin = '0,2,0,0'; [void]$sp.Children.Add($m); [void]$g.Children.Add($sp)
         if ($k.Url) {
-            $bt = New-UpdSmallButton 'Voir sur le site' ([string]$k.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
+            $bt = New-UpdSmallButton 'Ouvrir le site' ([string]$k.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
             $bt.ToolTip = [string]$k.Url; [System.Windows.Controls.Grid]::SetColumn($bt, 1); [void]$g.Children.Add($bt)
         }
         $b.Child = $g; [void]$P.Children.Add($b)
@@ -4038,11 +4202,6 @@ $U.BtnPwdOk.Add_Click({
     $U.Pwd1.Clear(); $U.Pwd2.Clear(); $U.PwdOverlay.Visibility = 'Collapsed'
     [void](Show-Message ("Le mot de passe de « $($script:PwdUser.Name) » a été changé.") 'Information')
     Build-Users
-})
-$U.BtnUsers.Add_Click({
-    $U.HomeMsg.Visibility = 'Collapsed'
-    try { Build-Users } catch { [void](Show-Message ('Impossible de lire les comptes : ' + $_.Exception.Message) 'Error'); return }
-    Show-View 'vUsers'
 })
 $U.BtnUsersRefresh.Add_Click({ Build-Users })
 $U.BtnUsersBack.Add_Click({ $U.PwdOverlay.Visibility = 'Collapsed'; Show-Home })
@@ -5876,10 +6035,20 @@ function Save-Rem {
     } catch { [void](Show-Message ("Le rappel n'a pas pu être enregistré dans Windows :`n`n" + $_.Exception.Message) 'Error'); return $false }
 }
 function Set-RemValue([string]$k, $v) { $script:Rem[$k] = $v; [void](Save-Rem); Render-Settings }
+# Le rappel ou le menu ouvre-t-il une copie disparue ou plus ancienne que celle-ci ? (les versions v10 à v43 datent d'avant la v4.03)
+function Test-OldCopy([string]$file) {
+    if (-not (Test-Path -LiteralPath $file)) { return $true }
+    try {
+        if ((New-Object IO.DriveInfo ($ScriptDir.Substring(0, 1))).DriveType -eq 'Removable') { return $false }   # une clé ne prend pas la place du PC
+        $m = [regex]::Match([IO.File]::ReadAllText((Join-Path (Split-Path -Parent $file) 'Interface.ps1')), "(?m)^\`$Version\s*= '(v[\d.]+)'")
+        $a = ConvertTo-SelfVer $m.Groups[1].Value; if (-not $a) { return $false }
+        return [bool]($a.Major -ge 10 -or $a -lt (ConvertTo-SelfVer $Version))
+    } catch { return $false }
+}
 # Dossier du logiciel déplacé : le rappel suit
 function Repair-Rem {
     Read-Rem
-    if ($script:Rem.Every -ne 'never' -and $script:RemPath -and $script:RemPath -ne $RemScript -and -not (Test-Path -LiteralPath $script:RemPath)) { [void](Save-Rem) }
+    if ($script:Rem.Every -ne 'never' -and $script:RemPath -and $script:RemPath -ne $RemScript -and (Test-OldCopy $script:RemPath)) { [void](Save-Rem) }
 }
 function New-RemChoice([string]$k, $opts) {
     $w = New-Object System.Windows.Controls.WrapPanel
@@ -5930,6 +6099,7 @@ function Render-Settings {
     $ds = 'Ajoute « Diagnostic PC » au clic droit partout : bureau, fichiers, dossiers et disques. Avec Windows 11, il est dans « Afficher plus d''options ».'
     try { if ((New-Object IO.DriveInfo ($ScriptDir.Substring(0, 1))).DriveType -eq 'Removable') { $ds += ' La clé USB doit rester branchée pour qu''il marche.' } } catch {}
     Add-SetRow $g 'Menu clic droit de Windows' $ds $sw
+    Add-SetRow $g 'Raccourci sur le Bureau' 'Il ouvre le logiciel sans aucune fenêtre noire, contrairement au fichier « Diagnostic PC.bat ».' (New-AppsButton 'Créer le raccourci' $null { New-DesktopLink })
 
     $g = New-SetGroup 0xE9D9 'Diagnostic'
     Add-SetRow $g 'Recherche de virus' 'Mise à jour de l''antivirus et analyse rapide. Conseillé : laisse-la activée.' (New-SetSwitch 'StepVirus')
@@ -5981,6 +6151,7 @@ function Render-Settings {
     $st = $(if ($seal) { "Empreinte de la clé : $($seal.Empreinte), scellée le $(([datetime]$seal.Date).ToString('dd/MM/yyyy à HH:mm'))." } else { 'Clé pas encore scellée.' })
     Add-SetRow $g "Diagnostic PC $Version" "$st`n© $((Get-Date).Year) $Author, tous droits réservés." $bv
     Add-SetRow $g 'Nouvelle version du logiciel' $(if ($script:SelfText) { $script:SelfText } else { "Version installée : $Version. Rien ne s'installe sans ton accord." }) (New-AppsButton 'Chercher maintenant' $null { if (-not $script:SelfTask) { Start-SelfCheck $false } })
+    Add-SetRow $g 'Quoi de neuf ?' 'Ce qui a changé dans cette version.' (New-AppsButton 'Voir les nouveautés' $null { Open-News })
     Add-SetRow $g 'Me prévenir des nouvelles versions' 'Le logiciel regarde sur GitHub une fois par jour, à l''ouverture. Aucun rapport n''est envoyé.' (New-SetSwitch 'SelfCheck')
     $bp = New-Object System.Windows.Controls.StackPanel; $bp.Orientation = 'Horizontal'
     foreach ($f in @(@('Rapports', (Join-Path $Root 'Rapports')), @('Sauvegardes du logiciel', (Join-Path (Split-Path -Parent $Root) 'MAJ')))) {
@@ -6006,7 +6177,7 @@ function Test-ToolSeal {
 }
 $U.BtnSetReset.Add_Click({
     if ((Show-Message "Remettre tous les réglages par défaut ?`n`nLes dossiers et logiciels ignorés sont oubliés, le rappel est arrêté et le menu clic droit est retiré. Tes rapports ne sont pas touchés." 'Question' 'YesNo' 'Remettre par défaut' 'Annuler') -ne 'Yes') { return }
-    $d = New-Cfg; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
+    $d = New-Cfg; $d.SeenVer = $Cfg.SeenVer; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
     if ($script:Rem.Every -ne 'never') { $script:Rem = @{ Every = 'never'; Time = 1080; Dow = 1; Dom = 1 }; [void](Save-Rem) }
     if (Test-Menu) { try { Set-Menu $false } catch {} }
     Save-Cfg; $U.UpdRestore.IsChecked = $true; Set-UiScale; Update-Theme; Render-Settings
@@ -6333,6 +6504,85 @@ $selfAuto.Add_Tick({
 })
 
 # =====================================================================
+#  Nouveautés : l'onglet n'apparaît qu'à la première ouverture d'une nouvelle version
+#  (et depuis Paramètres → À propos). La version la plus récente est en premier.
+# =====================================================================
+$News = @(
+    @{
+        Ver = 'v4.04'; Titre = 'Tout ce qui est à traiter, à portée de clic'
+        Items = @(
+            , @('new', 'Des boutons pour agir tout de suite', 'À côté de chaque point à traiter, un bouton ouvre directement le bon endroit : le site où télécharger la mise à jour ou le pilote, le réglage de Windows, l''emplacement du fichier ou l''onglet du logiciel.')
+            , @('new', 'Cette page', 'Elle s''ouvre après chaque mise à jour du logiciel pour montrer ce qui a changé. Tu la retrouves dans Paramètres, À propos.')
+            , @('new', 'Raccourci sur le Bureau', 'Dans Paramètres, Démarrage. Avec lui, le logiciel s''ouvre sans aucune fenêtre noire.')
+            , @('better', 'Résultats : l''important d''abord', 'Les points à traiter arrivent juste après la note. Le résumé vient ensuite, et les catégories qui ont un problème passent devant les autres.')
+            , @('better', 'Menu de gauche mieux rangé', 'Les onglets sont classés par thème et s''adaptent à la hauteur de la fenêtre. Les paramètres sont l''engrenage, en bas, à côté du nom du PC.')
+            , @('better', 'Accueil plus simple', 'La présentation et le bouton Diagnostic, rien d''autre.')
+            , @('better', 'Ouverture plus discrète', 'La fenêtre noire se ferme aussitôt au lieu de rester pendant le chargement.')
+            , @('fix', 'Fausse alerte de virus au démarrage', 'Un programme du Microsoft Store que Windows ne laisse pas lire pouvait faire apparaître une ancienne menace dans la liste des programmes au démarrage. Un fichier illisible est maintenant signalé comme tel, et le contrôle continue.')
+            , @('fix', 'Note trop sévère', 'Un logiciel de contrôle à distance comme TeamViewer n''est compté qu''une fois, au lieu de trois.')
+            , @('fix', 'Mises à jour mal expliquées', 'Quand un logiciel garde son ancienne version après une mise à jour, le message donne les vraies causes possibles et le lien pour la télécharger.')
+            , @('fix', 'Rappel et menu clic droit', 'Ils suivent la version la plus récente quand le logiciel change de dossier.')
+            , @('fix', 'BIOS et Firefox', 'Le mode de démarrage n''est plus « Inconnu », et les extensions fournies par Firefox lui-même ne sont plus signalées.')
+        )
+    }
+)
+$NewsKind = @{ new = @('NOUVEAU', '#5EEAD4', '#1C2F30', 0xE710); better = @('AMÉLIORÉ', '#93C5FD', '#1E2533', 0xE74A); fix = @('CORRIGÉ', '#34D399', '#1A3D36', 0xE73E) }
+function Show-News {
+    $P = $U.NewsPanel; $P.Children.Clear()
+    $U.NewsSub.Text = "Version installée : $Version"
+    foreach ($n in $News) {
+        $h = Text ("Version $($n.Ver.TrimStart('v'))  ·  $($n.Titre)") 18 '#E8EBEF' 'SemiBold'; $h.Margin = '0,4,0,4'; [void]$P.Children.Add($h)
+        foreach ($k in 'new', 'better', 'fix') {
+            $l = @($n.Items | Where-Object { $_[0] -eq $k }); if (-not $l.Count) { continue }
+            $i = $NewsKind[$k]
+            $hp = New-Object System.Windows.Controls.StackPanel; $hp.Orientation = 'Horizontal'; $hp.Margin = '0,16,0,8'
+            $g = New-DupGlyph $i[3] $i[1] 15; $g.Margin = '0,0,10,0'; [void]$hp.Children.Add($g)
+            [void]$hp.Children.Add((Text $i[0] 13 $i[1] 'SemiBold')); [void]$P.Children.Add($hp)
+            foreach ($x in $l) {
+                $b = New-Card $i[2]; $b.BorderBrush = (SideEdge $i[1]); $b.BorderThickness = '3,1,1,1'; $b.Padding = '14,10'; $b.Margin = '0,0,0,8'
+                $sp = New-Object System.Windows.Controls.StackPanel
+                [void]$sp.Children.Add((Text $x[1] 14.5 '#E8EBEF' 'SemiBold'))
+                $d = Text $x[2] 13.5 '#C5CCD6'; $d.Margin = '0,4,0,0'; [void]$sp.Children.Add($d)
+                $b.Child = $sp; [void]$P.Children.Add($b)
+            }
+        }
+    }
+    Show-View 'vNews'; $U.NewsScroll.ScrollToTop()
+}
+function Open-News { $U.TabNews.Visibility = 'Visible'; if ($U.TabNews.IsChecked) { Show-News } else { $U.TabNews.IsChecked = $true } }
+$U.BtnNewsOk.Add_Click({ $U.TabDiag.IsChecked = $true; $U.TabNews.Visibility = 'Collapsed' })
+# Nouvelle version ouverte pour la première fois ? Rien au tout premier lancement : il n'y a pas d'« avant »
+function Test-NewsDue {
+    if ($Cfg.SeenVer -eq $Version) { return $false }
+    $r = Join-Path $Root 'Rapports'
+    $before = [bool](@($CfgFile, "$r\Historique", "$r\MajLogiciel\precedente") | Where-Object { Test-Path -LiteralPath $_ })
+    if (-not $before) { Set-NewsSeen }
+    return $before
+}
+function Set-NewsSeen { $Cfg.SeenVer = $Version; $w = $script:CfgWarned; $script:CfgWarned = $true; Save-Cfg; $script:CfgWarned = $w }   # clé protégée en écriture : sans message
+
+# --- Raccourci sur le Bureau : ouvre le logiciel sans fenêtre noire, et demande les droits administrateur ---
+function New-DesktopLink {
+    try {
+        $dir = [Environment]::GetFolderPath('Desktop')
+        try { $x = [string](Get-ItemProperty -LiteralPath ('Registry::HKEY_USERS\' + (Get-SessionSid) + '\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders') -ErrorAction Stop).Desktop; if ($x -and (Test-Path -LiteralPath $x)) { $dir = $x } } catch {}
+        $f = Join-Path $dir 'Diagnostic PC.lnk'; $ui = Join-Path $ScriptDir 'Interface.ps1'
+        $sh = New-Object -ComObject WScript.Shell
+        if (Test-Path -LiteralPath $f) {
+            $a = [string]$sh.CreateShortcut($f).Arguments
+            if ($a.IndexOf($ui, [StringComparison]::OrdinalIgnoreCase) -ge 0) { [void](Show-Message "Le raccourci est déjà sur le Bureau.`n`nIl ouvre bien cette version du logiciel." 'Information'); return }
+            if ($a -notlike '*Interface.ps1*') { throw 'Un autre raccourci porte déjà le nom « Diagnostic PC ».' }
+        }
+        $l = $sh.CreateShortcut($f)
+        $l.TargetPath = "$env:WINDIR\System32\conhost.exe"
+        $l.Arguments = '--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $ui + '" -UsbDrive ' + $ScriptDir.Substring(0, 2)
+        $l.WorkingDirectory = $ScriptDir; $l.IconLocation = (Join-Path $ScriptDir 'diagnostic.ico') + ',0'; $l.Description = 'Diagnostic PC'; $l.Save()
+        $b = [IO.File]::ReadAllBytes($f); $b[0x15] = $b[0x15] -bor 0x20; [IO.File]::WriteAllBytes($f, $b)   # « Exécuter en tant qu'administrateur »
+        [void](Show-Message "Le raccourci est sur le Bureau.`n`nLance le logiciel avec lui : Windows demande l'autorisation, puis la fenêtre s'ouvre directement." 'Information')
+    } catch { [void](Show-Message ("Le raccourci n'a pas pu être créé :`n`n" + $_.Exception.Message) 'Error') }
+}
+
+# =====================================================================
 #  Onglet « Démarrage » : programmes lancés avec Windows (moteur dans Demarrage.ps1)
 # =====================================================================
 . (Join-Path $ScriptDir 'Demarrage.ps1')
@@ -6548,7 +6798,7 @@ function Repair-Menu {
     if (-not (Test-Menu)) { return }
     if (@(Get-ChildItem -LiteralPath ((Get-MenuRoots)[0] + '\shell') -ErrorAction SilentlyContinue).Count -ne $MenuDesk.Count -or @(Get-MenuOld | Where-Object { Test-Path -LiteralPath $_ }).Count -or @(Get-MenuRoots | Where-Object { -not (Test-Path -LiteralPath $_) }).Count) { Set-Menu $true; return }   # menu d'une ancienne version : pas présent partout
     $c = [string](Get-Item -LiteralPath ((Get-MenuRoots)[0] + '\shell\10open\command') -ErrorAction Stop).GetValue('')
-    if ($c -match '-File "([^"]+)"' -and $Matches[1] -ne $MenuOpen -and -not (Test-Path -LiteralPath $Matches[1])) { Set-Menu $true }
+    if ($c -match '-File "([^"]+)"' -and $Matches[1] -ne $MenuOpen -and (Test-OldCopy $Matches[1])) { Set-Menu $true }
 }
 # Page demandée par le menu : ouverte tout de suite, ou envoyée par un second lancement quand le logiciel est déjà ouvert
 function Open-Page([string]$page, [string]$drive = '') {
@@ -6702,7 +6952,9 @@ $timer.Add_Tick({
 Set-Theme (Test-LightWanted)
 try { Repair-Rem } catch {}; try { Repair-Menu } catch {}
 Set-UiScale
-if ($Cfg.StartTab -eq 'welcome') { Show-Welcome }
+$newsDue = ($Page -in '', 'open') -and (Test-NewsDue)
+if ($newsDue) { Enter-App; Open-News; Set-NewsSeen }
+elseif ($Cfg.StartTab -eq 'welcome') { Show-Welcome }
 else {
     Enter-App
     $tb0 = $TabNames | Where-Object { [string]$U[$_].Tag -eq $Cfg.StartTab } | Select-Object -First 1

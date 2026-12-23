@@ -157,12 +157,18 @@ function Add-WingetSkip([string]$file, [string]$id, [string]$name, [string]$ver,
         [IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject @($l) -Depth 3), (New-Object Text.UTF8Encoding($true)))
     } catch {}
 }
+# Site de l'éditeur, demandé à winget, pour les logiciels qu'il faut mettre à jour à la main (3 secondes environ par logiciel)
+function Add-WingetSites($list, [string]$exe) {
+    foreach ($w in @($list | Where-Object { $_ -and [string]$_.Version -match '(?i)^(unknown|inconnue?)$' } | Select-Object -First 6)) {
+        $w | Add-Member -NotePropertyName Site -NotePropertyValue (Get-WingetSite $exe $w.Id $w.Nom) -Force
+    }
+}
 # Sépare les vraies mises à jour de celles où il n'y a rien à faire
 function Split-WingetList($list, [string]$file) {
     $todo = New-Object Collections.ArrayList; $skip = New-Object Collections.ArrayList; $mem = @(Read-WingetSkip $file)
     foreach ($w in @($list | Where-Object { $_ })) {
         if ([string]$w.Version -match '(?i)^(unknown|inconnue?)$') {
-            [void]$skip.Add([pscustomobject]@{ Id = $w.Id; Nom = $w.Nom; Version = ''; Nouvelle = $w.Nouvelle; Url = (Get-WingetSite '' '' $w.Nom)
+            [void]$skip.Add([pscustomobject]@{ Id = $w.Id; Nom = $w.Nom; Version = ''; Nouvelle = $w.Nouvelle; Url = $(if ($w.PSObject.Properties['Site']) { [string]$w.Site } else { Get-WingetSite '' '' $w.Nom })
                 Msg = 'Il ne donne pas sa version à Windows : impossible de savoir s''il est à jour, et winget refuse d''y toucher. Ouvre-le : beaucoup de ces logiciels se mettent à jour tout seuls.' }); continue
         }
         $m = $mem | Where-Object { $_.Id -eq $w.Id -and $_.Version -eq $w.Nouvelle } | Select-Object -First 1
@@ -196,7 +202,7 @@ function Invoke-WingetUpgrade([string]$exe, [string]$id, [string]$name, [string]
             $m = [regex]::Match($l.Text, '(?m)\s' + [regex]::Escape($id) + '\s+(\S+)')
             if ($m.Success -and $m.Groups[1].Value -ne $target -and $m.Groups[1].Value -notmatch '(?i)unknown' -and $l.Text.Substring($m.Index + $m.Length) -match ('\s' + [regex]::Escape($target) + '\s')) {
                 $na = $true
-                $x.Msg = "Mise à jour faite jusqu'à la version $($m.Groups[1].Value) seulement : la $target n'existe sans doute pas encore dans la langue de ce logiciel. Elle est sur le site de l'éditeur."
+                $x.Msg = "La version installée est la $($m.Groups[1].Value), pas la $target annoncée. Ferme complètement le logiciel et rouvre-le : beaucoup finissent leur mise à jour à ce moment-là. Sinon, cette version ne convient pas à ton installation (langue ou type) : passe par le site de l'éditeur."
                 $url = Get-WingetSite $exe $id $name
             }
         } catch {}
