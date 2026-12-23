@@ -9,19 +9,22 @@ Un logiciel gratuit qui vérifie la santé d'un PC Windows, explique ce qui ne v
 - **Diagnostic complet en 5 étapes :** virus, état du PC, Internet et mises à jour, fichiers inutiles, puis un plan d'action où tu coches ce que tu veux faire. À la fin, une note sur 100 et un rapport : ce qui est à traiter vient en premier, avec un bouton qui ouvre directement le bon réglage, le bon fichier ou le bon site.
 - **Mises à jour :** logiciels, Windows et pilotes, classés par importance.
 - **Applications :** désinstallation propre et gestion des tâches planifiées.
-- **Doublons :** fichiers en double, gros fichiers oubliés, restes de logiciels.
+- **Doublons :** fichiers en double, gros fichiers oubliés, restes de logiciels. Tu choisis : Corbeille ou suppression définitive.
 - **Fiche du PC :** tout le matériel sur une page, à exporter ou à ouvrir sur le téléphone.
 - **Comptes :** les sessions du PC.
 - **Démarrage :** les programmes lancés avec Windows, avec un interrupteur pour chacun.
 - **Disques :** optimisation (TRIM ou défragmentation), recherche d'erreurs, réparation du disque et des fichiers de Windows.
+- **Surveillance des clés USB :** dès qu'une clé est branchée, elle est vérifiée et une fenêtre donne le résultat, même si le logiciel est fermé. Aucun programme ne reste ouvert entre deux branchements. Proposée à la première ouverture, réglable ensuite.
 - **Clé USB :** analyse de tous les fichiers, visibles ou cachés, puis formatage en NTFS, exFAT, FAT32 ou FAT.
-- **Paramètres :** étapes du diagnostic, éléments à ignorer, mode nuit, jour ou automatique, rappel régulier, menu clic droit de Windows.
-- **Mise à jour du logiciel :** il te prévient quand une nouvelle version sort et l'installe si tu acceptes, après avoir contrôlé chaque fichier. Une page « Nouveautés » montre ensuite ce qui a changé.
+- **Paramètres :** étapes du diagnostic, éléments à ignorer, mode nuit, jour ou automatique, rappel régulier, menu contextuel (clic droit) de Windows avec les commandes de ton choix.
+- **Mise à jour du logiciel :** à chaque ouverture, il regarde si une nouvelle version est sortie et l'installe si tu acceptes, après avoir contrôlé chaque fichier. Une page « Nouveautés » montre ensuite ce qui a changé.
 
 | | |
 |---|---|
 | ![Résultats](captures/resultats.png) | ![Diagnostic](captures/diagnostic.png) |
 | ![Doublons](captures/doublons.png) | ![Mode jour](captures/mode-jour.png) |
+
+![Une clé vérifiée dès le branchement](captures/surveillance.png)
 
 ## Ce qu'il faut
 
@@ -53,7 +56,7 @@ Le logiciel n'envoie aucun rapport et n'a pas de statistiques d'utilisation. Il 
 | Vérifier la connexion | Microsoft |
 | Mesurer le débit | OVHcloud, Cloudflare, Tele2 |
 | Chercher et installer les mises à jour | Windows Update, winget |
-| Chercher une nouvelle version du logiciel, une fois par jour (désactivable) | GitHub |
+| Chercher une nouvelle version du logiciel, à chaque ouverture (désactivable) | GitHub |
 | Deuxième avis antivirus, si tu le demandes | Microsoft Safety Scanner |
 | Chercher un pilote, un BIOS ou une mise à jour, si tu le demandes | Catalogue Microsoft, Bing (avec le modèle du matériel ou le nom du logiciel), site de l'éditeur |
 
@@ -63,11 +66,13 @@ Le partage par QR code passe par ton réseau local, pendant une durée limitée.
 
 Ce logiciel peut désinstaller des programmes, supprimer des fichiers et formater une clé USB **quand tu le demandes**. Il est fourni tel quel, sans garantie : sauvegarde tes fichiers importants avant. Il ne remplace pas un antivirus.
 
+La surveillance des clés USB a ses limites : Windows rend une clé accessible dès le branchement, donc attends le résultat avant de l'ouvrir. Une fausse clé qui se fait passer seulement pour un clavier n'est pas détectée. **Coupe la surveillance dans les Paramètres avant de supprimer le logiciel**, pour remettre les réglages de Windows comme avant.
+
 ## Vérifier que rien n'a été modifié
 
 `Diagnostic PC\outils\sceau.json` contient l'empreinte SHA-256 de chaque fichier. L'empreinte de cette version est affichée dans **Paramètres → À propos**, où le bouton « Vérifier les fichiers » les contrôle.
 
-Empreinte de la version v4.04 : **4D81-4156**
+Empreinte de la version v5.0 : **8D6C-AF06**
 
 ## Droits
 
