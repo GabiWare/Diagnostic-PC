@@ -87,12 +87,12 @@ function Get-WingetReason([int]$code, [string]$text) {
         '8A15010D' { $r.Ok = $true; $r.Msg = 'Déjà à jour.' }
         '8A15010E' { $r.Ok = $true; $r.Msg = 'Déjà à jour : une version plus récente est installée.' }
         '8A150101' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est ouvert : ferme-le (regarde aussi près de l''horloge), puis réessaie.' }
-        '8A150111' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est utilisé par un autre programme : ferme-les, puis réessaie.' }
+        '8A150111' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est utilisé par un autre programme : ferme les deux, puis réessaie.' }
         '8A150103' { $r.NoRetry = $true; $r.Msg = 'Un de ses fichiers est utilisé : ferme le logiciel, puis réessaie.' }
         '8A150102' { $r.NoRetry = $true; $r.Msg = 'Une autre installation est en cours : attends qu''elle finisse, puis réessaie.' }
         '8A150105' { $r.NoRetry = $true; $r.Msg = 'Le disque est plein.' }
         '8A150106' { $r.NoRetry = $true; $r.Msg = 'Pas assez de mémoire libre : ferme des logiciels, puis réessaie.' }
-        '8A150107' { $r.NoRetry = $true; $r.Msg = 'Internet a coupé pendant l''installation.' }
+        '8A150107' { $r.NoRetry = $true; $r.Msg = 'La connexion Internet a été coupée pendant l''installation.' }
         '8A150008' { $r.NoRetry = $true; $r.Msg = 'Le téléchargement a échoué (connexion, ou fichier retiré du site de l''éditeur).' }
         '8A15010A' { $r.NoRetry = $true; $r.Msg = 'Windows demande un redémarrage avant : redémarre le PC, puis réessaie.' }
         '8A15010C' { $r.NoRetry = $true; $r.Msg = 'Annulée dans la fenêtre du logiciel.' }

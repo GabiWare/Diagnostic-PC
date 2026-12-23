@@ -42,7 +42,7 @@ function New-StartItem([string]$kind, [string]$name, [string]$cmd, [string]$exe,
     return [pscustomobject]@{ Kind = $kind; Nom = $nice; Editeur = $ed; Desc = $desc; Commande = $cmd; Exe = $exe; On = $on; Key = $key; Val = $val; Qui = $who; Absent = $miss; Mem = 0
         Avis = $(if ($miss) { 'absent' } elseif ($all -match $StartKeep) { 'garder' } elseif ($all -match $StartCut) { 'couper' } else { '' }) }
 }
-function Get-StartList([string]$sid, [string]$skip = '') {
+function Get-StartList([string]$sid, [string[]]$skip = @()) {
     $script:StartSid = $sid; $u = "Registry::HKEY_USERS\$sid"; $m = 'Registry::HKEY_LOCAL_MACHINE'; $l = New-Object Collections.ArrayList
     # 1. Registre
     foreach ($r in @(@("$u\$StartRun", "$u\$StartOk\Run", 'toi'), @("$m\$StartRun", "$m\$StartOk\Run", 'tous'), @("$m\$StartRun32", "$m\$StartOk\Run32", 'tous'))) {
@@ -73,7 +73,7 @@ function Get-StartList([string]$sid, [string]$skip = '') {
         }
     }
     # 4. Tâches planifiées qui se lancent à l'ouverture de session (sauf celles de Windows et le rappel du logiciel)
-    foreach ($t in Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and $_.TaskName -ne $skip }) {
+    foreach ($t in Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and $skip -notcontains $_.TaskName }) {
         if (-not @($t.Triggers | Where-Object { $_.CimClass.CimClassName -in 'MSFT_TaskLogonTrigger', 'MSFT_TaskBootTrigger' }).Count) { continue }
         $a = @($t.Actions | Where-Object { $_.Execute })[0]; if (-not $a) { continue }
         [void]$l.Add((New-StartItem 'tache' $t.TaskName "$($a.Execute) $($a.Arguments)".Trim() (Get-StartExe $(if ($a.Execute -match '^"') { $a.Execute } else { '"' + $a.Execute + '"' })) ([string]$t.State -ne 'Disabled') $t.TaskPath $t.TaskName 'tous'))

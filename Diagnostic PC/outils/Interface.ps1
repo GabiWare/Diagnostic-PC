@@ -16,7 +16,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
 $Engine    = Join-Path $ScriptDir 'Diagnostic.ps1'
 $Author    = 'GabiWare'
-$Version = 'v4.04'
+$Version = 'v5.0'
 
 function Show-Message([string]$text, [string]$icon = 'Information', [string]$buttons = 'OK') {
     return [System.Windows.MessageBox]::Show($text, 'Diagnostic PC', $buttons, $icon)
@@ -1022,7 +1022,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             </StackPanel>
           </Grid>
           <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="True">
-            <Button x:Name="BtnDupClean" Style="{StaticResource Primary}" Content="Mettre la sélection à la Corbeille" DockPanel.Dock="Right" IsEnabled="False" Visibility="Collapsed"/>
+            <Button x:Name="BtnDupClean" Style="{StaticResource Primary}" Content="Mettre à la Corbeille" DockPanel.Dock="Right" IsEnabled="False" Visibility="Collapsed"/>
+            <Button x:Name="BtnDupKill" Style="{StaticResource Danger}" Content="Supprimer définitivement" DockPanel.Dock="Right" Margin="0,0,10,0" IsEnabled="False" Visibility="Collapsed"/>
             <TextBlock x:Name="DupStatus" FontSize="13" Foreground="#2DD4BF" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
           </DockPanel>
         </Grid>
@@ -1183,29 +1184,26 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
       <!-- Grand électrocardiogramme en arrière-plan (tracé par le code) -->
-      <Grid x:Name="WelEcg" Grid.RowSpan="2" Height="250" VerticalAlignment="Bottom" Margin="-4,0,-4,80" IsHitTestVisible="False"/>
-      <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,26,34,0">
-        <TextBlock x:Name="WelTime" FontSize="30" FontWeight="Light" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
-        <TextBlock x:Name="WelDate" FontSize="13" Foreground="#B3FFFFFF" HorizontalAlignment="Right" Margin="0,2,0,0"/>
-      </StackPanel>
-      <StackPanel x:Name="WelTop" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="900" Margin="0,40,0,0">
-        <Border Width="104" Height="104" CornerRadius="0" Background="{StaticResource BtnTeal}" BorderBrush="#2DBFA8" BorderThickness="1" HorizontalAlignment="Center">
-          <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="#14B8A6"/></Border.Effect>
-          <Image x:Name="WelIcon" Width="68" Height="68" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Grid x:Name="WelEcg" Grid.RowSpan="4" Height="190" VerticalAlignment="Bottom" Margin="-4,0,-4,24" IsHitTestVisible="False"/>
+      <StackPanel x:Name="WelTop" Grid.Row="1" HorizontalAlignment="Center" MaxWidth="1040">
+        <Border Width="156" Height="156" CornerRadius="0" Background="{StaticResource BtnTeal}" BorderBrush="#2DBFA8" BorderThickness="1" HorizontalAlignment="Center">
+          <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.35" Color="#14B8A6"/></Border.Effect>
+          <Image x:Name="WelIcon" Width="106" Height="106" RenderOptions.BitmapScalingMode="HighQuality"/>
         </Border>
-        <TextBlock Text="Diagnostic PC" FontSize="44" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,24,0,0"/>
-        <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="16" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="24" MaxWidth="640" Margin="0,12,0,0"/>
+        <TextBlock Text="Diagnostic PC" FontSize="70" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+        <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="21" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="32" MaxWidth="820" Margin="0,12,0,0"/>
       </StackPanel>
-      <StackPanel x:Name="WelBottom" Grid.Row="1" HorizontalAlignment="Center" Margin="0,0,0,40">
-        <Button x:Name="BtnWelcome" Style="{StaticResource Hero}" FontSize="20" Width="320" Height="62">
+      <StackPanel x:Name="WelBottom" Grid.Row="2" HorizontalAlignment="Center" Margin="0,38,0,0">
+        <Button x:Name="BtnWelcome" Style="{StaticResource Hero}" FontSize="27" Width="430" Height="84">
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28" VerticalAlignment="Center" Margin="0,0,16,0"/>
             <TextBlock Text="Diagnostic" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
-        <TextBlock x:Name="WelInfo" Foreground="#99FFFFFF" FontSize="12.5" HorizontalAlignment="Center" Margin="0,14,0,0"/>
       </StackPanel>
     </Grid>
 
@@ -1291,13 +1289,15 @@ foreach ($n in $xaml.SelectNodes('//*[@*[local-name()="Name"]]')) {
 $CfgFile = Join-Path $Root 'Rapports\Reglages.json'
 function New-Cfg {
     return @{
+        WatchAsked = $false                                                             # la surveillance des clés USB a déjà été proposée
+        MenuHide = @()                                                                  # commandes retirées du menu clic droit
         StartTab = 'welcome'                                                            # page affichée à l'ouverture
         StepVirus = $true; StepSpeed = $true; StepUpd = $true; StepDup = $true; StepWin = $true   # étapes du diagnostic
         RepKeep = 0                                                                     # rapports gardés par PC (0 = tous)
         DupMin = 1; DupExcl = @()                                                       # doublons : taille minimale (Mo), dossiers ignorés
         UpdRestore = $true; UpdIgnore = @()                                             # mises à jour
         SeenVer = ''                                                                    # dernière version dont les nouveautés ont été montrées
-        SelfCheck = $true                                                               # cherche une nouvelle version du logiciel, une fois par jour
+        SelfCheck = $true                                                               # cherche une nouvelle version du logiciel à chaque ouverture
         ShareMin = 15                                                                   # durée du lien du QR code (minutes)
         Anim = $true; TextSize = 100; Theme = 'dark'; DayStart = 480; NightStart = 1200   # heures en minutes depuis minuit
                                                           # apparence
@@ -1421,9 +1421,15 @@ $LvlInfo = @{
     'OK'        = @{ Label = 'OK';         Fg = '#34D399'; Bg = '#16302C'; Bar = '#14B8A6'; Rank = 3 }
 }
 $ColorHex = @{ Green = '#34D399'; Yellow = '#FBBF24'; Red = '#F87171'; DarkGray = '#9AA4B1'; Gray = '#AAB3BF'; White = '#E8EBEF'; DarkGreen = '#34D399'; Cyan = '#2DD4BF' }
+# « 3 élément(s) » s'affiche « 3 éléments », et « 1 élément(s) » s'affiche « 1 élément »
+$PluralEval = [System.Text.RegularExpressions.MatchEvaluator] { param($m) $x = $(if ([double]($m.Groups[1].Value -replace '\s', '') -ge 2) { 's' } else { '' }); return $m.Value.Replace('(s)', $x).Replace('brutal(aux)', $(if ($x) { 'brutaux' } else { 'brutal' })) }
+function Format-Plural([string]$t) {
+    if ($t.IndexOf('(s)') -lt 0) { return $t }
+    return [regex]::Replace($t, '(\d+)([^\d\r\n.:;!?]*)', $PluralEval)
+}
 function Text([string]$t, [double]$size = 14, [string]$color = '#E8EBEF', [string]$weight = 'Normal') {
     $tb = New-Object System.Windows.Controls.TextBlock
-    $tb.Text = $t; $tb.FontSize = $size; $tb.Foreground = (Brush $color); $tb.FontWeight = $weight
+    $tb.Text = (Format-Plural $t); $tb.FontSize = $size; $tb.Foreground = (Brush $color); $tb.FontWeight = $weight
     $tb.TextWrapping = 'Wrap'
     $tb.VerticalAlignment = 'Center'   # tout texte est centré verticalement sur sa ligne
     $tb.LineHeight = [math]::Round($size * 1.45)
@@ -1465,6 +1471,7 @@ function Show-Message([string]$text, [string]$icon = 'Information', [string]$but
         $prev = @{ Title = $U.DlgTitle.Text; Text = $U.DlgText.Text; Vis = $U.DlgText.Visibility; Icon = $U.DlgIcon.Text; Fg = $U.DlgIcon.Foreground; Bg = $U.DlgIconBg.Background; Btn = @($U.DlgButtons.Children); Frame = $script:DlgFrame; Cancel = $script:DlgCancel }
     }
     $k = $DlgKinds[$icon]; if (-not $k) { $k = $DlgKinds['Information'] }
+    $text = Format-Plural $text
     # Le premier paragraphe sert de titre quand il y en a plusieurs
     $title = $k.Title; $body = $text
     $i = $text.IndexOf("`n`n")
@@ -1579,7 +1586,7 @@ $FrCulture = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
 function Update-Clock {
     $n = Get-Date
     $d = $n.ToString('dddd d MMMM yyyy', $FrCulture); $d = $d.Substring(0, 1).ToUpper() + $d.Substring(1)
-    $U.ClockDate.Text = $d; $U.ClockTime.Text = $n.ToString('HH:mm'); $U.WelTime.Text = $n.ToString('HH:mm'); $U.WelDate.Text = $d
+    $U.ClockDate.Text = $d; $U.ClockTime.Text = $n.ToString('HH:mm')
     $clockTimer.Interval = [TimeSpan]::FromMilliseconds([math]::Max(200, 60000 - ($n.Second * 1000 + $n.Millisecond) + 50))
 }
 $clockTimer = New-Object System.Windows.Threading.DispatcherTimer
@@ -1665,7 +1672,7 @@ function Update-HomeInfo {
         $last = @((Get-Content -LiteralPath $hf -Raw -ErrorAction Stop | ConvertFrom-Json) | ForEach-Object { $_ }) | Select-Object -Last 1
         if ($last) {
             $d = [datetime]$last.Date; $ago = [int]((Get-Date) - $d).TotalDays
-            $t = "il y a $ago jour(s)"; if ($ago -eq 0) { $t = 'aujourd''hui' }
+            $t = "il y a $ago jour$(if ($ago -gt 1) { 's' })"; if ($ago -eq 0) { $t = 'aujourd''hui' }
             $info += "   ·   Dernier diagnostic : $t, note $($last.Score)/100"
         } else { $info += '   ·   Premier diagnostic sur ce PC' }
     } catch { $info += '   ·   Premier diagnostic sur ce PC' }
@@ -1774,7 +1781,7 @@ function Update-PlanRow($row) {
     $a = $row.Action
     $row.Check.IsChecked = [bool]$a.On
     if ($row.Count) {
-        $row.Count.Text = ('{0} sur {1} choisi(s)' -f (Get-OnCount $a), $a.Items.Count)
+        $row.Count.Text = ('{0} sur {1} choisis' -f (Get-OnCount $a), $a.Items.Count)
     }
 }
 function Build-Plan {
@@ -1825,7 +1832,7 @@ function Build-Plan {
     }
 }
 $script:DetAction = $null
-function Update-DetCount { $U.DetCount.Text = ('{0} sur {1} choisi(s)' -f (Get-OnCount $script:DetAction), $script:DetAction.Items.Count) }
+function Update-DetCount { $U.DetCount.Text = ('{0} sur {1} choisis' -f (Get-OnCount $script:DetAction), $script:DetAction.Items.Count) }
 function Show-Detail($a) {
     $script:DetAction = $a
     $U.DetTitle.Text = $a.Title
@@ -2496,7 +2503,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:16px}
 }
 # --- Page du rapport pour téléphone (tous formats, encoche / Dynamic Island, pliables et doubles écrans, mode sombre) ---
 function ConvertTo-MobileHtml($r) {
-    $E = { param($s) [Net.WebUtility]::HtmlEncode([string]$s) }
+    $E = { param($s) [Net.WebUtility]::HtmlEncode((Format-Plural ([string]$s))) }
     $lv = @{ Critique = @('Problème', 'crit'); Attention = @('À vérifier', 'warn'); Info = @('Info', 'info'); OK = @('OK', 'ok') }
     $grad = @{ Green = '#0F766E,#14B8A6'; Yellow = '#D97706,#F59E0B'; Red = '#DC2626,#F87171'; Gray = '#475569,#556274' }[[string]$r.Color]
     if (-not $grad) { $grad = '#0F766E,#14B8A6' }
@@ -2846,7 +2853,7 @@ function Clear-OldReports {
 function Show-Reports {
     $U.ReportsPanel.Children.Clear()
     $files = @(Get-ChildItem -LiteralPath $RepDir -Filter 'Rapport_*.xml' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
-    if ($files.Count) { $U.RepSub.Text = "$($files.Count) rapport(s) enregistré(s) sur ce support, du plus récent au plus ancien. Clique sur « Ouvrir » pour les revoir." }
+    if ($files.Count) { $U.RepSub.Text = Format-Plural "$($files.Count) rapport(s) enregistré(s) sur ce support. Clique sur « Ouvrir » pour en revoir un." }
     else { $U.RepSub.Text = 'Aucun rapport pour l''instant : ils s''enregistrent ici à la fin de chaque diagnostic.' }
     foreach ($fi in $files) {
         $card = New-Card
@@ -2971,7 +2978,6 @@ $WelTrace = & {
 }
 function Show-Welcome {
     $U.Body.Visibility = 'Collapsed'; $U.HdrLeft.Visibility = 'Hidden'; $U.vWelcome.Visibility = 'Visible'
-    Update-HomeInfo; $U.WelInfo.Text = $U.HomeInfo.Text
     # Arrivée en douceur : la présentation, puis le bouton
     foreach ($el in $U.WelTop, $U.WelBottom) {
         if (-not ($el.RenderTransform -is [System.Windows.Media.TranslateTransform])) { $el.RenderTransform = New-Object System.Windows.Media.TranslateTransform }
@@ -2986,6 +2992,9 @@ function Show-Welcome {
     Fade $U.WelEcg 0 1 250 900
     Start-Ecg $WelTrace 0.4 4.6 5.6 ([System.Windows.Media.Animation.RepeatBehavior]::Forever)
 }
+# Fenêtre à l'arrière-plan ou réduite : l'animation s'arrête, le processeur aussi
+$Win.Add_Deactivated({ if ($U.vWelcome.Visibility -eq 'Visible') { Stop-Ecg $WelTrace } })
+$Win.Add_Activated({ if ($U.vWelcome.Visibility -eq 'Visible') { Start-Ecg $WelTrace 0.4 4.6 5.6 ([System.Windows.Media.Animation.RepeatBehavior]::Forever) } })
 function Enter-App {
     Stop-Ecg $WelTrace   # plus rien à animer une fois l'accueil quitté
     $U.vWelcome.Visibility = 'Collapsed'; $U.HdrLeft.Visibility = 'Visible'; $U.Body.Visibility = 'Visible'
@@ -3372,7 +3381,7 @@ $U.BtnPcRefresh.Add_Click({ Start-PcRead })
 
 # --- La fiche sur le téléphone : même partage Wi-Fi et même mise en page que le rapport
 function ConvertTo-MobilePcHtml {
-    $d = $script:PcData; $E = { param($s) [Net.WebUtility]::HtmlEncode([string]$s) }
+    $d = $script:PcData; $E = { param($s) [Net.WebUtility]::HtmlEncode((Format-Plural ([string]$s))) }
     $sb = New-Object System.Text.StringBuilder
     [void]$sb.Append("<!DOCTYPE html><html lang=""fr""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1, viewport-fit=cover""><meta name=""color-scheme"" content=""light dark""><meta name=""theme-color"" content=""#0F766E""><meta name=""format-detection"" content=""telephone=no, date=no, address=no, email=no""><title>Fiche du PC $(& $E $env:COMPUTERNAME)</title><style>$(Get-MobileCss '#0F766E,#14B8A6' 0)</style></head><body><div class=""wrap""><div class=""hero""><div><div class=""cap"">Fiche du PC</div><div class=""grade"">$(& $E $env:COMPUTERNAME)</div><p>Lue le $($d.Date.ToString('dd/MM/yyyy à HH:mm'))</p></div></div><div class=""col"" style=""margin-top:12px"">")
     foreach ($s in $d.Sections) {
@@ -3414,7 +3423,7 @@ $U.BtnPcPhone.Add_Click({
 # Export : une page HTML lisible dans n'importe quel navigateur (et imprimable en PDF)
 function Export-PcSheet {
     $d = $script:PcData; if (-not $d) { return $null }
-    $enc = { param($s) [Net.WebUtility]::HtmlEncode([string]$s) }
+    $enc = { param($s) [Net.WebUtility]::HtmlEncode((Format-Plural ([string]$s))) }
     $sb = New-Object System.Text.StringBuilder
     [void]$sb.Append(@"
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiche du PC - $($env:COMPUTERNAME)</title>
@@ -3466,7 +3475,7 @@ footer{color:#556274;font-size:12px;text-align:center;margin-top:20px}
 $U.BtnPcExport.Add_Click({
     try {
         $f = Export-PcSheet
-        if ($f -and (Show-Message ("La fiche est enregistrée sur la clé :`n" + $f + "`n`nTu peux l'ouvrir dans ton navigateur, puis l'imprimer ou l'enregistrer en PDF.") 'Information' 'YesNo' 'Ouvrir la fiche' 'Fermer') -eq 'Yes') { Start-Process $f }
+        if ($f -and (Show-Message ("La fiche est enregistrée ici :`n" + $f + "`n`nTu peux l'ouvrir dans ton navigateur, puis l'imprimer ou l'enregistrer en PDF.") 'Information' 'YesNo' 'Ouvrir la fiche' 'Fermer') -eq 'Yes') { Start-Process $f }
     } catch { [void](Show-Message ("L'export n'a pas pu se faire :`n`n" + $_.Exception.Message) 'Error') }
 })
 
@@ -3841,7 +3850,7 @@ function Render-Updates {
     $sub = $(if ($todo.Count) { "$($todo.Count) mise(s) à jour disponible(s)" } elseif (@($script:UpdErrors).Count) { 'Recherche incomplète' } else { 'Tout est à jour' })
     $sub += '  ·  vérifié le ' + $script:UpdScanned.ToString('dd/MM/yyyy à HH:mm')
     if ($script:UpdHidden) { $sub += "  ·  $($script:UpdHidden) ignorée(s), voir Paramètres" }
-    $U.UpdSub.Text = $sub + '. Coche ce que tu veux installer : rien ne s''installe sans ton accord.'
+    $U.UpdSub.Text = (Format-Plural $sub) + '. Coche ce que tu veux installer : rien ne s''installe sans ton accord.'
     foreach ($e in @($script:UpdErrors)) { $w = Text ('⚠  ' + $e) 13 '#FBBF24'; $w.Margin = '0,0,0,8'; [void]$P.Children.Add($w) }
     if (-not $items.Count -and -not @($script:UpdErrors).Count) {
         $ok = New-Card '#16302C' '#2DBFA8'
@@ -4314,7 +4323,7 @@ $U.BtnStop.Add_Click({
 })
 # =====================================================================
 #  Doublons : fichiers inutilisés, restes de logiciels, doublons, logiciels qui font le même travail (tout le PC)
-#  L'analyse ne modifie rien. Ce que tu choisis d'enlever part à la Corbeille ; les logiciels passent par leur désinstalleur.
+#  L'analyse ne modifie rien. Ce que tu choisis d'enlever part à la Corbeille, ou est supprimé pour de bon si tu le demandes ; les logiciels passent par leur désinstalleur.
 # =====================================================================
 $DupSync = [hashtable]::Synchronized(@{ Status = ''; Pct = 0; Cancel = $false })
 
@@ -4730,20 +4739,21 @@ St 'Terminé' 100
 $out
 '@
 
-# Mise à la Corbeille des éléments cochés (récupérables tant que la Corbeille n'est pas vidée)
+# Éléments cochés : à la Corbeille (récupérables), ou supprimés pour de bon si $kill
 $DupCleanScript = @'
-param($items)
+param($items, [bool]$kill)
 Add-Type -AssemblyName Microsoft.VisualBasic
+$how = $(if ($kill) { 'DeletePermanently' } else { 'SendToRecycleBin' })
 $res = New-Object Collections.ArrayList; $n = 0; $all = @($items).Count
 foreach ($it in @($items)) {
-    $n++; $S.Status = "Mise à la Corbeille : $n / $all"; $S.Pct = 100 * $n / [math]::Max(1, $all)
+    $n++; $S.Status = "$(if ($kill) { 'Suppression définitive' } else { 'Mise à la Corbeille' }) : $n / $all"; $S.Pct = 100 * $n / [math]::Max(1, $all)
     $ok = $false; $err = ''
     try {
         if ($it.Keep -and -not (Test-Path -LiteralPath $it.Keep -PathType Leaf)) { throw 'la copie à garder n''existe plus, celle-ci est peut-être la dernière' }
         # Au-delà de 1 Go, Windows peut refuser la Corbeille : on le laisse alors demander (sinon il supprimerait définitivement sans prévenir)
-        $ui = $(if ([double]$it.Size -ge 1GB) { 'AllDialogs' } else { 'OnlyErrorDialogs' })
-        if ($it.Kind -eq 'dir') { if (Test-Path -LiteralPath $it.Path -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($it.Path, $ui, 'SendToRecycleBin') } }
-        else { if (Test-Path -LiteralPath $it.Path -PathType Leaf) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($it.Path, $ui, 'SendToRecycleBin') } }
+        $ui = $(if (-not $kill -and [double]$it.Size -ge 1GB) { 'AllDialogs' } else { 'OnlyErrorDialogs' })
+        if ($it.Kind -eq 'dir') { if (Test-Path -LiteralPath $it.Path -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($it.Path, $ui, $how) } }
+        else { if (Test-Path -LiteralPath $it.Path -PathType Leaf) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($it.Path, $ui, $how) } }
         $ok = -not (Test-Path -LiteralPath $it.Path)
         if (-not $ok) { $err = 'il est toujours là' }
     } catch [OperationCanceledException] { $err = 'annulé' } catch { $err = $_.Exception.Message }
@@ -4795,7 +4805,8 @@ $dupTimer.Add_Tick({
     } catch { $err = $_.Exception.Message }
     try { $t.PS.Dispose(); $t.RS.Dispose() } catch {}
     Set-DupBusy $false
-    & $t.Done $res $err
+    & $t.Done $res $err 
+    $t = $null; $r = $null; [GC]::Collect()
 })
 function Start-DupTask([string]$kind, [string]$code, [object[]]$argv, [scriptblock]$done) {
     $DupSync.Status = ''; $DupSync.Pct = 0; $DupSync.Cancel = $false
@@ -4813,7 +4824,7 @@ function Update-DiagLock { $U.TabDiag.IsEnabled = -not (($script:SelfTask -and $
 function Set-DupBusy([bool]$busy) {
     $U.BtnDupScan.IsEnabled = -not $busy
     foreach ($b in @($script:DupRowButtons)) { $b.IsEnabled = -not $busy }
-    if ($busy) { $U.BtnDupClean.IsEnabled = $false } else { $U.DupStatus.Text = ''; Update-DupSelection }
+    if ($busy) { $U.BtnDupClean.IsEnabled = $false; $U.BtnDupKill.IsEnabled = $false } else { $U.DupStatus.Text = ''; Update-DupSelection }
     Update-DiagLock
 }
 $script:DupRowButtons = New-Object System.Collections.ArrayList
@@ -4863,8 +4874,8 @@ function Show-Dup {
 function Render-DupIntro {
     $P = $U.DupPanel; $P.Children.Clear()
     $U.DupScroll.Visibility = 'Visible'; $U.DupLoading.Visibility = 'Collapsed'
-    $U.DupSub.Text = 'Analyse de tout le PC. Rien n''est enlevé sans ton accord, et ce que tu enlèves part à la Corbeille.'
-    $U.BtnDupScan.Visibility = 'Collapsed'; $U.BtnDupClean.Visibility = 'Collapsed'; $U.DupStatus.Text = ''
+    $U.DupSub.Text = 'Analyse de tout le PC. Rien n''est enlevé sans ton accord, et tu choisis : Corbeille ou suppression définitive.'
+    $U.BtnDupScan.Visibility = 'Collapsed'; $U.BtnDupClean.Visibility = 'Collapsed'; $U.BtnDupKill.Visibility = 'Collapsed'; $U.DupStatus.Text = ''
     $ug = New-Object System.Windows.Controls.Primitives.UniformGrid; $ug.Columns = 2; $ug.Margin = '0,0,-10,0'
     foreach ($c in $DupCats) {
         $b = New-Card; $b.Margin = '0,0,10,10'; $b.Padding = '14,13'
@@ -4898,7 +4909,7 @@ function Start-DupScan {
     $U.DupPanel.Children.Clear(); $U.DupScroll.Visibility = 'Collapsed'; $U.DupLoading.Visibility = 'Visible'
     $U.DupBar.Value = 0; $U.DupLoadText.Text = ''; $U.DupBar.Tag = $(if ($Cfg.Anim) { 'run' } else { '' })   # reflet animé seulement pendant l'analyse
     $U.BtnDupStop.IsEnabled = $true; $U.BtnDupStop.Content = 'Arrêter l''analyse'
-    $U.BtnDupScan.Visibility = 'Collapsed'; $U.BtnDupClean.Visibility = 'Collapsed'; $U.DupStatus.Text = ''
+    $U.BtnDupScan.Visibility = 'Collapsed'; $U.BtnDupClean.Visibility = 'Collapsed'; $U.BtnDupKill.Visibility = 'Collapsed'; $U.DupStatus.Text = ''
     $U.DupSub.Text = 'Analyse en cours. Tu peux utiliser les autres onglets en attendant (sauf le diagnostic).'
     Start-DupTask 'scan' $DupScanScript @([string]$Root, [int]$Cfg.DupMin, [string[]]@($Cfg.DupExcl)) {
         param($res, $err)
@@ -4922,8 +4933,8 @@ function Update-DupSelection {
     if (-not $script:DupRes) { return }
     $sel = @(Get-DupSelected)
     $size = [double](($sel | Measure-Object Size -Sum).Sum)
-    $U.BtnDupClean.Content = $(if ($sel.Count) { "Mettre à la Corbeille ($($sel.Count)  ·  $(Format-DupSize $size))" } else { 'Mettre la sélection à la Corbeille' })
-    $U.BtnDupClean.IsEnabled = ($sel.Count -gt 0 -and -not $script:DupTask)
+    $U.BtnDupClean.Content = $(if ($sel.Count) { "Mettre à la Corbeille ($($sel.Count)  ·  $(Format-DupSize $size))" } else { 'Mettre à la Corbeille' })
+    $U.BtnDupClean.IsEnabled = ($sel.Count -gt 0 -and -not $script:DupTask); $U.BtnDupKill.IsEnabled = $U.BtnDupClean.IsEnabled
 }
 
 # Résultats
@@ -4931,11 +4942,11 @@ function Render-Dup {
     $off = $U.DupScroll.VerticalOffset
     $P = $U.DupPanel; $P.Children.Clear(); $script:DupRowButtons.Clear(); $script:DupAnchors = @{}
     $r = $script:DupRes
-    $U.BtnDupScan.Visibility = 'Visible'; $U.BtnDupClean.Visibility = 'Visible'
+    $U.BtnDupScan.Visibility = 'Visible'; $U.BtnDupClean.Visibility = 'Visible'; $U.BtnDupKill.Visibility = 'Visible'
     $lists = @{ Unused = @($r.Unused); Left = @($r.Left); Dups = @($r.Dups); Soft = @($r.Soft) }
     $left = @(Get-DupFileItems | Where-Object { $_.Etat -ne 'ok' })
     $tot = [double](($left | Measure-Object Size -Sum).Sum)
-    $U.DupSub.Text = "Analyse du $($script:DupWhen.ToString('dd/MM/yyyy à HH:mm'))  ·  $($r.Files) fichiers de plus de $(if ($script:DupMinUsed) { $script:DupMinUsed } else { 1 }) Mo examinés  ·  jusqu'à $(Format-DupSize $tot) récupérables. Coche ce que tu veux enlever : tout part à la Corbeille."
+    $U.DupSub.Text = "Analyse du $($script:DupWhen.ToString('dd/MM/yyyy à HH:mm'))  ·  $($r.Files) fichiers de plus de $(if ($script:DupMinUsed) { $script:DupMinUsed } else { 1 }) Mo examinés  ·  jusqu'à $(Format-DupSize $tot) récupérables. Coche ce que tu veux enlever, puis choisis : Corbeille ou suppression définitive."
     if ($r.Partial) { $w = Text '⚠  Analyse arrêtée avant la fin : les résultats ci-dessous sont incomplets.' 13 '#FBBF24' 'SemiBold'; $w.Margin = '0,0,0,10'; [void]$P.Children.Add($w) }
     # Résumé : une tuile par catégorie (un clic y emmène)
     $ug = New-Object System.Windows.Controls.Primitives.UniformGrid; $ug.Columns = 4; $ug.Margin = '0,0,-8,6'
@@ -5025,7 +5036,7 @@ function New-DupRow($it) {
     if ($it.Keep) { $kp = Text ('Copie gardée : ' + $it.Keep) 12 '#34D399'; $kp.TextWrapping = 'NoWrap'; $kp.TextTrimming = 'CharacterEllipsis'; $kp.ToolTip = $it.Keep; $kp.Margin = '0,3,0,0'; [void]$sp.Children.Add($kp) }
     if ($it.Msg) { $m = Text $it.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,4,0,0'; [void]$sp.Children.Add($m) }
     $right = New-Object System.Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
-    if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge '✓ À LA CORBEILLE' '#34D399' '#1A3D36')) }
+    if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge $(if ($it.Kill) { '✓ SUPPRIMÉ' } else { '✓ À LA CORBEILLE' }) '#34D399' '#1A3D36')) }
     else { [void]$right.Children.Add((New-DupButton 'Ouvrir l''emplacement' $it.Path { param($s, $e) Open-DupLocation ([string]$s.Tag) })) }
     [System.Windows.Controls.Grid]::SetColumn($sp, 1); [System.Windows.Controls.Grid]::SetColumn($right, 2)
     [void]$g.Children.Add($cb); [void]$g.Children.Add($sp); [void]$g.Children.Add($right)
@@ -5076,31 +5087,34 @@ function Add-DupSoftSection($P, $c, $groups) {
 }
 
 # Actions
-$U.BtnDupClean.Add_Click({
+$U.BtnDupClean.Add_Click({ Start-DupClean $false })
+$U.BtnDupKill.Add_Click({ Start-DupClean $true })
+function Start-DupClean([bool]$kill) {
     $sel = @(Get-DupSelected); if (-not $sel.Count) { return }
     $size = [double](($sel | Measure-Object Size -Sum).Sum)
     $hi = @($sel | Where-Object { $_.Risk -eq 'Élevé' }).Count; $mid = @($sel | Where-Object { $_.Risk -eq 'Moyen' }).Count
-    $q = "Mettre $($sel.Count) élément(s) à la Corbeille ?`n`nPlace libérée : $(Format-DupSize $size)."
+    $q = $(if ($kill) { "Supprimer définitivement $($sel.Count) élément(s) ?`n`nPlace libérée tout de suite : $(Format-DupSize $size).`n`n⚠  Rien ne passe par la Corbeille : aucun retour en arrière possible." } else { "Mettre $($sel.Count) élément(s) à la Corbeille ?`n`nPlace libérée quand tu videras la Corbeille : $(Format-DupSize $size)." })
     if ($hi) { $q += "`n`n⚠  Dont $hi à risque élevé (fichiers personnels ou sauvegardes) : vérifie-les avant." }
     elseif ($mid) { $q += "`n`nDont $mid à risque moyen : vérifie que tu n'en as plus besoin." }
-    $q += "`n`nTu pourras tout récupérer depuis la Corbeille tant que tu ne la vides pas. Pour un très gros fichier, Windows peut proposer de le supprimer définitivement : réponds Non pour le garder."
-    if ((Show-Message $q $(if ($hi) { 'Warning' } else { 'Question' }) 'YesNo' 'Mettre à la Corbeille' 'Annuler') -ne 'Yes') { return }
+    if (-not $kill) { $q += "`n`nTu pourras tout récupérer tant que la Corbeille n'est pas vidée. Pour un très gros fichier, Windows peut proposer de le supprimer définitivement : réponds Non pour le garder." }
+    if ((Show-Message $q $(if ($hi -or $kill) { 'Warning' } else { 'Question' }) 'YesNo' $(if ($kill) { 'Supprimer définitivement' } else { 'Mettre à la Corbeille' }) 'Annuler' -Danger:$kill) -ne 'Yes') { return }
+    $script:DupKill = $kill
     $plain = @($sel | ForEach-Object { [pscustomobject]@{ Path = $_.Path; Kind = $_.Kind; Size = $_.Size; Keep = [string]$_.Keep } })
-    Start-DupTask 'clean' $DupCleanScript @(, $plain) {
+    Start-DupTask 'clean' $DupCleanScript @($plain, $kill) {
         param($res, $err)
         $ok = 0; $ko = 0; $freed = 0.0
         $byPath = @{}; foreach ($it in Get-DupFileItems) { $byPath[$it.Path] = $it }
         foreach ($x in @($res.Items)) {
             $it = $byPath[$x.Path]; if (-not $it) { continue }
-            if ($x.Ok) { $it.Etat = 'ok'; $it.Msg = ''; $ok++; $freed += $it.Size } else { $it.Msg = 'Pas enlevé : ' + $x.Err; $ko++ }
+            if ($x.Ok) { $it.Etat = 'ok'; $it.Msg = ''; $it | Add-Member Kill $script:DupKill -Force; $ok++; $freed += $it.Size } else { $it.Msg = 'Pas enlevé : ' + $x.Err; $ko++ }
         }
         Render-Dup
         if ($err -and -not $res) { [void](Show-Message ('Le nettoyage a échoué : ' + $err) 'Error'); return }
-        $msg = "$ok élément(s) mis à la Corbeille ($(Format-DupSize $freed))."
-        if ($ko) { $msg += "`n`n$ko élément(s) n'ont pas pu être enlevés (fichier ouvert, ou annulé) : la raison est indiquée sur chacun." }
+        $msg = "$ok élément(s) $(if ($script:DupKill) { 'supprimé(s) définitivement' } else { 'à la Corbeille' }) ($(Format-DupSize $freed))."
+        if ($ko) { $msg += "`n`nPas enlevé : $ko élément(s) (fichier ouvert, ou annulé). La raison est indiquée sur chacun." }
         [void](Show-Message $msg $(if ($ko) { 'Warning' } else { 'Information' }))
     }
-})
+}
 function Start-DupUninstall($a) {
     if ($a.Un -eq 'appx') {
         Start-Process 'ms-settings:appsfeatures'
@@ -5361,7 +5375,8 @@ $res
 
 # Suppression des restes cochés : fichiers à la Corbeille, registre / tâches / services sauvegardés avant
 $AppsCleanScript = @'
-param($items, [string]$backup)
+param($items, [string]$backup, [bool]$kill)
+$how = $(if ($kill) { 'DeletePermanently' } else { 'SendToRecycleBin' })
 Add-Type -AssemblyName Microsoft.VisualBasic
 New-Item -ItemType Directory -Force -Path $backup | Out-Null
 function RegNative([string]$p) { $p = $p -replace '^Microsoft\.PowerShell\.Core\\Registry::', '' -replace '^Registry::', ''; return ($p -replace '^HKEY_LOCAL_MACHINE', 'HKLM' -replace '^HKEY_CURRENT_USER', 'HKCU' -replace '^HKEY_USERS', 'HKU' -replace '^HKLM:', 'HKLM' -replace '^HKCU:', 'HKCU') }
@@ -5372,9 +5387,9 @@ foreach ($it in @($items)) {
     try {
         switch ($it.Kind) {
             { $_ -in 'dir', 'lnk' } {
-                $ui = $(if ([double]$it.Size -ge 1GB) { 'AllDialogs' } else { 'OnlyErrorDialogs' })
-                if ($it.Kind -eq 'dir') { if (Test-Path -LiteralPath $it.Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($it.Path, $ui, 'SendToRecycleBin') } }
-                else { if (Test-Path -LiteralPath $it.Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($it.Path, $ui, 'SendToRecycleBin') } }
+                $ui = $(if (-not $kill -and [double]$it.Size -ge 1GB) { 'AllDialogs' } else { 'OnlyErrorDialogs' })
+                if ($it.Kind -eq 'dir') { if (Test-Path -LiteralPath $it.Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($it.Path, $ui, $how) } }
+                else { if (Test-Path -LiteralPath $it.Path) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($it.Path, $ui, $how) } }
                 $ok = -not (Test-Path -LiteralPath $it.Path)
             }
             'reg' {
@@ -5455,7 +5470,8 @@ $appsTimer.Add_Tick({
     } catch { $err = $_.Exception.Message }
     try { $t.PS.Dispose(); $t.RS.Dispose() } catch {}
     Set-AppsBusy $false
-    & $t.Done $res $err
+    & $t.Done $res $err 
+    $t = $null; $r = $null; [GC]::Collect()
 })
 function Start-AppsTask([string]$code, [object[]]$argv, [scriptblock]$done, [switch]$Changes) {
     $AppsSync.Status = ''
@@ -5644,7 +5660,7 @@ function Render-AppsLeft {
         [void]$P.Children.Add((Text 'Aucun reste trouvé : le logiciel est parti proprement.' 14 '#E8EBEF' 'SemiBold'))
     } else {
         $h = Text "Restes trouvés : $($live.Count)  ·  $(Format-DupSize ([double](($live | Measure-Object Size -Sum).Sum)))" 15 '#2DD4BF' 'SemiBold'; $h.Margin = '0,6,0,4'; [void]$P.Children.Add($h)
-        $n = Text 'Les dossiers et raccourcis partent à la Corbeille. Pour le registre, les tâches et les services, une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
+        $n = Text 'Pour les dossiers et raccourcis, tu choisis en bas : Corbeille ou suppression définitive. Le registre, les tâches et les services n''ont pas de Corbeille : une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
         foreach ($it in ($items | Sort-Object @{ e = { $_.Etat -eq 'ok' } }, Kind, Path)) {
             $row = New-AppsRow
             $cb = New-Object System.Windows.Controls.CheckBox; $cb.Margin = '0,0,12,0'
@@ -5672,26 +5688,29 @@ function Render-AppsLeft {
     }
     $bar = New-Object System.Windows.Controls.StackPanel; $bar.Orientation = 'Horizontal'; $bar.HorizontalAlignment = 'Right'; $bar.Margin = '0,10,0,0'
     [void]$bar.Children.Add((New-AppsButton 'Revenir à la liste' $null { param($s, $e) $script:AppsLeft = $null; $script:AppsList = $null; Load-Apps }))
-    if ($live.Count) { $script:AppsCleanBtn = New-AppsButton 'Enlever les restes sélectionnés' $null { param($s, $e) Start-AppsClean } 'Primary'; [void]$bar.Children.Add($script:AppsCleanBtn); Update-AppsLeftButton }
+    if ($live.Count) {
+        $script:AppsKillBtn = New-AppsButton 'Supprimer définitivement' $null { param($s, $e) Start-AppsClean $true } 'Danger'; [void]$bar.Children.Add($script:AppsKillBtn)
+        $script:AppsCleanBtn = New-AppsButton 'Mettre à la Corbeille' $null { param($s, $e) Start-AppsClean $false } 'Primary'; [void]$bar.Children.Add($script:AppsCleanBtn); Update-AppsLeftButton
+    }
     [void]$P.Children.Add($bar)
     $U.AppsScroll.ScrollToTop()
 }
 function Update-AppsLeftButton {
     if (-not $script:AppsCleanBtn -or -not $script:AppsLeft) { return }
     $n = @($script:AppsLeft.Items | Where-Object { $_.Check -and $_.Check.IsChecked -and $_.Etat -ne 'ok' }).Count
-    $script:AppsCleanBtn.Content = $(if ($n) { "Enlever les restes sélectionnés ($n)" } else { 'Enlever les restes sélectionnés' })
-    $script:AppsCleanBtn.IsEnabled = ($n -gt 0 -and -not $script:AppsTask)
+    $script:AppsCleanBtn.Content = $(if ($n) { "Mettre à la Corbeille ($n)" } else { 'Mettre à la Corbeille' }); $script:AppsKillBtn.Content = $(if ($n) { "Supprimer définitivement ($n)" } else { 'Supprimer définitivement' })
+    $script:AppsCleanBtn.IsEnabled = ($n -gt 0 -and -not $script:AppsTask); $script:AppsKillBtn.IsEnabled = $script:AppsCleanBtn.IsEnabled
 }
-function Start-AppsClean {
+function Start-AppsClean([bool]$kill) {
     $sel = @($script:AppsLeft.Items | Where-Object { $_.Check -and $_.Check.IsChecked -and $_.Etat -ne 'ok' }); if (-not $sel.Count) { return }
     $hi = @($sel | Where-Object { $_.Risk -eq 'Élevé' }).Count
-    $q = "Enlever $($sel.Count) reste(s) de « $($script:AppsLeft.App.Name) » ?`n`nDossiers et raccourcis : à la Corbeille. Registre, tâches et services : une copie de sauvegarde est faite avant, dans Rapports\Sauvegardes."
+    $q = "$(if ($kill) { 'Supprimer définitivement' } else { 'Enlever' }) $($sel.Count) reste(s) de « $($script:AppsLeft.App.Name) » ?`n`n$(if ($kill) { '⚠  Dossiers et raccourcis : supprimés pour de bon, sans passer par la Corbeille.' } else { 'Dossiers et raccourcis : à la Corbeille.' }) Registre, tâches et services : une copie de sauvegarde est faite avant, dans Rapports\Sauvegardes."
     if ($hi) { $q += "`n`n⚠  Dont $hi à risque élevé (sauvegardes ou profils)." }
-    if ((Show-Message $q $(if ($hi) { 'Warning' } else { 'Question' }) 'YesNo' 'Enlever' 'Annuler') -ne 'Yes') { return }
+    if ((Show-Message $q $(if ($hi -or $kill) { 'Warning' } else { 'Question' }) 'YesNo' $(if ($kill) { 'Supprimer définitivement' } else { 'Enlever' }) 'Annuler' -Danger:$kill) -ne 'Yes') { return }
     $safe = ((Norm-FileName $script:AppsLeft.App.Name))
     $backup = Join-Path $Root ('Rapports\Sauvegardes\' + (Get-Date -Format 'yyyy-MM-dd_HH-mm') + '_' + $safe)
     $plain = @($sel | ForEach-Object { [pscustomobject]@{ Kind = $_.Kind; Path = $_.Path; Size = $_.Size; Detail = $_.Detail } })
-    $argv = New-Object object[] 2; $argv[0] = [object[]]$plain; $argv[1] = $backup
+    $argv = New-Object object[] 3; $argv[0] = [object[]]$plain; $argv[1] = $backup; $argv[2] = $kill
     Start-AppsTask $AppsCleanScript $argv -Changes {
         param($res, $err)
         $ok = 0; $ko = 0
@@ -5701,7 +5720,7 @@ function Start-AppsClean {
         }
         Render-AppsLeft
         if (-not $res) { [void](Show-Message ('Le nettoyage a échoué : ' + $err) 'Error'); return }
-        [void](Show-Message ("$ok reste(s) enlevé(s)." + $(if ($ko) { "`n`n$ko n'ont pas pu l'être : la raison est indiquée sur chacun." } else { '' })) $(if ($ko) { 'Warning' } else { 'Information' }))
+        [void](Show-Message ("$ok reste(s) enlevé(s)." + $(if ($ko) { "`n`nPas enlevé : $ko reste(s). La raison est indiquée sur chacun." } else { '' })) $(if ($ko) { 'Warning' } else { 'Information' }))
     }
 }
 function Norm-FileName([string]$s) { return (($s -replace '[\\/:*?"<>|]', '') -replace '\s+', ' ').Trim() }
@@ -5718,6 +5737,7 @@ $TaskLvl = [ordered]@{
 function Get-TaskLevel($t) {
     if ($t.Odd) { return @('Suspecte', 'Elle lance un programme depuis un dossier temporaire, une adresse Internet ou une commande cachée : c''est souvent le cas des virus. Vérifie qui l''a créée.') }
     if ($t.Name -eq $RemName -and $t.Cmd -like "*conhost.exe*-File `"$RemScript`"") { return @('Utile', 'Affiche le rappel de diagnostic que tu as réglé dans l''onglet Paramètres.') }
+    if ($t.Name -eq $WatchName -and $t.Cmd -like "*conhost.exe*-File `"$WatchScript`"*") { return @('Utile', 'Vérifie les clés USB dès qu''elles sont branchées. Se règle dans l''onglet Paramètres.') }
     if ($t.Missing) { return @('Inutile', 'Le programme qu''elle lance n''existe plus : elle ne sert à rien.') }
     $id = $t.Path + $t.Name; $all = $id + ' ' + $t.Cmd + ' ' + $t.Author
     if ($id -match '(?i)Customer Experience|Application Experience|\\Feedback|\\Maps\\|DiskDiagnosticDataCollector|Error Reporting|Flighting|RetailDemo|XblGameSave|telemetry|\bCEIP\b|NvTmRep|crash ?report|usage ?stat') {
@@ -5873,7 +5893,7 @@ function Set-CfgValue([string]$k, $v) {
     $Cfg[$k] = $v
     Save-Cfg
     switch ($k) {
-        'RepKeep'    { $n = Clear-OldReports; if ($n) { $U.SetSub.Text = "$n ancien(s) rapport(s) retiré(s)." } }
+        'RepKeep'    { $n = Clear-OldReports; if ($n) { $U.SetSub.Text = (Format-Plural "$n ancien(s) rapport(s) retiré(s).") } }
         'UpdRestore' { $U.UpdRestore.IsChecked = [bool]$v }
         'TextSize'   { Set-UiScale }
         'Theme'      { Update-Theme; Render-Settings }
@@ -6072,6 +6092,79 @@ function New-RemStep([string]$k, [string]$label, [int]$step) {
     }
     return $w
 }
+# --- Surveillance des clés USB : Windows lance Surveillance.ps1 quand un disque USB est branché. Rien ne tourne en attendant.
+#     La tâche garde les droits normaux : un fichier du dossier ne peut donc pas servir à obtenir les droits administrateur.
+$WatchName = 'Diagnostic PC - Clés USB'
+$WatchScript = Join-Path $ScriptDir 'Surveillance.ps1'
+$WatchLog = 'Microsoft-Windows-Partition/Diagnostic'
+function Test-KeyDrive { try { return (New-Object IO.DriveInfo ($ScriptDir.Substring(0, 1))).DriveType -eq 'Removable' } catch { return $false } }
+function Get-Watch {
+    try {
+        $sv = New-Object -ComObject Schedule.Service; $sv.Connect(); $k = $sv.GetFolder('\').GetTask($WatchName); if (-not $k.Enabled) { return $null }
+        $x = [xml]$k.Xml; $p = ''; if ([string]$x.Task.Actions.Exec.Arguments -match '-File "([^"]+)"') { $p = $Matches[1] }
+        return @{ Path = $p; Prev = [string]$x.Task.RegistrationInfo.Source }
+    } catch { return $null }
+}
+function Get-WatchXml([string]$sid, [string]$prev) {
+    $q = [Security.SecurityElement]::Escape("<QueryList><Query Id=`"0`" Path=`"$WatchLog`"><Select Path=`"$WatchLog`">*[System[EventID=1006] and EventData[Data[@Name='BusType']='7' and Data[@Name='Capacity']!='0']]</Select></Query></QueryList>")
+    $arg = [Security.SecurityElement]::Escape('--headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "' + $WatchScript + '" -Disk "$(Disk)"')
+    return @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Author>Diagnostic PC</Author><Description>Vérifie une clé ou un disque USB dès qu'il est branché. Ne supprime rien. Se règle dans les Paramètres du logiciel.</Description><Source>$prev</Source></RegistrationInfo>
+  <Triggers>
+    <EventTrigger><Enabled>true</Enabled><Subscription>$q</Subscription><ValueQueries><Value name="Disk">Event/EventData/Data[@Name='DiskNumber']</Value></ValueQueries></EventTrigger>
+    <LogonTrigger><Enabled>true</Enabled><UserId>$sid</UserId><Delay>PT20S</Delay></LogonTrigger>
+  </Triggers>
+  <Principals><Principal id="Author"><UserId>$sid</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings><MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><Enabled>true</Enabled><ExecutionTimeLimit>PT12H</ExecutionTimeLimit><Priority>5</Priority></Settings>
+  <Actions Context="Author"><Exec><Command>$env:WINDIR\System32\conhost.exe</Command><Arguments>$arg</Arguments></Exec></Actions>
+</Task>
+"@
+}
+# L'ouverture automatique de Windows est coupée tant que la surveillance est active, puis remise comme avant ($prev)
+function Set-Watch([bool]$on) {
+    $sid = Get-SessionSid; $ap = "Registry::HKEY_USERS\$sid\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers"
+    $sv = New-Object -ComObject Schedule.Service; $sv.Connect(); $fo = $sv.GetFolder('\'); $cur = Get-Watch
+    if ($on) {
+        $lg = New-Object Diagnostics.Eventing.Reader.EventLogConfiguration $WatchLog; if (-not $lg.IsEnabled) { $lg.IsEnabled = $true; $lg.SaveChanges() }
+        $prev = $(if ($cur) { $cur.Prev } else { $v = (Get-ItemProperty -LiteralPath $ap -ErrorAction SilentlyContinue).DisableAutoplay; if ($null -eq $v) { 'absent' } else { [string][int]$v } })
+        [void]$fo.RegisterTask($WatchName, (Get-WatchXml $sid $prev), 6, $sid, $null, 3)
+        if (-not (Test-Path -LiteralPath $ap)) { [void](New-Item -Path $ap -Force -ErrorAction Stop) }
+        [void](New-ItemProperty -LiteralPath $ap -Name DisableAutoplay -Value 1 -PropertyType DWord -Force -ErrorAction Stop)
+    } else {
+        try { $fo.DeleteTask($WatchName, 0) } catch { if (Get-Watch) { throw } }
+        if ($cur) {
+            if ($cur.Prev -match '^\d$') { [void](New-ItemProperty -LiteralPath $ap -Name DisableAutoplay -Value ([int]$cur.Prev) -PropertyType DWord -Force) }
+            else { Remove-ItemProperty -LiteralPath $ap -Name DisableAutoplay -ErrorAction SilentlyContinue }
+        }
+    }
+}
+# Dossier du logiciel déplacé : la surveillance suit
+function Repair-Watch { $k = Get-Watch; if ($k -and $k.Path -and $k.Path -ne $WatchScript -and (Test-OldCopy $k.Path)) { Set-Watch $true } }
+# Proposée une seule fois, à la première ouverture
+function Show-WatchIntro {
+    if ($Cfg.WatchAsked -or (Test-KeyDrive) -or (Get-Watch)) { return }
+    $Cfg.WatchAsked = $true; Save-Cfg
+    $q = "Surveiller les clés USB ?`n`nDès qu'une clé ou un disque USB est branché, Diagnostic PC la vérifie tout seul, même s'il est fermé, et te dit si elle est sûre avant que tu l'ouvres.`n`nPour ça, une tâche est ajoutée à Windows, et les clés ne s'ouvrent plus toutes seules. Rien ne tourne quand aucune clé n'est branchée.`n`nTu peux changer d'avis dans Paramètres, « Surveillance des clés USB »."
+    if ((Show-Message $q 'Question' 'YesNo' 'Activer (conseillé)' 'Ne pas activer') -ne 'Yes') { return }
+    try { Set-Watch $true } catch { [void](Show-Message ("La surveillance n'a pas pu être activée :`n`n" + $_.Exception.Message) 'Error') }
+}
+function Add-WatchGroup {
+    $g = New-SetGroup 0xE88E 'Surveillance des clés USB'
+    if (Test-KeyDrive) { Add-SetRow $g 'Pas possible depuis une clé' 'Copie le logiciel sur le PC pour activer la surveillance.' $null; return }
+    $sw = New-Object System.Windows.Controls.Primitives.ToggleButton; $sw.Style = $Win.FindResource('Switch'); $sw.IsChecked = [bool](Get-Watch)
+    $sw.Add_Click({
+        param($s, $e) $on = [bool]$s.IsChecked
+        if (-not $on -and (Show-Message "Couper la surveillance des clés USB ?`n`nC'est fortement déconseillé : une clé piégée ne sera plus signalée quand tu la branches, et Windows pourra de nouveau l'ouvrir tout seul.`n`nTu pourras toujours vérifier une clé à la main dans l'onglet Clé USB." 'Warning' 'YesNo' 'Couper quand même' 'Garder active' -Danger) -ne 'Yes') { $s.IsChecked = $true; return }
+        try { Set-Watch $on } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') }
+        $s.IsChecked = [bool](Get-Watch)
+    })
+    Add-SetRow $g 'Vérifier chaque clé dès qu''elle est branchée' 'Fortement conseillé. Une fenêtre s''affiche en bas à droite, même si le logiciel est fermé : fichiers visibles et cachés, pièges connus, puis antivirus de Windows.' $sw
+    $bx = New-AppsButton 'Voir un exemple' $null { try { Start-Process "$env:WINDIR\System32\conhost.exe" -ArgumentList ('--headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "' + $WatchScript + '" -Apercu') } catch {} }
+    Add-SetRow $g 'Ce que tu verras' 'Rien n''est supprimé tout seul : en cas de danger, tu peux éjecter la clé ou voir le détail.' $bx
+    Add-SetRow $g 'Ses limites' 'Windows rend la clé accessible dès le branchement : attends le résultat avant de l''ouvrir. Au-delà de 100 Go de fichiers, l''antivirus est laissé au choix. Une fausse clé qui se fait passer seulement pour un clavier n''est pas détectée.' $null
+}
 function Add-RemGroup {
     Read-Rem
     $g = New-SetGroup 0xEA8F 'Rappel'
@@ -6094,12 +6187,10 @@ function Render-Settings {
     $g = New-SetGroup 0xE7E8 'Démarrage'
     Add-SetRow $g 'Page affichée à l''ouverture' 'La présentation, ou directement l''onglet de ton choix.' (New-SetChoice 'StartTab' @(@('welcome', 'Accueil'), @('diag', 'Diagnostic'), @('upd', 'Mises à jour'), @('apps', 'Applications'), @('start', 'Démarrage'), @('dup', 'Doublons'), @('pc', 'Fiche du PC'), @('users', 'Comptes'), @('rep', 'Rapports'), @('disk', 'Disques'), @('usb', 'Clé USB'))) -Below
 
-    $sw = New-Object System.Windows.Controls.Primitives.ToggleButton; $sw.Style = $Win.FindResource('Switch'); $sw.IsChecked = (Test-Menu)
-    $sw.Add_Click({ param($s, $e) try { Set-Menu ([bool]$s.IsChecked) } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') }; $s.IsChecked = (Test-Menu) })
-    $ds = 'Ajoute « Diagnostic PC » au clic droit partout : bureau, fichiers, dossiers et disques. Avec Windows 11, il est dans « Afficher plus d''options ».'
-    try { if ((New-Object IO.DriveInfo ($ScriptDir.Substring(0, 1))).DriveType -eq 'Removable') { $ds += ' La clé USB doit rester branchée pour qu''il marche.' } } catch {}
-    Add-SetRow $g 'Menu clic droit de Windows' $ds $sw
     Add-SetRow $g 'Raccourci sur le Bureau' 'Il ouvre le logiciel sans aucune fenêtre noire, contrairement au fichier « Diagnostic PC.bat ».' (New-AppsButton 'Créer le raccourci' $null { New-DesktopLink })
+
+    Add-MenuGroup
+    Add-WatchGroup
 
     $g = New-SetGroup 0xE9D9 'Diagnostic'
     Add-SetRow $g 'Recherche de virus' 'Mise à jour de l''antivirus et analyse rapide. Conseillé : laisse-la activée.' (New-SetSwitch 'StepVirus')
@@ -6142,7 +6233,7 @@ function Render-Settings {
         Add-SetRow $g 'Le mode jour commence à' '' (New-SetHour 'DayStart')
         Add-SetRow $g 'Le mode nuit commence à' '' (New-SetHour 'NightStart')
     }
-    Add-SetRow $g 'Animations' 'Électrocardiogramme, fondus et reflets. Coupées, le logiciel est encore plus léger.' (New-SetSwitch 'Anim')
+    Add-SetRow $g 'Animations' 'Électrocardiogramme, fondus et reflets. Sans elles, le logiciel est encore plus léger.' (New-SetSwitch 'Anim')
     Add-SetRow $g 'Taille de la police' 'Agrandit les textes, les boutons et la fenêtre.' (New-SetChoice 'TextSize' @(@(100, 'Normale'), @(110, 'Grande'), @(120, 'Très grande')))
 
     $g = New-SetGroup 0xE946 'À propos'
@@ -6152,7 +6243,7 @@ function Render-Settings {
     Add-SetRow $g "Diagnostic PC $Version" "$st`n© $((Get-Date).Year) $Author, tous droits réservés." $bv
     Add-SetRow $g 'Nouvelle version du logiciel' $(if ($script:SelfText) { $script:SelfText } else { "Version installée : $Version. Rien ne s'installe sans ton accord." }) (New-AppsButton 'Chercher maintenant' $null { if (-not $script:SelfTask) { Start-SelfCheck $false } })
     Add-SetRow $g 'Quoi de neuf ?' 'Ce qui a changé dans cette version.' (New-AppsButton 'Voir les nouveautés' $null { Open-News })
-    Add-SetRow $g 'Me prévenir des nouvelles versions' 'Le logiciel regarde sur GitHub une fois par jour, à l''ouverture. Aucun rapport n''est envoyé.' (New-SetSwitch 'SelfCheck')
+    Add-SetRow $g 'Chercher à chaque ouverture' 'Le logiciel regarde sur GitHub s''il existe une nouvelle version et te propose de l''installer. Aucun rapport n''est envoyé.' (New-SetSwitch 'SelfCheck')
     $bp = New-Object System.Windows.Controls.StackPanel; $bp.Orientation = 'Horizontal'
     foreach ($f in @(@('Rapports', (Join-Path $Root 'Rapports')), @('Sauvegardes du logiciel', (Join-Path (Split-Path -Parent $Root) 'MAJ')))) {
         if (-not (Test-Path -LiteralPath $f[1])) { continue }
@@ -6176,8 +6267,8 @@ function Test-ToolSeal {
     } catch { [void](Show-Message ('Vérification impossible : ' + $_.Exception.Message) 'Error') }
 }
 $U.BtnSetReset.Add_Click({
-    if ((Show-Message "Remettre tous les réglages par défaut ?`n`nLes dossiers et logiciels ignorés sont oubliés, le rappel est arrêté et le menu clic droit est retiré. Tes rapports ne sont pas touchés." 'Question' 'YesNo' 'Remettre par défaut' 'Annuler') -ne 'Yes') { return }
-    $d = New-Cfg; $d.SeenVer = $Cfg.SeenVer; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
+    if ((Show-Message "Remettre tous les réglages par défaut ?`n`nLes dossiers et logiciels ignorés sont oubliés, le rappel est arrêté et le menu contextuel est retiré. La surveillance des clés USB reste comme elle est, et tes rapports ne sont pas touchés." 'Question' 'YesNo' 'Remettre par défaut' 'Annuler') -ne 'Yes') { return }
+    $d = New-Cfg; $d.SeenVer = $Cfg.SeenVer; $d.WatchAsked = $true; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
     if ($script:Rem.Every -ne 'never') { $script:Rem = @{ Every = 'never'; Time = 1080; Dow = 1; Dom = 1 }; [void](Save-Rem) }
     if (Test-Menu) { try { Set-Menu $false } catch {} }
     Save-Cfg; $U.UpdRestore.IsChecked = $true; Set-UiScale; Update-Theme; Render-Settings
@@ -6209,6 +6300,7 @@ $usbTimer.Add_Tick({
     try { $r = $t.PS.EndInvoke($t.H); if ($r.Count) { $res = $r[-1] }; if (-not $res -and $t.PS.Streams.Error.Count) { $err = $t.PS.Streams.Error[0].Exception.Message } }
     catch { $err = $_.Exception.Message; if ($_.Exception.InnerException) { $err = $_.Exception.InnerException.Message } }
     try { $t.PS.Dispose(); $t.RS.Dispose() } catch {}
+    if ($t.Lock) { $t.Lock.Dispose() }
     $U.UsbLoading.Visibility = 'Collapsed'; $U.UsbScroll.Visibility = 'Visible'; $U.BtnUsbRefresh.IsEnabled = $true
     Update-DiagLock
     & $t.Done $res $err
@@ -6223,7 +6315,7 @@ function Start-UsbTask([string]$kind, [string]$title, [string]$code, [object[]]$
     $U.UsbLoadTitle.Text = $title; $U.UsbLoadText.Text = ''; $U.UsbBar.Value = 0; $U.UsbBar.IsIndeterminate = ($kind -ne 'scan')
     $U.BtnUsbStop.Visibility = $(if ($kind -eq 'scan') { 'Visible' } else { 'Collapsed' }); $U.BtnUsbStop.IsEnabled = $true; $U.BtnUsbStop.Content = 'Arrêter l''analyse'
     $U.UsbScroll.Visibility = 'Collapsed'; $U.UsbLoading.Visibility = 'Visible'; $U.BtnUsbRefresh.IsEnabled = $false
-    $script:UsbTask = @{ Kind = $kind; PS = $ps; RS = $rs; H = $ps.BeginInvoke(); Done = $done; T0 = (Get-Date) }
+    $script:UsbTask = @{ Kind = $kind; PS = $ps; RS = $rs; H = $ps.BeginInvoke(); Done = $done; T0 = (Get-Date); Lock = $(if ($kind -ne 'list') { New-Object Threading.Mutex($false, 'Global\DiagnosticPC_Usb') }) }   # ce verrou dit à la surveillance de ne pas s'en mêler
     Update-DiagLock
     $usbTimer.Start()
 }
@@ -6241,7 +6333,7 @@ function Show-Usb {
     if ($null -eq $script:UsbKeys -or (Get-UsbSig) -ne $script:UsbSig) { Load-Usb } else { Render-Usb }
 }
 function Load-Usb {
-    $script:UsbSig = Get-UsbSig
+    $script:UsbSig = Get-UsbSig; $script:UsbSafe = Read-UsbSafe $UsbSafeFile   # la surveillance a pu vérifier une clé entre-temps
     Start-UsbTask 'list' 'Recherche des clés USB…' 'param($p) [pscustomobject]@{ Keys = @(Get-UsbKeys $p | ForEach-Object { $_ }) }' @(, $UsbProtect) {
         param($res, $err)
         if (-not $res) { $script:UsbKeys = @(); $script:UsbNote = @{ Ok = $false; Text = 'Lecture des clés impossible : ' + $err } } else { $script:UsbKeys = @($res.Keys) }
@@ -6268,7 +6360,7 @@ function Start-UsbScan($k) {
             $script:UsbRes = $res
             # Clé sûre : analyse finie, antivirus compris, rien de dangereux ni à vérifier
             if ($res.Clef) {
-                $safe = -not $res.Arrete -and $res.Defender -eq 'sain' -and -not $res.Illisibles -and -not @($res.Items | Where-Object { $_.Niveau -in 'Critique', 'Attention' }).Count
+                $safe = Test-UsbClean $res
                 if ($safe -or -not $res.Arrete) { Set-UsbSafe $res.Clef $safe }
                 $script:UsbKeys = @($script:UsbKeys | ForEach-Object { if ($_.Uid -eq $res.Clef.Uid) { $res.Clef } else { $_ } })
             }
@@ -6429,7 +6521,6 @@ function Start-UsbFormat {
 # =====================================================================
 . (Join-Path $ScriptDir 'MajLogiciel.ps1')
 $SelfCommon = [IO.File]::ReadAllText((Join-Path $ScriptDir 'MajLogiciel.ps1'))
-$SelfFile = Join-Path $Root 'Rapports\Historique\MajLogiciel.json'
 $script:SelfTask = $null; $script:SelfRel = $null; $script:SelfText = ''; $script:SelfBtn = $null
 $selfTimer = New-Object System.Windows.Threading.DispatcherTimer; $selfTimer.Interval = [TimeSpan]::FromMilliseconds(300)
 $selfTimer.Add_Tick({
@@ -6462,10 +6553,11 @@ function Start-SelfCheck([bool]$quiet) {
         param($res, $err)
         if ($res -and $res.Etat -in 'ok', 'aucune') {
             $script:SelfRel = $res.Rel
-            if (-not (Test-SelfNewer $script:SelfRel)) { try { [void][IO.Directory]::CreateDirectory((Split-Path $SelfFile)); [IO.File]::WriteAllText($SelfFile, (ConvertTo-Json -InputObject ([pscustomobject]@{ Date = (Get-Date).ToString('s') }) -Depth 4), (New-Object Text.UTF8Encoding($true))) } catch {} }   # version en attente : le bouton revient à chaque ouverture
         }
         Update-SelfBadge
         $script:SelfText = $(if (-not $res) { 'La recherche a échoué. ' + $err } elseif (Test-SelfNewer $script:SelfRel) { "La version $($script:SelfRel.Tag) est disponible." } elseif ($res.Etat -eq 'ok') { "Tu as la dernière version ($Version)." } else { $res.Texte })
+        # Trouvée à l'ouverture : proposée tout de suite, sauf si une action ou un message est déjà en cours (le bouton du haut reste là)
+        if ($script:SelfQuiet -and (Test-SelfNewer $script:SelfRel) -and $U.DlgOverlay.Visibility -ne 'Visible' -and -not ($script:Running -or $script:UpdTask -or $script:DupTask -or $script:AppsTask -or $script:UsbTask -or $script:DiskTask)) { Show-SelfUpdate }
         if (-not $script:SelfQuiet) { if (Test-SelfNewer $script:SelfRel) { Show-SelfUpdate } else { [void](Show-Message $script:SelfText $(if ($res -and $res.Etat -ne 'erreur') { 'Information' } else { 'Warning' })) } }
         if ($U.vSet.Visibility -eq 'Visible') { Render-Settings }
     }
@@ -6494,20 +6586,27 @@ function Restart-Self {
     catch { [void](Show-Message 'La nouvelle version est installée. Ferme le logiciel, puis relance-le.' 'Information') }
 }
 $U.BtnNewVer.Add_Click({ Show-SelfUpdate })
-# Une recherche par jour au plus, quelques secondes après l'ouverture
-$selfAuto = New-Object System.Windows.Threading.DispatcherTimer; $selfAuto.Interval = [TimeSpan]::FromSeconds(4)
-$selfAuto.Add_Tick({
-    $selfAuto.Stop(); if (-not $Cfg.SelfCheck -or $script:SelfTask) { return }
-    $last = [datetime]::MinValue; try { $last = [datetime](Get-Content -LiteralPath $SelfFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json).Date } catch {}
-    if ($last.Date -eq (Get-Date).Date -and $last -le (Get-Date)) { return }
-    Start-SelfCheck $true
-})
+# À chaque ouverture, en arrière-plan : la fenêtre s'affiche sans attendre la réponse
+$selfAuto = New-Object System.Windows.Threading.DispatcherTimer; $selfAuto.Interval = [TimeSpan]::FromSeconds(2)
+$selfAuto.Add_Tick({ $selfAuto.Stop(); if ($Cfg.SelfCheck -and -not $script:SelfTask) { Start-SelfCheck $true } })
 
 # =====================================================================
 #  Nouveautés : l'onglet n'apparaît qu'à la première ouverture d'une nouvelle version
 #  (et depuis Paramètres → À propos). La version la plus récente est en premier.
 # =====================================================================
 $News = @(
+    @{
+        Ver = 'v5.0'; Titre = 'Tes clés USB sont vérifiées dès le branchement'
+        Items = @(
+            , @('new', 'Surveillance des clés USB', "Avant : il fallait ouvrir le logiciel et lancer l'analyse.`nMaintenant : dès que tu branches une clé, une fenêtre s'ouvre en bas à droite, la vérifie et te donne le résultat, même si le logiciel est fermé. En cas de danger, un bouton éjecte la clé.`nAttends le résultat avant d'ouvrir la clé. Réglage : Paramètres, « Surveillance des clés USB ».")
+            , @('new', 'Corbeille ou suppression définitive', "Avant : tout partait à la Corbeille.`nMaintenant : dans Doublons et dans les traces laissées par un logiciel, deux boutons. « Mettre à la Corbeille » permet de revenir en arrière. « Supprimer définitivement » efface pour de bon, après une confirmation.")
+            , @('new', 'Menu contextuel dans les Paramètres', "Une catégorie rien que pour lui : installe « Diagnostic PC » dans tout le clic droit de Windows et choisis les commandes à afficher. Avec Windows 11, tu peux aussi afficher le menu complet dès le premier clic.")
+            , @('better', 'Nouvelle version cherchée à chaque ouverture', "Avant : une fois par jour.`nMaintenant : à chaque ouverture, sans ralentir le lancement. S'il y en a une, le logiciel te propose de l'installer. Rien ne s'installe sans ton accord.")
+            , @('better', 'Page d''accueil', "Seulement le logo, la présentation et le bouton Diagnostic, en plus grand.")
+            , @('better', 'Logiciel plus léger', "L'animation de l'accueil s'arrête quand la fenêtre passe à l'arrière-plan, et la mémoire est rendue à Windows après une grosse analyse. La surveillance des clés ne laisse aucun programme ouvert entre deux branchements.")
+            , @('fix', 'Textes et alignements', "Fini les « 1 élément(s) » : le logiciel écrit « 1 élément » ou « 3 éléments ». Plusieurs phrases ont été corrigées ou rendues plus claires.")
+        )
+    }
     @{
         Ver = 'v4.04'; Titre = 'Tout ce qui est à traiter, à portée de clic'
         Items = @(
@@ -6602,7 +6701,7 @@ $startTimer.Add_Tick({
 function Load-Start {
     if ($script:StartTask) { return }
     $rs = [RunspaceFactory]::CreateRunspace(); $rs.Open(); $ps = [PowerShell]::Create(); $ps.Runspace = $rs
-    [void]$ps.AddScript($StartCommon).AddStatement().AddScript('param($sid, $skip) [pscustomobject]@{ Items = @(Get-StartList $sid $skip | ForEach-Object { $_ }) }').AddArgument((Get-SessionSid)).AddArgument('Diagnostic PC - Rappel')
+    [void]$ps.AddScript($StartCommon).AddStatement().AddScript('param($sid, $skip) [pscustomobject]@{ Items = @(Get-StartList $sid $skip | ForEach-Object { $_ }) }').AddArgument((Get-SessionSid)).AddArgument([string[]]@($RemName, $WatchName))
     $U.StartScroll.Visibility = 'Collapsed'; $U.StartLoading.Visibility = 'Visible'; $U.StartBar.IsIndeterminate = $true; $U.BtnStartRefresh.IsEnabled = $false
     $script:StartTask = @{ PS = $ps; RS = $rs; H = $ps.BeginInvoke() }; $startTimer.Start()
 }
@@ -6610,7 +6709,7 @@ $U.BtnStartRefresh.Add_Click({ Load-Start })
 function Show-Start { Sync-Tab 'TabStart'; Show-View 'vStart'; if (-not $script:StartTask) { Load-Start } }
 function Update-StartSub {
     $n = @($script:StartItems).Count; $on = @($script:StartItems | Where-Object { $_.On }).Count
-    $U.StartSub.Text = $(if ($null -eq $script:StartItems) { 'Lecture impossible. ' + $script:StartErr } elseif (-not $n) { 'Aucun programme ne se lance avec Windows.' } else { "$on programme(s) sur $n se lancent avec Windows. Coupe ceux dont tu n'as pas besoin dès l'allumage : rien n'est supprimé, ils s'ouvrent toujours à la main." })
+    $U.StartSub.Text = $(if ($null -eq $script:StartItems) { 'Lecture impossible. ' + $script:StartErr } elseif (-not $n) { 'Aucun programme ne se lance avec Windows.' } else { "Actifs au démarrage de Windows : $on sur $n. Coupe ceux dont tu n'as pas besoin dès l'allumage : rien n'est supprimé, ils s'ouvrent toujours à la main." })
     $U.StartNote.Visibility = $(if ($script:StartChanged) { 'Visible' } else { 'Collapsed' })
 }
 function Switch-Start($sw) {
@@ -6769,6 +6868,43 @@ function Start-WinRepair {
 $MenuOpen = Join-Path $ScriptDir 'Ouvrir.ps1'
 $MenuDesk = @(@('open', 'Ouvrir Diagnostic PC'), @('diag', 'Faire un diagnostic'), @('upd', 'Mises à jour'), @('apps', 'Désinstaller un logiciel'), @('start', 'Programmes au démarrage'), @('dup', 'Doublons et nettoyage'), @('disk', 'Optimiser ou réparer un disque'), @('usb', 'Vérifier une clé USB'), @('pc', 'Fiche du PC'), @('rep', 'Rapports'), @('set', 'Paramètres'))
 $MenuDrive = @(@('usbscan', 'Analyser cette clé USB'), @('diskcheck', 'Vérifier les erreurs'), @('disk', 'Optimiser ou réparer'))
+# Commandes affichées : « Ouvrir Diagnostic PC » reste toujours, les autres se choisissent dans les Paramètres
+function Get-MenuItems { return , @($MenuDesk | Where-Object { $_[0] -eq 'open' -or @($Cfg.MenuHide) -notcontains $_[0] }) }
+function Add-MenuGroup {
+    $g = New-SetGroup 0xE700 'Menu contextuel (clic droit)'; $on = Test-Menu
+    $sw = New-Object System.Windows.Controls.Primitives.ToggleButton; $sw.Style = $Win.FindResource('Switch'); $sw.IsChecked = $on
+    $sw.Add_Click({ param($s, $e) try { Set-Menu ([bool]$s.IsChecked) } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') }; Render-Settings })
+    $ds = 'Ajoute « Diagnostic PC » au clic droit partout : Bureau, fichiers, dossiers, disques, clés USB, Ce PC, Corbeille et Réseau.'
+    if (Test-KeyDrive) { $ds += ' La clé USB doit rester branchée pour qu''il marche.' }
+    Add-SetRow $g 'Installer dans tout le menu contextuel' $ds $sw
+    if ($on) {
+        $wp = New-Object System.Windows.Controls.Primitives.UniformGrid; $wp.Columns = 3
+        foreach ($m in $MenuDesk) {
+            if ($m[0] -eq 'open') { continue }
+            $cb = New-Object System.Windows.Controls.CheckBox; $cb.Content = $m[1]; $cb.Tag = $m[0]; $cb.IsChecked = (@($Cfg.MenuHide) -notcontains $m[0]); $cb.Margin = '0,5,12,5'; $cb.Foreground = (Brush '#E8EBEF'); $cb.FontSize = 13; $cb.VerticalContentAlignment = 'Center'
+            $cb.Add_Click({ param($s, $e) $Cfg.MenuHide = @(@($Cfg.MenuHide | Where-Object { $_ -ne $s.Tag }) + $(if (-not $s.IsChecked) { [string]$s.Tag })); Save-Cfg; try { Set-Menu $true } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') } })
+            [void]$wp.Children.Add($cb)
+        }
+        Add-SetRow $g 'Commandes affichées' 'Décoche celles dont tu ne te sers pas. Les disques et les clés gardent leurs propres commandes : analyser, vérifier, réparer.' $wp -Below
+    }
+    if ([Environment]::OSVersion.Version.Build -ge 22000) {
+        $sf = New-Object System.Windows.Controls.Primitives.ToggleButton; $sf.Style = $Win.FindResource('Switch'); $sf.IsChecked = (Test-FullMenu)
+        $sf.Add_Click({
+            param($s, $e)
+            try { Set-FullMenu ([bool]$s.IsChecked); [void](Show-Message "C'est enregistré.`n`nLe changement se verra à ta prochaine ouverture de session, ou après un redémarrage du PC." 'Information') } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') }
+            $s.IsChecked = (Test-FullMenu)
+        })
+        Add-SetRow $g 'Menu complet dès le premier clic' 'Windows 11 range « Diagnostic PC » dans « Afficher plus d''options ». Ce réglage affiche tout le menu directement, pour tous les logiciels.' $sf
+    }
+}
+# Menu complet de Windows 11 : un réglage de Windows, pour la personne connectée
+function Get-FullMenuKey { return 'Registry::HKEY_USERS\' + (Get-SessionSid) + '\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
+function Test-FullMenu { return (Test-Path -LiteralPath ((Get-FullMenuKey) + '\InprocServer32')) }
+function Set-FullMenu([bool]$on) {
+    $k = Get-FullMenuKey
+    if ($on) { [void](New-Item -Path "$k\InprocServer32" -Force -ErrorAction Stop); Set-Item -LiteralPath "$k\InprocServer32" -Value '' -ErrorAction Stop }
+    elseif (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction Stop }
+}
 function Get-MenuRoots { $h = 'Registry::HKEY_USERS\' + (Get-SessionSid) + '\Software\Classes'; return @('Directory\Background', 'LibraryFolder\Background', '*', 'Directory', 'LibraryFolder', 'CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}', 'CLSID\{645FF040-5081-101B-9F08-00AA002F954E}', 'CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}', 'Drive' | ForEach-Object { "$h\$_\shell\DiagnosticPC" }) }   # fonds (bureau, dossiers, bibliothèques), fichiers, dossiers, bibliothèques, Ce PC, Corbeille, Réseau, disques. Pas « Folder » : il cacherait les choix des disques
 function Get-MenuOld { $h = 'Registry::HKEY_USERS\' + (Get-SessionSid) + '\Software\Classes'; return @("$h\DesktopBackground\Shell\DiagnosticPC", "$h\Folder\shell\DiagnosticPC") }   # anciens emplacements
 function Get-MenuCommand([string]$page, [bool]$drive) {
@@ -6785,7 +6921,7 @@ function Set-Menu([bool]$on) {
         [void](New-Item -Path $r -Force -ErrorAction Stop)
         foreach ($v in @(@('MUIVerb', 'Diagnostic PC'), @('Icon', (Join-Path $ScriptDir 'diagnostic.ico')), @('SubCommands', ''))) { [void](New-ItemProperty -LiteralPath $r -Name $v[0] -Value $v[1] -PropertyType String -Force -ErrorAction Stop) }
         $i = 10
-        foreach ($m in $(if ($dk) { $MenuDrive } else { $MenuDesk })) {
+        foreach ($m in $(if ($dk) { $MenuDrive } else { Get-MenuItems })) {
             $k = "$r\shell\$i$($m[0])"; $i++
             [void](New-Item -Path "$k\command" -Force -ErrorAction Stop)
             [void](New-ItemProperty -LiteralPath $k -Name 'MUIVerb' -Value $m[1] -PropertyType String -Force -ErrorAction Stop)
@@ -6796,7 +6932,7 @@ function Set-Menu([bool]$on) {
 # Dossier du logiciel déplacé : le menu suit
 function Repair-Menu {
     if (-not (Test-Menu)) { return }
-    if (@(Get-ChildItem -LiteralPath ((Get-MenuRoots)[0] + '\shell') -ErrorAction SilentlyContinue).Count -ne $MenuDesk.Count -or @(Get-MenuOld | Where-Object { Test-Path -LiteralPath $_ }).Count -or @(Get-MenuRoots | Where-Object { -not (Test-Path -LiteralPath $_) }).Count) { Set-Menu $true; return }   # menu d'une ancienne version : pas présent partout
+    if (@(Get-ChildItem -LiteralPath ((Get-MenuRoots)[0] + '\shell') -ErrorAction SilentlyContinue).Count -ne (Get-MenuItems).Count -or @(Get-MenuOld | Where-Object { Test-Path -LiteralPath $_ }).Count -or @(Get-MenuRoots | Where-Object { -not (Test-Path -LiteralPath $_) }).Count) { Set-Menu $true; return }   # menu d'une ancienne version : pas présent partout
     $c = [string](Get-Item -LiteralPath ((Get-MenuRoots)[0] + '\shell\10open\command') -ErrorAction Stop).GetValue('')
     if ($c -match '-File "([^"]+)"' -and $Matches[1] -ne $MenuOpen -and (Test-OldCopy $Matches[1])) { Set-Menu $true }
 }
@@ -6824,23 +6960,16 @@ $menuAutoTimer.Add_Tick({
         $menuAutoTimer.Stop(); $d = @($script:DiskList | Where-Object { $_.Lettre -eq $m.Drive })[0]; if ($d) { Start-DiskCheck $d }
     }
 })
-$pageTimer = New-Object System.Windows.Threading.DispatcherTimer; $pageTimer.Interval = [TimeSpan]::FromMilliseconds(700)
-$pageTimer.Add_Tick({ foreach ($n in @($PageEvents.Keys)) { if ($PageEvents[$n].WaitOne(0)) { Open-Page $n } } })
+$pageTimer = New-Object System.Windows.Threading.DispatcherTimer; $pageTimer.Interval = [TimeSpan]::FromMilliseconds(900)
+# Un seul appel à Windows par passage, au lieu d'un par page
+$PageKeys = [string[]]@($PageEvents.Keys); $PageWaits = [Threading.WaitHandle[]]@($PageKeys | ForEach-Object { $PageEvents[$_] })
+$pageTimer.Add_Tick({ $n = [Threading.WaitHandle]::WaitAny($PageWaits, 0); if ($n -ne [Threading.WaitHandle]::WaitTimeout) { Open-Page $PageKeys[$n] } })
 $pageTimer.Start()
 
 # --- Badge « clé sûre » : gardé d'une fois sur l'autre, tant que le contenu de la clé ne change pas ---
 $UsbSafeFile = Join-Path $Root 'Rapports\Historique\ClesUsb.json'
-function Get-UsbPrint($k) { return (@($k.Parts | ForEach-Object { "$($_.Num)/$($_.Taille)/$($_.Libre)/$($_.FS)/$($_.Label)" }) -join '|') }
-$script:UsbSafe = @{}
-try { foreach ($x in @(Get-Content -LiteralPath $UsbSafeFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ })) { if ($x.Uid) { $script:UsbSafe[[string]$x.Uid] = @{ Sig = [string]$x.Sig; Date = [datetime]$x.Date } } } } catch {}
-function Set-UsbSafe($k, [bool]$safe) {
-    if ($safe) { $script:UsbSafe[[string]$k.Uid] = @{ Sig = (Get-UsbPrint $k); Date = (Get-Date) } } else { $script:UsbSafe.Remove([string]$k.Uid) }
-    try {
-        [void][IO.Directory]::CreateDirectory((Split-Path $UsbSafeFile))
-        $l = @($script:UsbSafe.Keys | ForEach-Object { [pscustomobject]@{ Uid = $_; Sig = $script:UsbSafe[$_].Sig; Date = $script:UsbSafe[$_].Date.ToString('s') } } | Sort-Object Date -Descending | Select-Object -First 50)
-        [IO.File]::WriteAllText($UsbSafeFile, (ConvertTo-Json -InputObject $l), (New-Object Text.UTF8Encoding($true)))
-    } catch {}
-}
+$script:UsbSafe = Read-UsbSafe $UsbSafeFile
+function Set-UsbSafe($k, [bool]$safe) { $script:UsbSafe = Write-UsbSafe $UsbSafeFile $k $safe }
 function Add-UsbBadge($hd, $k) {
     $v = $script:UsbSafe[[string]$k.Uid]; if (-not $v) { return }
     $same = $v.Sig -eq (Get-UsbPrint $k); $when = $v.Date.ToString('dd/MM/yyyy à HH:mm')
@@ -6950,7 +7079,7 @@ $timer.Add_Tick({
 })
 
 Set-Theme (Test-LightWanted)
-try { Repair-Rem } catch {}; try { Repair-Menu } catch {}
+try { Repair-Rem } catch {}; try { Repair-Menu } catch {}; try { Repair-Watch } catch {}
 Set-UiScale
 $newsDue = ($Page -in '', 'open') -and (Test-NewsDue)
 if ($newsDue) { Enter-App; Open-News; Set-NewsSeen }
@@ -6961,7 +7090,11 @@ else {
     if ($tb0 -and $tb0 -ne 'TabDiag') { $U[$tb0].IsChecked = $true }
 }
 if ($PageNames -contains $Page -and $Page -ne 'open') { $Win.Add_ContentRendered({ if (-not $script:PageDone) { $script:PageDone = $true; Open-Page $Page $Drive } }) }
-$Win.Add_ContentRendered({ if (-not $script:SelfDone) { $script:SelfDone = $true; $selfAuto.Start() } })
+$Win.Add_ContentRendered({
+    if ($script:SelfDone) { return }; $script:SelfDone = $true
+    # Après l'affichage : proposition de surveillance (une seule fois), puis recherche d'une nouvelle version
+    [void]$Win.Dispatcher.BeginInvoke([Action] { if (-not $Page) { Show-WatchIntro }; $selfAuto.Start() }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+})
 [void]$Win.ShowDialog()
 $clockTimer.Stop()
 $timer.Stop()

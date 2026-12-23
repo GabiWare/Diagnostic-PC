@@ -209,7 +209,7 @@ function Invoke-UsbScan($key, $S) {
     # 3. Antivirus de Windows sur toute la clé, archives et fichiers cachés compris (sans rien supprimer)
     $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
     $on = $false; try { $on = [bool](Get-MpComputerStatus -ErrorAction Stop).AntivirusEnabled } catch {}
-    if ($res.Arrete) { }
+    if ($res.Arrete -or $S.Light) { }   # Light : disque très rempli, l'antivirus est laissé au choix
     elseif (-not $on -or -not (Test-Path -LiteralPath $mp)) { $res.Defender = 'indisponible' }
     else {
         $states = @(); $k = 0
@@ -243,6 +243,28 @@ function Invoke-UsbScan($key, $S) {
     }
     $res.Items = @($found.Values | Sort-Object @{ e = { $rank[$_.Niveau] } }, Nom); $res.Duree = [int]$sw.Elapsed.TotalSeconds; $S.Pct = 100
     return $res
+}
+
+# ---------------------------------------------------------------------
+#  Clés sûres : gardées d'une fois sur l'autre, tant que leur contenu ne change pas (logiciel et surveillance)
+# ---------------------------------------------------------------------
+function Get-UsbPrint($k) { return (@($k.Parts | ForEach-Object { "$($_.Num)/$($_.Taille)/$($_.Libre)/$($_.FS)/$($_.Label)" }) -join '|') }
+# Analyse finie, antivirus compris, rien de dangereux ni à vérifier
+function Test-UsbClean($r) { return [bool](-not $r.Arrete -and $r.Defender -eq 'sain' -and -not $r.Illisibles -and -not @($r.Items | Where-Object { $_.Niveau -in 'Critique', 'Attention' }).Count) }
+function Read-UsbSafe([string]$file) {
+    $h = @{}
+    try { foreach ($x in @(Get-Content -LiteralPath $file -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ })) { if ($x.Uid) { $h[[string]$x.Uid] = @{ Sig = [string]$x.Sig; Date = [datetime]$x.Date } } } } catch {}
+    return $h
+}
+function Write-UsbSafe([string]$file, $k, [bool]$safe) {
+    $h = Read-UsbSafe $file
+    if ($safe) { $h[[string]$k.Uid] = @{ Sig = (Get-UsbPrint $k); Date = (Get-Date) } } else { $h.Remove([string]$k.Uid) }
+    try {
+        [void][IO.Directory]::CreateDirectory((Split-Path $file))
+        $l = @($h.Keys | ForEach-Object { [pscustomobject]@{ Uid = $_; Sig = $h[$_].Sig; Date = $h[$_].Date.ToString('s') } } | Sort-Object Date -Descending | Select-Object -First 50)
+        [IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject $l), (New-Object Text.UTF8Encoding($true)))
+    } catch {}
+    return $h
 }
 
 # ---------------------------------------------------------------------

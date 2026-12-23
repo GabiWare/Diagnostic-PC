@@ -28,7 +28,7 @@ $MyPid     = $PID
 #  fenêtre (étapes, progression, journal, plan d'action, résultats).
 # ---------------------------------------------------------------------
 $Author = 'GabiWare'     # titulaire des droits d'auteur du logiciel
-$Version = 'v4.04'
+$Version = 'v5.0'
 $script:G = @{ Chk = '✓' }
 
 # --- Arrêt demandé par la fenêtre : le moteur s'arrête à la prochaine étape et rend ses résultats ---
@@ -1186,9 +1186,10 @@ if ($ifeo) {
 Step
 $sec = New-Section 'tasks' 'Tâches planifiées' '⏰'
 Prog 10
-# Le rappel du logiciel n'est pas suspect (nom, programme et script doivent tous correspondre)
+# Le rappel et la surveillance des clés USB du logiciel ne sont pas suspects (nom, programme et script doivent tous correspondre)
+$watchArg = '--headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "' + (Join-Path $ScriptDir 'Surveillance.ps1') + '" -Disk "$(Disk)"'
 $remEnd = '-File "' + (Join-Path $ScriptDir 'Rappel.ps1') + '"'
-$items = @(Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and -not ($_.TaskName -eq 'Diagnostic PC - Rappel' -and @($_.Actions).Count -eq 1 -and $_.Actions[0].Execute -eq "$env:WINDIR\System32\conhost.exe" -and $_.Actions[0].Arguments -eq ('--headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass ' + $remEnd)) }); $k = 0
+$items = @(Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and -not ($_.TaskName -eq 'Diagnostic PC - Clés USB' -and @($_.Actions).Count -eq 1 -and $_.Actions[0].Execute -eq "$env:WINDIR\System32\conhost.exe" -and $_.Actions[0].Arguments -eq $watchArg) -and -not ($_.TaskName -eq 'Diagnostic PC - Rappel' -and @($_.Actions).Count -eq 1 -and $_.Actions[0].Execute -eq "$env:WINDIR\System32\conhost.exe" -and $_.Actions[0].Arguments -eq ('--headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass ' + $remEnd)) }); $k = 0
 $rows = @(); $rows = foreach ($t in $items) {
     $k++; Prog $k $items.Count
     foreach ($a in @($t.Actions)) {
@@ -1275,7 +1276,7 @@ $rows = @(); $rows = foreach ($g in $items) {
     [pscustomobject]@{ Niveau = 'Attention'; Nom = [IO.Path]::GetFileName($path); 'Connecté à' = $remote; 'Ports ouverts' = $listen; Fichier = $path }
 }
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Connecté à', 'Ports ouverts', 'Fichier') 'Programmes non signés qui utilisent Internet')
-if (@($rows).Count) { Add-Point $sec 'Attention' "$(@($rows).Count) programme(s) non signé(s) connecté(s) à Internet" (Get-Names $rows 'Attention') 'Vérifie que tu les reconnais (jeux, launchers, etc.).' }
+if (@($rows).Count) { Add-Point $sec 'Attention' "$(@($rows).Count) programme(s) non signé(s) connecté(s) à Internet" (Get-Names $rows 'Attention') 'Vérifie que tu les reconnais (jeux, lanceurs de jeux, etc.).' }
 
 # Fichier hosts
 Prog 70
@@ -1283,7 +1284,7 @@ $hostsLines = @(Get-Content "$env:windir\System32\drivers\etc\hosts" | Where-Obj
 if ($hostsLines.Count) {
     $bad = @($hostsLines | Where-Object { $_ -match '(?i)microsoft|windowsupdate|google|bing|facebook|paypal|apple|amazon|bank|banque|credit|caisse|avast|avg|kaspersky|bitdefender|norton|eset|malwarebytes|mcafee|virustotal' })
     if ($bad.Count) { Add-Point $sec 'Critique' 'Le fichier « hosts » redirige des sites connus' (($bad | Select-Object -First 5) -join ' | ') 'Des virus s''en servent pour bloquer l''antivirus ou imiter des sites (banque…). À nettoyer.' }
-    else { Add-Point $sec 'Attention' "Le fichier « hosts » contient $($hostsLines.Count) ligne(s) personnalisée(s)" (($hostsLines | Select-Object -First 5) -join ' | ') 'Normal si tu as installé un bloqueur de pubs ou un outil de ce genre.' }
+    else { Add-Point $sec 'Attention' "Le fichier « hosts » contient $($hostsLines.Count) ligne(s) personnalisée(s)" (($hostsLines | Select-Object -First 5) -join ' | ') 'Normal si tu as installé un bloqueur de publicités ou un outil de ce genre.' }
 }
 
 # Proxy
@@ -1785,7 +1786,7 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
         $hh = New-Object System.Net.Http.HttpClientHandler
         $hc = New-Object System.Net.Http.HttpClient($hh)
         $hc.Timeout = [TimeSpan]::FromSeconds(20)
-        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/4.04')
+        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/5.0')
         [Net.ServicePointManager]::DefaultConnectionLimit = 16
     } catch { $NetErr = 'Outil de mesure indisponible : ' + $_.Exception.Message }
     # Ouvre une connexion de téléchargement ; renvoie le flux, ou $null avec la raison dans $script:LastHttpErr
@@ -1853,7 +1854,7 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
     try {
         $ub = New-Object byte[] 65536; (New-Object Random).NextBytes($ub)
         $rq = [Net.HttpWebRequest]::Create('https://speed.cloudflare.com/__up')
-        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/4.04'
+        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/5.0'
         $rq.SendChunked = $true; $rq.AllowWriteStreamBuffering = $false; $rq.Timeout = 20000; $rq.ReadWriteTimeout = 20000
         $sw = [Diagnostics.Stopwatch]::StartNew(); $sent = 0L; $k = 0
         $rs = $rq.GetRequestStream()
