@@ -1,0 +1,212 @@
+﻿DIAGNOSTIC PC - mode d'emploi
+=============================
+© 2026 GabiWare · Tous droits réservés
+
+LANCER LE LOGICIEL
+------------------
+Double-clique sur "Diagnostic PC.bat", puis clique sur "Oui".
+Le logiciel lui-même est rangé dans le dossier "Diagnostic PC", à côté.
+- Le logiciel se lance UNIQUEMENT à la main, et UNIQUEMENT en administrateur.
+  Sans les droits administrateur, il refuse de démarrer.
+- Aucun lancement automatique, aucun autorun : brancher la clé ne lance rien.
+- Rien ne s'installe sur le PC. Deux exceptions, si TU les actives dans les
+  Paramètres : le rappel (une tâche planifiée de Windows qui affiche une petite
+  fenêtre, sans rien analyser) et le menu clic droit. Les couper les enlève du PC.
+
+L'ACCUEIL
+---------
+- "Diagnostic" : le bouton se déplie et montre les 5 étapes, puis le bouton
+  "Démarrer" apparaît.
+- "Comptes utilisateurs" : les sessions du PC, comme la commande "net user".
+- "Rapports" : tous les rapports des diagnostics précédents, à revoir dans
+  le logiciel (ou à mettre à la Corbeille).
+
+PENDANT LE DIAGNOSTIC
+---------------------
+La fenêtre montre l'avancée de chaque étape : une barre par étape, une barre
+globale et le temps écoulé. "Journal détaillé" affiche tout le détail.
+
+ARRÊTER LE DIAGNOSTIC
+---------------------
+- Le bouton "Arrêter le diagnostic", en haut à droite, reste visible pendant
+  toutes les étapes, plan d'action compris. Clique dessus, puis sur "Oui".
+- Tout ce que le diagnostic a lancé (analyses, mises à jour, vérifications)
+  est arrêté, puis les résultats de ce qui a déjà été fait s'affichent :
+  les parties non faites sont marquées "annulé", et la note est partielle
+  (elle n'entre pas dans l'historique des notes).
+- Fermer la fenêtre pendant l'analyse demande une confirmation, puis arrête
+  tout sans résultats.
+- Si la fenêtre ne répond plus : double-clique sur "Arrêter le diagnostic.bat"
+  (dans le dossier "Diagnostic PC"), puis clique sur "Oui".
+- Une mise à jour Windows déjà en cours d'installation peut se terminer en
+  arrière-plan : c'est voulu, l'interrompre pourrait abîmer Windows.
+
+RESSOURCES
+----------
+Le diagnostic tourne en priorité basse, ainsi que tout ce qu'il lance
+(analyses, mises à jour, vérifications) : le PC reste utilisable pendant
+l'analyse. Seule l'analyse Windows Defender suit ses propres réglages.
+
+CE QUI SE PASSE
+---------------
+Les parties 1 à 4 ne font QUE regarder : rien n'est modifié sur le PC.
+
+Partie 1 : virus et programmes malveillants (Windows Defender) :
+           mise à jour de l'antivirus, analyse de la clé, analyse rapide du PC.
+Partie 2 : état de santé du PC (15 étapes : système, BIOS et carte mère,
+           disques, pilotes, sécurité, démarrage, tâches, services, programmes,
+           réseau, logiciels, plantages, matériel et températures, extensions
+           des navigateurs, vitesse du PC).
+           BIOS : date et âge, mode de démarrage (UEFI), Secure Boot, puce TPM.
+Partie 3 : Internet, puis recherche des mises à jour des logiciels, de Windows
+           et des pilotes.
+Partie 4 : fichiers inutiles :
+           - fichiers temporaires, corbeille, cache des mises à jour ;
+           - fichiers en double dans tes dossiers personnels (Bureau, Documents,
+             Téléchargements, Images, Musique, Vidéos), comparés octet par octet.
+             Seulement tes fichiers (photos, vidéos, musique, documents,
+             archives) : jamais les fichiers d'un logiciel ou d'un jeu ;
+           - restes de logiciels désinstallés : raccourcis cassés, dossiers vides
+             du menu Démarrer, et dossiers d'AppData, ProgramData et Program
+             Files qui ne correspondent plus à aucun logiciel installé et n'ont
+             pas servi depuis 90 jours ;
+           - santé des fichiers de Windows (vérification rapide).
+
+Partie 5 : PLAN D'ACTION. Tu choisis, étape par étape, ce qui doit être fait :
+   - coche ou décoche chaque action ;
+   - "Choisir…" pour choisir élément par élément
+     (quels logiciels mettre à jour, quels doublons supprimer…) ;
+   - "Tout cocher" ou "Tout décocher" ;
+   - "Lancer les actions cochées", ou "Ne rien faire" pour passer aux résultats.
+   Actions possibles, selon ce qui a été trouvé :
+   - supprimer les menaces encore actives ;
+   - mettre à jour les logiciels (winget) ;
+   - installer les mises à jour Windows et pilotes ;
+   - supprimer les fichiers temporaires (vider la Corbeille : décoché par défaut) ;
+   - mettre à la Corbeille les fichiers en double (décoché par défaut) ;
+   - retirer les raccourcis cassés et les dossiers vides ;
+   - mettre à la Corbeille les dossiers de logiciels désinstallés (décoché par défaut) ;
+   - vérifier et réparer les fichiers de Windows (sfc + DISM) ;
+   - programmer un test de la mémoire RAM ;
+   - analyse antivirus complète ;
+   - deuxième avis antivirus (Microsoft Safety Scanner) ;
+   - chercher une mise à jour du BIOS (ouvre la recherche, ne flashe rien).
+   Avant toute installation ou réparation, un point de restauration est créé.
+   Les fichiers supprimés vont dans la Corbeille : tu peux les récupérer.
+
+RÉSULTATS ET RAPPORTS
+---------------------
+Affichés directement dans la fenêtre, à la fin :
+   - note sur 100 de l'état du PC et évolution depuis la dernière fois ;
+   - résumé, puis les points à traiter par ordre d'importance ;
+   - détail de chaque catégorie (clique sur une catégorie pour l'ouvrir).
+Chaque rapport est enregistré dans le logiciel (dossier "Rapports") et se
+revoit depuis le bouton "Rapports" de l'accueil.
+
+COMPTES UTILISATEURS
+--------------------
+Le bouton "Comptes utilisateurs" montre les sessions du PC, comme la commande
+"net user" : nom, type (administrateur ou standard, compte local ou
+Microsoft), état, dernière connexion, date du mot de passe.
+- Les mots de passe ne peuvent PAS être affichés : Windows ne les garde
+  jamais en clair. On peut en définir un nouveau pour un compte local.
+- Un compte Microsoft change son mot de passe sur le site de Microsoft.
+- On peut aussi activer ou désactiver un compte (sauf sa propre session).
+
+MISES À JOUR ET APPLICATIONS
+----------------------------
+- Une mise à jour qui ne passe pas affiche la raison en clair, et un bouton
+  "Voir sur le site" pour l'installer à la main. Un logiciel installé "pour
+  ta session" est réessayé tout seul sans les droits administrateur.
+- "Pilotes des périphériques" (en bas des mises à jour) : appareils en panne,
+  carte graphique et pilotes de plus de 3 ans, avec le lien pour les trouver.
+- Désinstallation : si le désinstalleur d'un logiciel n'existe plus ou ne
+  marche pas, "Effacer ses traces" enlève tout ce qui reste de lui (après ton
+  accord, avec une copie de sauvegarde du registre).
+
+DÉMARRAGE
+---------
+L'onglet "Démarrage" montre les programmes qui se lancent avec Windows, avec un
+interrupteur pour chacun. Couper un programme ne le supprime pas : il s'ouvre
+toujours à la main, et tu peux le remettre quand tu veux. C'est le même réglage que
+celui du Gestionnaire des tâches de Windows. Le changement compte au prochain
+démarrage du PC.
+
+DISQUES
+-------
+L'onglet "Disques" montre chaque disque : type, place libre, usure et dernière
+optimisation.
+- Optimiser (SSD) ou Défragmenter (disque dur) : Windows choisit la bonne
+  méthode. Un SSD ne se défragmente pas, ça l'userait pour rien.
+- Vérifier : cherche des erreurs, sans rien modifier.
+- Réparer : corrige les erreurs. Pour le disque de Windows, la réparation se fait
+  au prochain redémarrage, et tu peux l'annuler avant.
+- Optimisation automatique : active ou coupe celle de Windows.
+- Réparer Windows : remplace les fichiers système abîmés (DISM + sfc).
+CLÉ USB
+-------
+L'onglet "Clé USB" vérifie une clé entière et peut la formater.
+- Analyser : tous les fichiers, visibles ou cachés, puis l'antivirus de Windows.
+  Sont signalés : lancement automatique, faux raccourcis, programmes déguisés en
+  photo ou en document, dossiers et partitions cachés, programmes dissimulés dans
+  un autre fichier. L'analyse ne modifie rien : tu choisis ce qui est enlevé.
+- Formater : NTFS, exFAT, FAT32 ou FAT, selon la taille de la clé. TOUT est
+  effacé, pour de bon. Il faut taper la lettre de la clé pour confirmer. Le
+  disque de Windows et la clé du logiciel sont refusés.
+- Le badge "CLÉ SÛRE" s'affiche après une analyse complète sans rien à signaler.
+  Si le contenu de la clé change, il devient "À REVÉRIFIER".
+- "Aucun risque trouvé" ne garantit pas tout : un virus tout récent, ou caché
+  dans l'électronique de la clé, peut échapper à n'importe quel outil.
+PARAMÈTRES
+----------
+L'onglet "Paramètres" règle la page d'ouverture, les étapes du diagnostic, le
+nombre de rapports gardés, les dossiers et logiciels à ignorer, la durée du QR
+code, les animations et la taille de l'affichage.
+- Nouvelle version : dans "À propos", le logiciel cherche sur GitHub une version
+  plus récente et l'installe si tu acceptes. Chaque fichier est contrôlé avant, et
+  l'ancienne version est gardée dans Rapports\MajLogiciel\precedente.
+- Menu clic droit : ajoute "Diagnostic PC" au clic droit partout : bureau, fichiers,
+  dossiers et disques (Windows 11 : dans "Afficher plus d'options"). Désactivé au départ.
+  Coupe-le avant de supprimer le logiciel.
+- Mode d'affichage : nuit, jour, ou automatique selon l'heure (les deux heures
+  sont réglables).
+- Rappel : tous les jours, toutes les semaines, tous les mois, tous les 3 ou
+  6 mois, à l'heure choisie. Il ne vaut que pour ce PC. Pas de rappel si un
+  diagnostic a déjà été fait le jour même. Désactive-le avant de supprimer le
+  logiciel.
+Les réglages sont gardés dans "Rapports\Reglages.json" (hors du scellement :
+les changer ne touche pas la clé).
+
+QR CODE SUR LE TÉLÉPHONE
+------------------------
+- Même Wi-Fi que le PC : le rapport complet s'ouvre dans le navigateur.
+- Pas le même Wi-Fi : bouton "Pas sur le même Wi-Fi ?". Un second QR code
+  contient le résumé et s'ouvre comme un brouillon d'e-mail, sans réseau.
+
+PROTECTION DE LA CLÉ
+--------------------
+- "Sceller la clé.bat" (dans le dossier "Diagnostic PC") enregistre
+  l'empreinte de chaque fichier de l'outil, lanceur compris, et t'affiche
+  l'EMPREINTE DE TA CLÉ (ex. 7F3A-91C2) : retiens-la.
+- À chaque lancement depuis la clé, elle est contrôlée : fichier modifié,
+  ajouté ou supprimé, raccourci, programme ou autorun.inf ajouté à la racine.
+  Si l'empreinte a changé sans raison, la clé a été touchée.
+- Pendant toute l'analyse, une sentinelle surveille la clé : si un programme
+  du PC écrit dessus, une alerte rouge s'affiche tout de suite dans la fenêtre.
+- Si TU modifies l'outil, relance "Sceller la clé.bat" (sinon la clé sera
+  signalée comme modifiée).
+- Le plus sûr : une clé avec un bouton "protection en écriture" (lecture
+  seule), à mettre avant de la brancher sur un PC inconnu.
+
+BON À SAVOIR
+------------
+- Si Windows affiche "Windows a protégé votre ordinateur" (SmartScreen) :
+  clique sur "Informations complémentaires", puis sur "Exécuter quand même".
+- Pas d'Internet parce que la carte Wi-Fi n'a pas de pilote ? Branche un câble,
+  ou partage la connexion de ton téléphone par câble USB, puis relance.
+- Antivirus : l'outil n'utilise aucun code compilé et ne cache aucun fichier
+  à l'antivirus, pour éviter les fausses alertes. Si un antivirus le bloque
+  quand même, signale une fausse alerte à Microsoft :
+  microsoft.com/wdsi/filesubmission (« fichier propre détecté à tort »).
+- "À vérifier" ne veut pas dire "dangereux". En cas de doute sur un fichier,
+  envoie-le sur virustotal.com.
