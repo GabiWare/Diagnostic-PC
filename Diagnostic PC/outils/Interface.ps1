@@ -7,16 +7,18 @@
 #  arrière-plan ; la fenêtre affiche l'avancée de chaque étape, le plan
 #  d'action à cocher, puis les résultats.
 # =====================================================================
-param([string]$UsbDrive = '', [string]$Page = '', [string]$Drive = '')
+param([string]$UsbDrive = '', [string]$Page = '', [string]$Drive = '', [int]$WaitPid = 0)
 
 $ErrorActionPreference = 'Continue'
+# Relance après une mise à jour : on attend que l'ancienne fenêtre soit fermée
+if ($WaitPid) { try { Wait-Process -Id $WaitPid -Timeout 60 -ErrorAction Stop } catch {} }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
 $Engine    = Join-Path $ScriptDir 'Diagnostic.ps1'
 $Author    = 'GabiWare'
-$Version = 'v5.0'
+$Version = 'v5.01'
 
 function Show-Message([string]$text, [string]$icon = 'Information', [string]$buttons = 'OK') {
     return [System.Windows.MessageBox]::Show($text, 'Diagnostic PC', $buttons, $icon)
@@ -982,10 +984,12 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           </DockPanel>
           <Border Grid.Row="2" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
           <Grid Grid.Row="3">
-            <ScrollViewer x:Name="AppsScroll" Style="{StaticResource Page}">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <ContentControl x:Name="AppsBar" Focusable="False"/>
+            <ScrollViewer x:Name="AppsScroll" Grid.Row="1" Style="{StaticResource Page}">
               <StackPanel x:Name="AppsPanel"/>
             </ScrollViewer>
-            <StackPanel x:Name="AppsLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="440" Visibility="Collapsed">
+            <StackPanel x:Name="AppsLoading" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="440" Visibility="Collapsed">
               <TextBlock x:Name="AppsLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
               <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,0,0"/>
               <TextBlock x:Name="AppsLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
@@ -999,8 +1003,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnDupScan" Style="{StaticResource Ghost}" Content="Relancer l'analyse" DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -1010,7 +1014,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
-          <Grid Grid.Row="2">
+          <Grid Grid.Row="3">
             <ScrollViewer x:Name="DupScroll" Style="{StaticResource Page}">
               <StackPanel x:Name="DupPanel"/>
             </ScrollViewer>
@@ -1021,7 +1025,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <Button x:Name="BtnDupStop" Style="{StaticResource Danger}" Content="Arrêter l'analyse" HorizontalAlignment="Center" Margin="0,14,0,0"/>
             </StackPanel>
           </Grid>
-          <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="True">
+          <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="True">
             <Button x:Name="BtnDupClean" Style="{StaticResource Primary}" Content="Mettre à la Corbeille" DockPanel.Dock="Right" IsEnabled="False" Visibility="Collapsed"/>
             <Button x:Name="BtnDupKill" Style="{StaticResource Danger}" Content="Supprimer définitivement" DockPanel.Dock="Right" Margin="0,0,10,0" IsEnabled="False" Visibility="Collapsed"/>
             <TextBlock x:Name="DupStatus" FontSize="13" Foreground="#2DD4BF" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
@@ -1188,19 +1192,19 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
       <!-- Grand électrocardiogramme en arrière-plan (tracé par le code) -->
-      <Grid x:Name="WelEcg" Grid.RowSpan="4" Height="190" VerticalAlignment="Bottom" Margin="-4,0,-4,24" IsHitTestVisible="False"/>
-      <StackPanel x:Name="WelTop" Grid.Row="1" HorizontalAlignment="Center" MaxWidth="1040">
-        <Border Width="156" Height="156" CornerRadius="0" Background="{StaticResource BtnTeal}" BorderBrush="#2DBFA8" BorderThickness="1" HorizontalAlignment="Center">
-          <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.35" Color="#14B8A6"/></Border.Effect>
-          <Image x:Name="WelIcon" Width="106" Height="106" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Grid x:Name="WelEcg" Grid.RowSpan="4" Height="150" VerticalAlignment="Bottom" Margin="-4,0,-4,24" IsHitTestVisible="False"/>
+      <StackPanel x:Name="WelTop" Grid.Row="1" HorizontalAlignment="Center" MaxWidth="760">
+        <Border Width="84" Height="84" CornerRadius="0" Background="{StaticResource BtnTeal}" BorderBrush="#2DBFA8" BorderThickness="1" HorizontalAlignment="Center">
+          <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.3" Color="#14B8A6"/></Border.Effect>
+          <Image x:Name="WelIcon" Width="54" Height="54" RenderOptions.BitmapScalingMode="HighQuality"/>
         </Border>
-        <TextBlock Text="Diagnostic PC" FontSize="70" FontWeight="SemiBold" FontFamily="Segoe UI" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,18,0,0"/>
-        <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="21" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="32" MaxWidth="820" Margin="0,12,0,0"/>
+        <TextBlock Text="Diagnostic PC" FontSize="38" FontWeight="Light" FontFamily="Segoe UI Light" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+        <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="14.5" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="23" MaxWidth="560" Margin="0,10,0,0"/>
       </StackPanel>
-      <StackPanel x:Name="WelBottom" Grid.Row="2" HorizontalAlignment="Center" Margin="0,38,0,0">
-        <Button x:Name="BtnWelcome" Style="{StaticResource Hero}" FontSize="27" Width="430" Height="84">
+      <StackPanel x:Name="WelBottom" Grid.Row="2" HorizontalAlignment="Center" Margin="0,28,0,0">
+        <Button x:Name="BtnWelcome" Style="{StaticResource Hero}" FontSize="16" Width="230" Height="48">
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28" VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
             <TextBlock Text="Diagnostic" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
@@ -1290,6 +1294,7 @@ $CfgFile = Join-Path $Root 'Rapports\Reglages.json'
 function New-Cfg {
     return @{
         WatchAsked = $false                                                             # la surveillance des clés USB a déjà été proposée
+        MenuAsked = $false                                                              # le menu contextuel a déjà été proposé
         MenuHide = @()                                                                  # commandes retirées du menu clic droit
         StartTab = 'welcome'                                                            # page affichée à l'ouverture
         StepVirus = $true; StepSpeed = $true; StepUpd = $true; StepDup = $true; StepWin = $true   # étapes du diagnostic
@@ -1716,6 +1721,7 @@ $script:StepRows = @()
 function Build-Steps([string[]]$names) {
     $U.StepsPanel.Children.Clear()
     $script:StepRows = @()
+    $script:StepCount = Text '' 13 '#2DD4BF' 'SemiBold'; $script:StepCount.Margin = '0,0,0,8'; $script:StepCount.Visibility = 'Collapsed'; [void]$U.StepsPanel.Children.Add($script:StepCount)
     foreach ($n in $names) {
         $g = New-Object System.Windows.Controls.Grid
         $g.Margin = '0,0,0,2'; $g.MinHeight = 38
@@ -1735,8 +1741,21 @@ function Build-Steps([string[]]$names) {
         [System.Windows.Controls.Grid]::SetColumn($pc, 3)
         foreach ($e in $gl, $nm, $pb, $pc) { [void]$g.Children.Add($e) }
         [void]$U.StepsPanel.Children.Add($g)
-        $script:StepRows += , @{ Glyph = $gl; Name = $nm; Bar = $pb; Pct = $pc }
+        $script:StepRows += , @{ Glyph = $gl; Name = $nm; Bar = $pb; Pct = $pc; Row = $g; End = $false }
     }
+}
+# Une étape terminée s'efface pour laisser la place aux suivantes. Une étape en échec reste affichée.
+function Hide-DoneStep($r) {
+    if ($r.End) { return }; $r.End = $true
+    $k = New-Object System.Windows.Threading.DispatcherTimer; $k.Interval = [TimeSpan]::FromMilliseconds(700); $k.Tag = $r
+    $k.Add_Tick({ param($s, $e) $s.Stop(); if ($s.Tag.End) { $s.Tag.Row.Visibility = 'Collapsed' }; Update-StepCount })
+    if ($Cfg.Anim) { $an = New-Object System.Windows.Media.Animation.DoubleAnimation(1, 0, [TimeSpan]::FromMilliseconds(300)); $an.BeginTime = [TimeSpan]::FromMilliseconds(380); $r.Row.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $an) }
+    $k.Start()
+}
+function Update-StepCount {
+    $n = @($script:StepRows | Where-Object { $_.End }).Count; $all = @($script:StepRows).Count; if (-not $script:StepCount) { return }
+    $script:StepCount.Text = $(if ($n -eq 1) { "✓  1 étape terminée sur $all" } else { "✓  $n étapes terminées sur $all" })
+    $script:StepCount.Visibility = $(if ($n) { 'Visible' } else { 'Collapsed' })
 }
 function Set-Step($d) {
     if ($d.I -lt 0 -or $d.I -ge $script:StepRows.Count) { return }
@@ -1748,6 +1767,8 @@ function Set-Step($d) {
         'skip' { $r.Glyph.Text = '–'; $r.Glyph.Foreground = (Brush '#838D9A'); $r.Name.Foreground = (Brush '#838D9A'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; Set-Bar $r.Bar 0; $r.Pct.Text = 'ignorée' }
         default { $r.Glyph.Text = '○'; $r.Bar.Tag = $null; Set-Bar $r.Bar 0; $r.Pct.Text = '' }
     }
+    if ($d.State -in 'done', 'skip') { Hide-DoneStep $r }
+    elseif ($r.End) { $r.End = $false; $r.Row.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null); $r.Row.Visibility = 'Visible'; Update-StepCount }
 }
 
 # --- Journal et messages importants ---
@@ -1930,6 +1951,7 @@ $QuickMap = @(
     , @('Batterie|Économie d.énergie', @('Ouvrir l''alimentation', 'win:batterie'))
     , @('TPM présente', @('Voir l''état de la puce', 'win:tpm'))
     , @('Démarrage sécurisé|TPM absente|mode ancien', @('Redémarrer vers le BIOS', 'win:recup'))
+    , @('^BIOS et pilotes', @('Voir tous les périphériques', 'tab:TabUpd'))
     , @('appareil\(s\)|carte réseau n.a pas de pilote', @('Gestionnaire de périphériques', 'win:appareils'), @('Voir les pilotes', 'tab:TabUpd'))
     , @('chiffré', @('Ouvrir le chiffrement', 'win:bitlocker'))
     , @('session n.a pas de mot de passe', @('Ajouter un mot de passe', 'win:connexion'))
@@ -2971,8 +2993,8 @@ $WelTrace = & {
         [void]$g.GradientStops.Add((New-ThemeStop $s[1] $s[0]))
     }
     $tr = New-Object System.Windows.Media.TranslateTransform(-0.6, 0); $g.RelativeTransform = $tr
-    $base = & $mk (Brush '#2E2DBFA8') 2.2
-    $glow = & $mk $g 3.4; $glow.Visibility = 'Collapsed'
+    $base = & $mk (Brush '#2E2DBFA8') 1.4
+    $glow = & $mk $g 2.2; $glow.Visibility = 'Collapsed'
     [void]$U.WelEcg.Children.Add($base); [void]$U.WelEcg.Children.Add($glow)
     @{ Base = $base; Glow = $glow; Tr = $tr }
 }
@@ -3610,6 +3632,7 @@ try {
         $seen[$id] = 1; $v = & $vnd $id
         [void]$dl.Add([pscustomobject]@{ Kind = 'old'; Nom = [string]$d.DeviceName; Detail = "Pilote $($d.DriverVersion) du $(([datetime]$d.DriverDate).ToString('dd/MM/yyyy'))  ·  $($d.DriverProviderName)"; Cat = (& $cat $id); Site = $(if ($v) { $site[$v] } else { '' }); Vendor = [string]$v })
     }
+    foreach ($x in @(Get-HardwarePages $drv)) { [void]$dl.Add($x) }
     $res.Devices = @($dl); $res.DevCount = $drv.Count
 } catch { $res.DevErr = $_.Exception.Message }
 [pscustomobject]$res
@@ -3907,8 +3930,8 @@ function Render-Updates {
             [void]$P.Children.Add($b)
         }
     }
-    Render-UpdSkip
     Render-UpdDevices
+    Render-UpdSkip
     Render-UpdHistory
     Update-UpdSelection
     if ($script:UpdTask) { foreach ($bt in @($script:UpdRowButtons)) { $bt.IsEnabled = $false } }
@@ -3936,20 +3959,20 @@ function Render-UpdSkip {
 # Pilotes que Windows Update ne propose pas : appareil en panne, carte graphique, pilote ancien, avec le lien pour les trouver
 function Render-UpdDevices {
     $P = $U.UpdPanel
-    $h = Text 'Pilotes des périphériques' 15 '#2DD4BF' 'SemiBold'; $h.Margin = '0,18,0,4'; [void]$P.Children.Add($h)
+    $h = Text 'BIOS et pilotes des périphériques' 15 '#2DD4BF' 'SemiBold'; $h.Margin = '0,18,0,4'; [void]$P.Children.Add($h)
     $devs = @($script:UpdDevices | Where-Object { $_ })
-    $t = "$($script:UpdDevCount) périphériques vérifiés. Les pilotes que Windows Update propose sont dans la liste au-dessus et s'installent ici. Ceux-ci ne peuvent pas l'être : leur bouton ouvre la page où les télécharger."
+    $t = "$($script:UpdDevCount) périphériques vérifiés. Les pilotes que Windows Update propose sont dans la liste au-dessus et s'installent ici. Pour le reste, chaque bouton ouvre la page officielle : compare la version du site avec la tienne, puis télécharge-la là-bas."
     if ($script:UpdDevErr) { $t = 'Les périphériques n''ont pas pu être lus : ' + $script:UpdDevErr }
     $n = Text $t 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
-    if (-not $devs.Count) { if (-not $script:UpdDevErr) { [void]$P.Children.Add((Text '✓  Tous les périphériques ont un pilote qui fonctionne.' 13.5 '#34D399' 'SemiBold')) }; return }
-    $order = @{ bad = 0; gpu = 1; old = 2 }
+    if (-not $script:UpdDevErr -and -not @($devs | Where-Object { $_.Kind -eq 'bad' }).Count) { $ok = Text '✓  Tous les périphériques ont un pilote qui fonctionne.' 13.5 '#34D399' 'SemiBold'; $ok.Margin = '0,0,0,10'; [void]$P.Children.Add($ok) }
+    $order = @{ bad = 0; bios = 1; board = 2; gpu = 3; old = 4; gear = 5 }
     foreach ($d in ($devs | Sort-Object @{ e = { $order[$_.Kind] } }, Nom)) {
         $b = New-Card; $b.Padding = '14,9'; $b.Margin = '0,0,0,6'
         $g = New-Object System.Windows.Controls.Grid
         foreach ($w in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
         $sp = New-Object System.Windows.Controls.StackPanel
         $hd = New-Object System.Windows.Controls.WrapPanel
-        $bd = $(switch ($d.Kind) { 'bad' { New-UpdBadge 'PROBLÈME' '#F87171' '#33232A' } 'gpu' { New-UpdBadge 'CARTE GRAPHIQUE' '#93C5FD' '#1E2533' } default { New-UpdBadge 'PILOTE ANCIEN' '#FBBF24' '#2F2A1E' } })
+        $bd = $(switch ($d.Kind) { 'bad' { New-UpdBadge 'PROBLÈME' '#F87171' '#33232A' } 'gpu' { New-UpdBadge 'CARTE GRAPHIQUE' '#93C5FD' '#1E2533' } 'bios' { New-UpdBadge 'BIOS' '#93C5FD' '#1E2533' } 'board' { New-UpdBadge 'CARTE MÈRE' '#93C5FD' '#1E2533' } 'gear' { New-UpdBadge 'PÉRIPHÉRIQUE' '#93C5FD' '#1E2533' } default { New-UpdBadge 'PILOTE ANCIEN' '#FBBF24' '#2F2A1E' } })
         [void]$hd.Children.Add($bd)
         $nm = Text $d.Nom 13.5 '#E8EBEF' 'SemiBold'; $nm.MaxWidth = 520; [void]$hd.Children.Add($nm)
         [void]$sp.Children.Add($hd)
@@ -3957,12 +3980,18 @@ function Render-UpdDevices {
         $why = $(switch ($d.Kind) {
             'bad' { 'Sans le bon pilote, cet appareil ne marche pas, ou mal.' }
             'gpu' { 'Le site du fabricant a souvent un pilote plus récent que Windows Update (meilleures performances en jeu).' }
+            'bios' { 'Suis la notice du fabricant et ne coupe pas le courant pendant la mise à jour. Si tout marche bien, rien ne presse.' }
+            'board' { 'Le fabricant de la carte mère a les pilotes prévus pour ton modèle exact.' }
+            'gear' { 'Ces appareils se mettent à jour avec le logiciel de leur fabricant.' }
             default { 'Pilote de plus de 3 ans : le fabricant en a peut-être un plus récent.' } })
         $wy = Text $why 12.5 '#C5CCD6'; $wy.Margin = '0,2,0,0'; [void]$sp.Children.Add($wy)
         $right = New-Object System.Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
         if ($d.Site) { $sb = New-UpdSmallButton "Site $($d.Vendor)" ([string]$d.Site) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }; $sb.Margin = '0,0,8,0'; $sb.ToolTip = [string]$d.Site; [void]$right.Children.Add($sb) }
-        $cb = New-UpdSmallButton 'Chercher le pilote' ([string]$d.Cat) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
-        $cb.Margin = '0'; $cb.ToolTip = 'Catalogue officiel de Microsoft, recherche par identifiant de l''appareil'; [void]$right.Children.Add($cb)
+        foreach ($k in @($d.Links | Where-Object { $_ })) { $lb = New-UpdSmallButton ([string]$k.Text) ([string]$k.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }; $lb.Margin = '8,0,0,0'; $lb.ToolTip = [string]$k.Url; [void]$right.Children.Add($lb) }
+        if ($d.Cat) {
+            $cb = New-UpdSmallButton 'Chercher le pilote' ([string]$d.Cat) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
+            $cb.Margin = '0'; $cb.ToolTip = 'Catalogue officiel de Microsoft, recherche par identifiant de l''appareil'; [void]$right.Children.Add($cb)
+        }
         [System.Windows.Controls.Grid]::SetColumn($sp, 0); [System.Windows.Controls.Grid]::SetColumn($right, 1)
         [void]$g.Children.Add($sp); [void]$g.Children.Add($right)
         $b.Child = $g
@@ -5495,6 +5524,7 @@ function Set-AppsBusy([bool]$busy) {
 $script:AppsRowButtons = New-Object System.Collections.ArrayList
 
 function Show-AppsLoading([string]$title) {
+    $U.AppsBar.Content = $null
     $U.AppsPanel.Children.Clear(); $U.AppsScroll.Visibility = 'Collapsed'; $U.AppsLoading.Visibility = 'Visible'
     $U.AppsLoadTitle.Text = $title; $U.AppsLoadText.Text = ''
 }
@@ -5571,6 +5601,7 @@ function Add-AppsCell($row, $el, [int]$col) { $el.VerticalAlignment = 'Center'; 
 
 # --- Liste des logiciels
 function Render-Apps {
+    $U.AppsBar.Content = $null
     $P = $U.AppsPanel; $P.Children.Clear(); $script:AppsRowButtons.Clear()
     $U.AppsTitle.Text = 'Applications'
     $q = [Management.Automation.WildcardPattern]::Escape($U.AppsSearch.Text.Trim())   # « [ » ou « * » sont cherchés tels quels
@@ -5660,7 +5691,7 @@ function Render-AppsLeft {
         [void]$P.Children.Add((Text 'Aucun reste trouvé : le logiciel est parti proprement.' 14 '#E8EBEF' 'SemiBold'))
     } else {
         $h = Text "Restes trouvés : $($live.Count)  ·  $(Format-DupSize ([double](($live | Measure-Object Size -Sum).Sum)))" 15 '#2DD4BF' 'SemiBold'; $h.Margin = '0,6,0,4'; [void]$P.Children.Add($h)
-        $n = Text 'Pour les dossiers et raccourcis, tu choisis en bas : Corbeille ou suppression définitive. Le registre, les tâches et les services n''ont pas de Corbeille : une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
+        $n = Text 'Pour les dossiers et raccourcis, tu choisis au-dessus de la liste : Corbeille ou suppression définitive. Le registre, les tâches et les services n''ont pas de Corbeille : une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
         foreach ($it in ($items | Sort-Object @{ e = { $_.Etat -eq 'ok' } }, Kind, Path)) {
             $row = New-AppsRow
             $cb = New-Object System.Windows.Controls.CheckBox; $cb.Margin = '0,0,12,0'
@@ -5686,13 +5717,13 @@ function Render-AppsLeft {
             [void]$P.Children.Add($row)
         }
     }
-    $bar = New-Object System.Windows.Controls.StackPanel; $bar.Orientation = 'Horizontal'; $bar.HorizontalAlignment = 'Right'; $bar.Margin = '0,10,0,0'
+    $bar = New-Object System.Windows.Controls.StackPanel; $bar.Orientation = 'Horizontal'; $bar.HorizontalAlignment = 'Right'; $bar.Margin = '0,0,0,12'
     [void]$bar.Children.Add((New-AppsButton 'Revenir à la liste' $null { param($s, $e) $script:AppsLeft = $null; $script:AppsList = $null; Load-Apps }))
     if ($live.Count) {
         $script:AppsKillBtn = New-AppsButton 'Supprimer définitivement' $null { param($s, $e) Start-AppsClean $true } 'Danger'; [void]$bar.Children.Add($script:AppsKillBtn)
         $script:AppsCleanBtn = New-AppsButton 'Mettre à la Corbeille' $null { param($s, $e) Start-AppsClean $false } 'Primary'; [void]$bar.Children.Add($script:AppsCleanBtn); Update-AppsLeftButton
     }
-    [void]$P.Children.Add($bar)
+    $U.AppsBar.Content = $bar   # au-dessus de la liste : visible sans la faire défiler
     $U.AppsScroll.ScrollToTop()
 }
 function Update-AppsLeftButton {
@@ -5759,6 +5790,7 @@ function Get-TaskLevel($t) {
     return @('Facultative', 'Rôle non reconnu automatiquement. Si tu ne te sers pas de ce programme, désactive-la : tu pourras la réactiver ici.')
 }
 function Render-Tasks {
+    $U.AppsBar.Content = $null
     $P = $U.AppsPanel; $P.Children.Clear(); $script:AppsRowButtons.Clear()
     $U.AppsTitle.Text = 'Tâches planifiées'
     $q = [Management.Automation.WildcardPattern]::Escape($U.AppsSearch.Text.Trim())   # « [ » ou « * » sont cherchés tels quels
@@ -6268,7 +6300,7 @@ function Test-ToolSeal {
 }
 $U.BtnSetReset.Add_Click({
     if ((Show-Message "Remettre tous les réglages par défaut ?`n`nLes dossiers et logiciels ignorés sont oubliés, le rappel est arrêté et le menu contextuel est retiré. La surveillance des clés USB reste comme elle est, et tes rapports ne sont pas touchés." 'Question' 'YesNo' 'Remettre par défaut' 'Annuler') -ne 'Yes') { return }
-    $d = New-Cfg; $d.SeenVer = $Cfg.SeenVer; $d.WatchAsked = $true; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
+    $d = New-Cfg; $d.SeenVer = $Cfg.SeenVer; $d.WatchAsked = $true; $d.MenuAsked = $true; foreach ($k in @($d.Keys)) { $Cfg[$k] = $d[$k] }
     if ($script:Rem.Every -ne 'never') { $script:Rem = @{ Every = 'never'; Time = 1080; Dow = 1; Dom = 1 }; [void](Save-Rem) }
     if (Test-Menu) { try { Set-Menu $false } catch {} }
     Save-Cfg; $U.UpdRestore.IsChecked = $true; Set-UiScale; Update-Theme; Render-Settings
@@ -6578,8 +6610,8 @@ function Show-SelfUpdate {
 }
 # Le nouveau logiciel attend la fermeture de celui-ci, puis s'ouvre avec les mêmes droits
 function Get-SelfRestart {
-    $c = 'try { Wait-Process -Id ' + $PID + ' -Timeout 60 -ErrorAction Stop } catch {}; & ''' + (Join-Path $ScriptDir 'Interface.ps1').Replace("'", "''") + ''' -UsbDrive ' + $ScriptDir.Substring(0, 2)
-    return '--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c))
+    # Commande en clair : une commande codée serait prise pour celle d'un virus, par ce logiciel comme par un antivirus
+    return '--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $ScriptDir 'Interface.ps1') + '" -UsbDrive ' + $ScriptDir.Substring(0, 2) + ' -WaitPid ' + $PID
 }
 function Restart-Self {
     try { Start-Process conhost.exe -ArgumentList (Get-SelfRestart) -ErrorAction Stop; $Win.Close() }
@@ -6595,6 +6627,18 @@ $selfAuto.Add_Tick({ $selfAuto.Stop(); if ($Cfg.SelfCheck -and -not $script:Self
 #  (et depuis Paramètres → À propos). La version la plus récente est en premier.
 # =====================================================================
 $News = @(
+    @{
+        Ver = 'v5.01'; Titre = 'Les pages officielles de ton BIOS et de tes pilotes'
+        Items = @(
+            , @('new', 'Liens directs vers le BIOS et les pilotes', "Avant : les liens n'apparaissaient que si le BIOS avait plus d'un an ou si un appareil était en panne.`nMaintenant : ils sont toujours là, avec la version installée à comparer. BIOS, carte mère, carte graphique et matériel Logitech, Razer, SteelSeries ou Corsair. Pour ASUS et MSI, le bouton ouvre la page de ta carte mère quand son modèle est reconnu.`nOù : onglet Mises à jour après une recherche, et résultats du diagnostic.")
+            , @('new', 'Menu contextuel proposé à l''ouverture', "Le logiciel te propose une fois d'ajouter « Diagnostic PC » au clic droit de Windows. Si tu refuses, tu peux toujours l'installer dans Paramètres, « Menu contextuel ».")
+            , @('better', 'Boutons de suppression en haut', "Avant : « Mettre à la Corbeille » et « Supprimer définitivement » étaient sous la liste, il fallait descendre.`nMaintenant : ils sont au-dessus et restent visibles, dans les traces d'un logiciel comme dans Doublons.")
+            , @('better', 'Diagnostic : les étapes finies s''effacent', "Chaque barre terminée disparaît et laisse la place aux étapes qui restent, avec un compteur en haut. Une étape en échec reste affichée.")
+            , @('better', 'Accueil plus fin', "Logo, titre et bouton plus petits, tracé plus léger.")
+            , @('better', 'Programmes suspects mieux expliqués', "Avant : seul le nom du programme était donné.`nMaintenant : le rapport montre aussi la commande en cause et le programme qui l'a lancée.")
+            , @('fix', 'Fausse alerte sur conhost.exe', "Après une mise à jour, le logiciel se relançait avec une commande codée, et le diagnostic suivant la jugeait très suspecte. Il se relance maintenant avec une commande en clair et reconnaît sa propre fenêtre. Les autres conhost.exe restent contrôlés.")
+        )
+    }
     @{
         Ver = 'v5.0'; Titre = 'Tes clés USB sont vérifiées dès le branchement'
         Items = @(
@@ -6929,6 +6973,16 @@ function Set-Menu([bool]$on) {
         }
     }
 }
+# Proposé une seule fois, à la première ouverture, après la surveillance des clés USB
+function Show-MenuIntro {
+    if ($Cfg.MenuAsked -or (Test-KeyDrive) -or (Test-Menu)) { return }
+    $Cfg.MenuAsked = $true; Save-Cfg
+    $q = "Ajouter Diagnostic PC au clic droit ?`n`nUn clic droit sur le Bureau, un fichier, un dossier ou un disque te proposera « Diagnostic PC » : faire un diagnostic, chercher les mises à jour, vérifier une clé USB, réparer un disque…"
+    if ([Environment]::OSVersion.Version.Build -ge 22000 -and -not (Test-FullMenu)) { $q += "`n`nAvec Windows 11, il sera dans « Afficher plus d'options »." }
+    $q += "`n`nTu peux changer d'avis et choisir les commandes dans Paramètres, « Menu contextuel »."
+    if ((Show-Message $q 'Question' 'YesNo' 'Ajouter' 'Non merci') -ne 'Yes') { return }
+    try { Set-Menu $true } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') }
+}
 # Dossier du logiciel déplacé : le menu suit
 function Repair-Menu {
     if (-not (Test-Menu)) { return }
@@ -7092,8 +7146,8 @@ else {
 if ($PageNames -contains $Page -and $Page -ne 'open') { $Win.Add_ContentRendered({ if (-not $script:PageDone) { $script:PageDone = $true; Open-Page $Page $Drive } }) }
 $Win.Add_ContentRendered({
     if ($script:SelfDone) { return }; $script:SelfDone = $true
-    # Après l'affichage : proposition de surveillance (une seule fois), puis recherche d'une nouvelle version
-    [void]$Win.Dispatcher.BeginInvoke([Action] { if (-not $Page) { Show-WatchIntro }; $selfAuto.Start() }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    # Après l'affichage : surveillance des clés, puis menu contextuel (proposés une seule fois), puis recherche d'une nouvelle version
+    [void]$Win.Dispatcher.BeginInvoke([Action] { if (-not $Page) { Show-WatchIntro; Show-MenuIntro }; $selfAuto.Start() }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
 })
 [void]$Win.ShowDialog()
 $clockTimer.Stop()

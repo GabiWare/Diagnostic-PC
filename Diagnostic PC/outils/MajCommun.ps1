@@ -209,3 +209,49 @@ function Invoke-WingetUpgrade([string]$exe, [string]$id, [string]$name, [string]
     }
     return [pscustomobject]@{ Ok = $x.Ok; Reboot = $x.Reboot; Msg = $x.Msg; Url = $url; AsUser = $asUser; Cancelled = $false; NotApplicable = [bool]($na -and $url) }
 }
+
+# --- Pages officielles du matériel : BIOS, carte mère, carte graphique, périphériques USB ---
+$GpuSites = @{ NVIDIA = 'https://www.nvidia.com/fr-fr/drivers/'; AMD = 'https://www.amd.com/fr/support/download/drivers.html'; Intel = 'https://www.intel.fr/content/www/fr/fr/support/detect.html' }
+# Page du modèle exact quand le fabricant le permet, sinon sa page d'assistance ou une recherche limitée à son site.
+# Seul le modèle est mis dans l'adresse, jamais un numéro de série.
+function Get-BoardPages {
+    $bb = Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue | Select-Object -First 1
+    $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue | Select-Object -First 1
+    $mk = ([string]$bb.Manufacturer).Trim(); $md = ([string]$bb.Product).Trim(); $pc = ([string]$cs.Model).Trim(); $who = "$mk $($cs.Manufacturer)"
+    $find = { param($site, $name) 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("site:$site $name BIOS drivers support") }
+    $brand = $mk; $bios = ''; $drv = ''; $exact = $false; $name = $md
+    if ($mk -match '(?i)asus' -and $md) {
+        $brand = 'ASUS'; $u = 'https://www.asus.com/supportonly/' + [uri]::EscapeDataString($md); $bios = "$u/helpdesk_bios/"; $drv = "$u/helpdesk_download/"; $exact = $true
+    } elseif ($mk -match '(?i)micro-star|\bmsi\b') {
+        $brand = 'MSI'
+        if ($md -match '^(.+?)\s*\(MS-\w+\)$') { $name = $Matches[1].Trim(); $bios = 'https://www.msi.com/Motherboard/' + [uri]::EscapeDataString(($name -replace '[^\w+-]+', '-').Trim('-')) + '/support'; $exact = $true }
+        else { $name = $pc; $bios = & $find 'msi.com' $pc }
+    } elseif ($mk -match '(?i)gigabyte') { $brand = 'Gigabyte'; $bios = & $find 'gigabyte.com' $md }
+    elseif ($mk -match '(?i)asrock') { $brand = 'ASRock'; $bios = & $find 'asrock.com' $md }
+    elseif ($who -match '(?i)\bdell\b|alienware') { $brand = 'Dell'; $name = $pc; $bios = 'https://www.dell.com/support/home/fr-fr?app=drivers' }
+    elseif ($who -match '(?i)\bhp\b|hewlett') { $brand = 'HP'; $name = $pc; $bios = 'https://support.hp.com/fr-fr/drivers' }
+    elseif ($who -match '(?i)lenovo') { $brand = 'Lenovo'; $name = $(if ($cs.SystemFamily) { [string]$cs.SystemFamily } else { $pc }); $bios = 'https://pcsupport.lenovo.com/fr/fr/' }
+    elseif ($who -match '(?i)acer|gateway|packard') { $brand = 'Acer'; $name = $pc; $bios = 'https://www.acer.com/fr-fr/support/drivers-and-manuals' }
+    else { $name = "$mk $md".Trim(); if (-not $name) { $name = $pc }; $brand = 'fabricant'; $bios = 'https://www.bing.com/search?q=' + [uri]::EscapeDataString("$name BIOS drivers support") }
+    if (-not $drv) { $drv = $bios }
+    return [pscustomobject]@{ Marque = $brand; Nom = $name; Bios = $bios; Pilotes = $drv; Exact = $exact }
+}
+# BIOS, carte mère et périphériques USB à montrer dans l'onglet Mises à jour, avec la version installée
+function Get-HardwarePages($drivers) {
+    $b = Get-BoardPages; $o = New-Object Collections.ArrayList
+    $full = $(if ($b.Marque -eq 'fabricant') { $b.Nom } else { "$($b.Marque) $($b.Nom)" })
+    $bi = Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue | Select-Object -First 1
+    $dt = ''; try { if ($bi.ReleaseDate) { $dt = ' du ' + ([datetime]$bi.ReleaseDate).ToString('dd/MM/yyyy') } } catch {}
+    [void]$o.Add([pscustomobject]@{ Kind = 'bios'; Nom = $full; Detail = "Version installée : $($bi.SMBIOSBIOSVersion)$dt"; Links = @([pscustomobject]@{ Text = 'Mise à jour du BIOS'; Url = $b.Bios }) })
+    # Son et réseau de la carte mère : ni les cartes graphiques, ni le matériel branché en USB
+    $on = @($drivers | Where-Object { [string]$_.DeviceClass -match '^(?i)(NET|MEDIA|BLUETOOTH)$' -and [string]$_.DeviceID -match '^(?i)(PCI|HDAUDIO|USB)\\' -and [string]$_.DeviceID -notmatch '(?i)VEN_(10DE|1002)|VID_(046D|1532|1038|1B1C)' -and [string]$_.DriverProviderName -notmatch '(?i)^microsoft' } |
+        Sort-Object DeviceName -Unique | Select-Object -First 4 | ForEach-Object { "$($_.DeviceName) : $($_.DriverVersion)" + $(try { ' du ' + ([datetime]$_.DriverDate).ToString('dd/MM/yyyy') } catch { '' }) })
+    $lk = @([pscustomobject]@{ Text = $(if ($b.Marque -eq 'fabricant') { 'Pilotes du fabricant' } else { "Pilotes $($b.Marque)" }); Url = $b.Pilotes })
+    $cpu = [string](Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Manufacturer
+    if ($cpu -match 'AMD') { $lk += [pscustomobject]@{ Text = 'Chipset AMD'; Url = $GpuSites.AMD } } elseif ($cpu -match 'Intel') { $lk += [pscustomobject]@{ Text = 'Chipset Intel'; Url = $GpuSites.Intel } }
+    [void]$o.Add([pscustomobject]@{ Kind = 'board'; Nom = 'Chipset, son et réseau'; Detail = $(if ($on.Count) { $on -join "`n" } else { 'Pilotes fournis par Windows' }); Links = $lk })
+    $gear = @(@('046D', 'Logitech', 'https://www.logitech.com/fr-fr/software.html'), @('1532', 'Razer', 'https://www.razer.com/fr-fr/synapse'), @('1038', 'SteelSeries', 'https://steelseries.com/gg'), @('1B1C', 'Corsair', 'https://www.corsair.com/fr/fr/s/downloads'))
+    $ids = @($drivers | ForEach-Object { [string]$_.DeviceID }) -join "`n"
+    foreach ($g in $gear) { if ($ids -match "(?i)VID_$($g[0])") { [void]$o.Add([pscustomobject]@{ Kind = 'gear'; Nom = "Matériel $($g[1])"; Detail = 'Souris, clavier, casque, micro ou éclairage'; Links = @([pscustomobject]@{ Text = "Logiciel $($g[1])"; Url = $g[2] }) }) } }
+    return @($o)
+}

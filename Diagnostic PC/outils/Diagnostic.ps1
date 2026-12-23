@@ -28,7 +28,7 @@ $MyPid     = $PID
 #  fenêtre (étapes, progression, journal, plan d'action, résultats).
 # ---------------------------------------------------------------------
 $Author = 'GabiWare'     # titulaire des droits d'auteur du logiciel
-$Version = 'v5.0'
+$Version = 'v5.01'
 $script:G = @{ Chk = '✓' }
 
 # --- Arrêt demandé par la fenêtre : le moteur s'arrête à la prochaine étape et rend ses résultats ---
@@ -929,6 +929,7 @@ if ($bat) {
 #  1 bis. BIOS ET CARTE MÈRE
 # ---------------------------------------------------------------------
 Step
+. (Join-Path $ScriptDir 'MajCommun.ps1')   # pages officielles du matériel, et plus bas : explication des échecs de mise à jour, lien du site
 $sec = New-Section 'bios' 'BIOS et carte mère' '🧬'
 $bb = Get-CimInstance Win32_BaseBoard | Select-Object -First 1
 $BoardTxt = ("$($bb.Manufacturer) $($bb.Product)").Trim()
@@ -958,8 +959,9 @@ Add-Html $sec (Get-KV @(
     ,@('Démarrage sécurisé (Secure Boot)', $sbTxt)
     ,@('Puce de sécurité (TPM)', $tpmTxt)
 ))
-$biosAdv = "Va sur la page « Assistance » de ta carte mère ($BoardTxt) sur le site officiel du fabricant : si un BIOS plus récent existe, il corrige souvent des bugs, des failles et la stabilité de la mémoire. Le plan d'action peut ouvrir cette recherche. Suis la notice du fabricant, sans coupure de courant pendant la mise à jour."
-$biosLk = [pscustomobject]@{ Text = 'Chercher le BIOS de ma carte mère'; Url = 'https://www.bing.com/search?q=' + [uri]::EscapeDataString($BoardTxt + ' BIOS support') }
+$biosAdv = "Va sur la page « Assistance » de ta carte mère ($BoardTxt) sur le site officiel du fabricant (bouton ci-dessous) : si un BIOS plus récent existe, il corrige souvent des bugs, des failles et la stabilité de la mémoire. Suis la notice du fabricant, sans coupure de courant pendant la mise à jour."
+$BoardPg = Get-BoardPages
+$biosLk = [pscustomobject]@{ Text = 'Mise à jour du BIOS'; Url = $BoardPg.Bios }
 if ($null -eq $BiosAge)      { Add-Point $sec 'Info' 'Date du BIOS non lisible' '' '' }
 elseif ($BiosAge -gt 730)    { Add-Point $sec 'Attention' ('BIOS ancien : ' + [math]::Floor($BiosAge / 365) + ' an(s)') "Version $($bios.SMBIOSBIOSVersion) du $($BiosDate.ToString('dd/MM/yyyy'))" $biosAdv $biosLk }
 elseif ($BiosAge -gt 365)    { Add-Point $sec 'Info' 'BIOS de plus d''un an' "Version $($bios.SMBIOSBIOSVersion) du $($BiosDate.ToString('dd/MM/yyyy'))" $biosAdv $biosLk }
@@ -1060,6 +1062,16 @@ if ($nCrit) {
 $nDis = @($rows | Where-Object { $_.Niveau -eq 'Attention' }).Count
 if ($nDis) { Add-Point $sec 'Attention' "$nDis appareil(s) désactivé(s)" (Get-Names $rows 'Attention') 'Gestionnaire de périphériques → clic droit → Activer, si tu en as besoin.' }
 if (-not $rows) { Add-Point $sec 'OK' 'Tous les appareils fonctionnent' '' '' }
+# Toujours proposé, même quand tout marche : Windows Update n'a ni le BIOS, ni les derniers pilotes des fabricants
+$hwL = @($biosLk); $hwV = @("BIOS $($bios.SMBIOSBIOSVersion)" + $(if ($BiosDate) { ' du ' + $BiosDate.ToString('dd/MM/yyyy') }))
+if ($BoardPg.Pilotes -ne $BoardPg.Bios) { $hwL += [pscustomobject]@{ Text = "Pilotes carte mère $($BoardPg.Marque)"; Url = $BoardPg.Pilotes } }
+foreach ($vc in @(Get-CimInstance Win32_VideoController)) {
+    $gv = $(switch -Regex ([string]$vc.PNPDeviceID) { 'VEN_10DE' { 'NVIDIA' } 'VEN_1002' { 'AMD' } 'VEN_8086' { 'Intel' } default { '' } }); if (-not $gv) { continue }
+    $gd = ''; try { $gd = ' du ' + ([datetime]$vc.DriverDate).ToString('dd/MM/yyyy') } catch {}
+    $hwV += "$($vc.Name) $($vc.DriverVersion)$gd"
+    if (-not @($hwL | Where-Object { $_.Url -eq $GpuSites[$gv] }).Count) { $hwL += [pscustomobject]@{ Text = "Pilotes graphiques $gv"; Url = $GpuSites[$gv] } }
+}
+Add-Point $sec 'Info' 'BIOS et pilotes : les pages officielles de ton matériel' ('Installés : ' + ($hwV -join ' · ')) 'Windows Update ne propose pas toujours les plus récents. Compare la version du site avec la tienne. Le BIOS se met à jour en suivant la notice du fabricant, sans couper le courant.' $hwL
 
 # ---------------------------------------------------------------------
 #  4. SÉCURITÉ
@@ -1235,22 +1247,36 @@ $sec = New-Section 'proc' 'Programmes en cours' '📊'
 $allProc = @(Get-CimInstance Win32_Process)
 # Le diagnostic lui-même et ce qu'il a lancé ne sont pas analysés
 $own = New-Object System.Collections.Generic.HashSet[int]; [void]$own.Add([int]$MyPid)
+# Le conhost.exe de Windows qui a ouvert ce logiciel (sans fenêtre noire) en fait partie. Les autres conhost restent contrôlés.
+$me = @($allProc | Where-Object { [int]$_.ProcessId -eq $MyPid })[0]
+if ($me) {
+    $host0 = @($allProc | Where-Object { [int]$_.ProcessId -eq [int]$me.ParentProcessId })[0]
+    if ($host0 -and $host0.CreationDate -le $me.CreationDate -and ([string]$host0.ExecutablePath -replace '^\\\\\?\\', '') -eq "$env:windir\System32\conhost.exe") { [void]$own.Add([int]$host0.ProcessId) }
+}
 do { $n0 = $own.Count; foreach ($p in $allProc) { if ($own.Contains([int]$p.ParentProcessId)) { [void]$own.Add([int]$p.ProcessId) } } } while ($own.Count -ne $n0)
 $wp = @($allProc | Where-Object { $_.ExecutablePath -and -not $own.Contains([int]$_.ProcessId) -and -not ($_.CommandLine -and $_.CommandLine.Contains($ScriptDir)) })
 $items = @($wp | Group-Object ExecutablePath); $k = 0
 $rows = @(); $rows = foreach ($g in $items) {
     $k++; Prog $k $items.Count
-    $cl = ($g.Group | Where-Object { $_.CommandLine -and ($_.CommandLine -match $SuspCmdHigh -or $_.CommandLine -match $SuspCmdLow) } | Select-Object -First 1).CommandLine
+    # La plus grave d'abord : une commande anodine ne doit pas en cacher une autre
+    $sp = @($g.Group | Where-Object { $_.CommandLine -match $SuspCmdHigh })[0]; if (-not $sp) { $sp = @($g.Group | Where-Object { $_.CommandLine -match $SuspCmdLow })[0] }
+    $cl = [string]$sp.CommandLine; $shown = ''; $by = ''; $nm = [IO.Path]::GetFileName($g.Name)
     $r = Test-Item $g.Name $cl
     if ($r.Niveau -eq 'OK' -or $r.Niveau -eq 'Info') { continue }
-    [pscustomobject]@{ Niveau = $r.Niveau; Nom = [IO.Path]::GetFileName($g.Name); Fois = $g.Count; Editeur = $r.Editeur; Raison = $r.Raison; Fichier = $g.Name }
+    if ($cl) {
+        $shown = $(if ($cl.Length -gt 400) { $cl.Substring(0, 400) + '…' } else { $cl })
+        $pr = @($allProc | Where-Object { [int]$_.ProcessId -eq [int]$sp.ParentProcessId -and $_.CreationDate -le $sp.CreationDate })[0]; $by = $(if ($pr) { [string]$pr.Name } else { 'programme déjà fermé' })
+        # Un programme de Windows sain peut lancer une commande douteuse : c'est elle qu'on signale
+        if ($r.Raison -match '^(Commande cachée|Se lance de façon invisible)' -and $r.Raison -notmatch ' · ' -and $r.Editeur -match 'Microsoft') { $nm += ' (à cause de sa commande)'; $r.Raison += '. Ce programme est bien celui de Windows : c''est la commande qu''il exécute qui est à vérifier' }
+    }
+    [pscustomobject]@{ Niveau = $r.Niveau; Nom = $nm; Fois = $g.Count; Editeur = $r.Editeur; Raison = $r.Raison; Fichier = $g.Name; Commande = $shown; 'Lancé par' = $by }
 }
 $totalProc = @($wp | Group-Object ExecutablePath).Count
 Add-Html $sec ("<p class='note'>$totalProc programmes différents analysés. Seuls ceux qui posent question sont listés.</p>")
 Merge-Remote $rows $sec
-Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Fois', 'Editeur', 'Raison', 'Fichier') 'Programmes à vérifier')
+Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Fois', 'Editeur', 'Raison', 'Fichier', 'Lancé par', 'Commande') 'Programmes à vérifier')
 Add-TablePoints $sec $rows 'programme(s) en cours' `
-    'Ne ferme pas tout au hasard : fais d''abord une analyse antivirus complète. Tu peux envoyer le fichier sur virustotal.com pour vérifier.' `
+    'Ne ferme pas tout au hasard : fais d''abord une analyse antivirus complète. La raison, la commande et le programme qui l''a lancée sont dans le détail, partie « Programmes en cours ».' `
     'Beaucoup de petits logiciels ou de jeux ne sont pas signés. Vérifie seulement que tu les reconnais.'
 if ($script:Unread.Count) {
     $ul = @($script:Unread | Select-Object -Unique)
@@ -1674,7 +1700,6 @@ function Parse-Winget([string]$text) {
     return $out
 }
 
-. (Join-Path $ScriptDir 'MajCommun.ps1')   # explication des échecs, essai sans droits administrateur, lien du site
 function Install-Upgrade($u, [int]$idx, [int]$tot) {
     $name = $u.Nom
     Send-Ui 'activity' ('Mise à jour {0}/{1} : {2}' -f $idx, $tot, $name)
@@ -1786,7 +1811,7 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
         $hh = New-Object System.Net.Http.HttpClientHandler
         $hc = New-Object System.Net.Http.HttpClient($hh)
         $hc.Timeout = [TimeSpan]::FromSeconds(20)
-        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/5.0')
+        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/5.01')
         [Net.ServicePointManager]::DefaultConnectionLimit = 16
     } catch { $NetErr = 'Outil de mesure indisponible : ' + $_.Exception.Message }
     # Ouvre une connexion de téléchargement ; renvoie le flux, ou $null avec la raison dans $script:LastHttpErr
@@ -1854,7 +1879,7 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
     try {
         $ub = New-Object byte[] 65536; (New-Object Random).NextBytes($ub)
         $rq = [Net.HttpWebRequest]::Create('https://speed.cloudflare.com/__up')
-        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/5.0'
+        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/5.01'
         $rq.SendChunked = $true; $rq.AllowWriteStreamBuffering = $false; $rq.Timeout = 20000; $rq.ReadWriteTimeout = 20000
         $sw = [Diagnostics.Stopwatch]::StartNew(); $sent = 0L; $k = 0
         $rs = $rq.GetRequestStream()
@@ -2562,10 +2587,10 @@ if ($Online) {
     }
 }
 if ($null -ne $BiosAge -and $BiosAge -gt 365) {
-    New-Act 'bios' 'Chercher une mise à jour du BIOS' ('BIOS daté du ' + $BiosDate.ToString('dd/MM/yyyy') + ' : ouvre la recherche de la page officielle de ta carte mère.') $false @() $false {
+    New-Act 'bios' 'Chercher une mise à jour du BIOS' ('BIOS daté du ' + $BiosDate.ToString('dd/MM/yyyy') + ' : ouvre la page du fabricant de ta carte mère.') $false @() $false {
         param($sel)
-        Start-Process ('https://www.bing.com/search?q=' + [uri]::EscapeDataString($BoardTxt + ' BIOS support'))
-        Write-Host '    > Recherche ouverte dans ton navigateur. Prends le BIOS uniquement sur le site officiel du fabricant,' -ForegroundColor DarkGray
+        Start-Process $BoardPg.Bios
+        Write-Host '    > Page ouverte dans ton navigateur. Prends le BIOS uniquement sur le site officiel du fabricant,' -ForegroundColor DarkGray
         Write-Host '      et suis sa notice (sans coupure de courant pendant la mise à jour).' -ForegroundColor DarkGray
     }
 }
