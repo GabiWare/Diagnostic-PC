@@ -14,6 +14,9 @@ Le logiciel lui-même est rangé dans le dossier "Diagnostic PC", à côté.
   menu contextuel. Les couper dans les Paramètres les enlève du PC.
 
 L'ACCUEIL ET LE MENU
+- Un clic sur le logo, en haut à gauche, ramène à la page d'accueil.
+- Doublons : le petit logo dossier à côté d'un nom ouvre le dossier, ou montre le
+  fichier à l'endroit où il se trouve.
 -------------------
 - L'accueil présente le logiciel, sans rien d'autre. Le bouton "Diagnostic" l'ouvre et montre les
   5 étapes, puis "Démarrer" lance l'analyse.
