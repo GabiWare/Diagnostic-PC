@@ -55,46 +55,46 @@ try {
         $light = $(if ($a -lt $b) { $m -ge $a -and $m -lt $b } else { $m -ge $a -or $m -lt $b })
     }
 } catch {}
-$Day = @{ '#2D333D' = '#F3F6F7'; '#203133' = '#E1ECEB'; '#E8EBEF' = '#15232B'; '#AAB3BF' = '#465660'; '#DDE2E8' = '#22323A'; '#566270' = '#8AA0A7'; '#363D48' = '#DAE1E6'; '#223A3B' = '#C0D8D5'; '#2DBFA8' = '#1C9686'; '#34D399' = '#04714F'; '#FBBF24' = '#8A4B08'; '#F87171' = '#B3201F'; '#2DD4BF' = '#0B6E65'; '#20252C' = '#C9D5D8' }
+$Day = @{ '#30333A' = '#F3F6F7'; '#20232B' = '#E1E5EC'; '#E8EBEF' = '#15232B'; '#AAB3BF' = '#4B505B'; '#DDE2E8' = '#272B35'; '#5B606B' = '#8A95A7'; '#393D45' = '#DADEE6'; '#2A2C34' = '#C0C8D8'; '#3F7DF6' = '#3B74E0'; '#34D399' = '#04714F'; '#FBBF24' = '#8A4B08'; '#F87171' = '#B3201F'; '#5B9BFF' = '#1B4FC4'; '#22252A' = '#C9CFD8' }
 function Get-Brush([string]$h) { if ($light -and $Day[$h]) { $h = $Day[$h] }; return (New-Object System.Windows.Media.BrushConverter).ConvertFromString($h) }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Diagnostic PC · Clé USB" Width="490" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
-        ShowActivated="False" Topmost="True" ShowInTaskbar="True" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        ShowActivated="False" Topmost="True" ShowInTaskbar="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
   <Window.Resources>
     <Style x:Key="Btn" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="16,0"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Margin" Value="10,0,0,0"/>
-      <Setter Property="Foreground" Value="#DDE2E8"/><Setter Property="BorderBrush" Value="#566270"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#363D48" Offset="0"/><GradientStop Color="#223A3B" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Foreground" Value="#DDE2E8"/><Setter Property="BorderBrush" Value="#5B606B"/>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#393D45" Offset="0"/><GradientStop Color="#2A2C34" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.86"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Foreground" Value="#E6FFFB"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderBrush" Value="#2DBFA8"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2F3843" Offset="0"/><GradientStop Color="#17635C" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Foreground" Value="#F2F6FF"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderBrush" Value="#3F7DF6"/>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3D78F7" Offset="0"/><GradientStop Color="#2256E2" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
     </Style>
   </Window.Resources>
-  <Border x:Name="Card" Margin="14" BorderBrush="#2DBFA8" BorderThickness="1" Padding="18,16">
-    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2D333D" Offset="0"/><GradientStop Color="#203133" Offset="1"/></LinearGradientBrush></Border.Background>
+  <Border x:Name="Card" CornerRadius="8" Margin="14" BorderBrush="#3F7DF6" BorderThickness="1" Padding="18,16">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#30333A" Offset="0"/><GradientStop Color="#20232B" Offset="1"/></LinearGradientBrush></Border.Background>
     <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
     <StackPanel>
       <DockPanel>
-        <Border Width="46" Height="46" BorderBrush="#2DBFA8" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
-          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2F3843" Offset="0"/><GradientStop Color="#17635C" Offset="1"/></LinearGradientBrush></Border.Background>
-          <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="#E6FFFB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Border CornerRadius="8" Width="46" Height="46" BorderBrush="#3F7DF6" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2A3350" Offset="0"/><GradientStop Color="#1D4296" Offset="1"/></LinearGradientBrush></Border.Background>
+          <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="#F2F6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <StackPanel VerticalAlignment="Center">
           <TextBlock x:Name="Ttl" FontSize="17" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap"/>
           <TextBlock x:Name="Sub" FontSize="13" Foreground="#AAB3BF" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </DockPanel>
-      <Grid x:Name="BarBox" Height="6" Margin="0,16,0,0" Background="#20252C"><Border x:Name="Bar" HorizontalAlignment="Left" Width="0" Background="#2DBFA8"/></Grid>
+      <Grid x:Name="BarBox" Height="6" Margin="0,16,0,0" Background="#22252A"><Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="#3F7DF6"/></Grid>
       <TextBlock x:Name="Txt" FontSize="13" Foreground="#AAB3BF" Margin="0,12,0,0" TextWrapping="Wrap" MaxHeight="230"/>
       <StackPanel x:Name="Btns" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0"/>
     </StackPanel>
@@ -169,7 +169,7 @@ $timer.Add_Tick({
 function Start-Next {
     $script:Index++; if ($script:Index -ge $Keys.Count) { $Win.Close(); return }
     $k = $Keys[$script:Index]; $script:Letter = [string]@($k.Parts | Where-Object { $_.Lettre } | ForEach-Object { $_.Lettre })[0]
-    $V.Ttl.Text = $(if ($k.Externe) { 'Disque USB détecté : vérification…' } else { 'Clé USB détectée : vérification…' }); $V.Ttl.Foreground = Get-Brush '#E8EBEF'; $V.Card.BorderBrush = Get-Brush '#2DBFA8'
+    $V.Ttl.Text = $(if ($k.Externe) { 'Disque USB détecté : vérification…' } else { 'Clé USB détectée : vérification…' }); $V.Ttl.Foreground = Get-Brush '#E8EBEF'; $V.Card.BorderBrush = Get-Brush '#3F7DF6'
     $V.Sub.Text = Get-KeyText $k; $V.BarBox.Visibility = 'Visible'; $V.Bar.Width = 0; $V.Txt.Text = 'N''ouvre rien sur cette clé avant la fin.'; $V.Btns.Children.Clear()
     if ($Apercu) { Show-Result ([pscustomobject]@{ Items = @(); Arrete = $false; Defender = 'sain'; Fichiers = 128; Caches = 2 }) ''; $V.Sub.Text = 'Ceci est un exemple : aucune clé n''a été analysée.'; $V.Btns.Children.Clear(); Add-Button 'Fermer' { Close-Result } 'Main'; return }
     Add-Button 'Arrêter l''analyse' { param($btn, $e) $S.Cancel = $true; $btn.IsEnabled = $false; $btn.Content = 'Arrêt en cours…' }
