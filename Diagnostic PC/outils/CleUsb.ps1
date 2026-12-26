@@ -28,7 +28,7 @@ function Get-UsbKeys([string[]]$protect) {
         }
         $why = ''
         if ($d.IsSystem -or $d.IsBoot) { $why = 'Windows démarre dessus.' }
-        elseif (@($parts | Where-Object { $_.Lettre -and $protect -contains $_.Lettre }).Count) { $why = 'Elle contient ce logiciel : lance-le depuis le PC pour pouvoir la formater.' }
+        elseif (@($parts | Where-Object { $_.Lettre -and $protect -contains $_.Lettre }).Count) { $why = 'Elle contient ce logiciel : lancez-le depuis le PC pour pouvoir la formater.' }
         elseif ($d.IsReadOnly) { $why = 'Elle est protégée en écriture (petit bouton sur la clé, ou clé en fin de vie).' }
         [void]$out.Add([pscustomobject]@{ Num = [int]$d.Number; Uid = "$($d.UniqueId)|$($d.SerialNumber)|$($d.Size)"; Nom = ([string]$d.FriendlyName).Trim(); Taille = [double]$d.Size; Style = [string]$d.PartitionStyle
             Externe = [bool](@($parts | Where-Object Fixe).Count); Bloque = $why; Parts = @($parts); NonAlloue = [math]::Max(0.0, [double]$d.Size - $used); Pnp = [string]$d.Path })
@@ -74,27 +74,30 @@ function Read-UsbDefender([int]$code, [string]$text) {
 function Invoke-UsbScan($key, $S) {
     $found = [ordered]@{}; $rank = @{ Critique = 0; Attention = 1; Info = 2 }
     $res = [pscustomobject]@{ Items = @(); Fichiers = 0; Dossiers = 0; Caches = 0; Octets = [double]0; Illisibles = 0; Defender = 'non fait'; Arrete = $false; Duree = 0; Programmes = 0; NonSignes = 0 }
-    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $sw = [Diagnostics.Stopwatch]::StartNew(); $tick = -1000
+    # Avancement lu par la fenêtre : étape en cours (1 à 4), fichiers, programmes, anomalies
+    foreach ($n in 'Nb', 'NbCaches', 'SigN', 'SigT', 'Alertes') { $S[$n] = 0 }
     $add = { param($lvl, $path, $nom, $why, $kind)
         $k = ([string]$path + '|' + $(if ($path) { '' } else { $nom })).ToLowerInvariant(); $o = $found[$k]
         if ($o) { if ($rank[$lvl] -lt $rank[$o.Niveau]) { $o.Niveau = $lvl }; if ($o.Pourquoi -notlike "*$why*") { $o.Pourquoi += "`n$why" } }
-        else { $found[$k] = [pscustomobject]@{ Niveau = $lvl; Nom = $nom; Path = [string]$path; Pourquoi = $why; Kind = $kind; Etat = ''; Msg = '' } } }
+        else { $found[$k] = [pscustomobject]@{ Niveau = $lvl; Nom = $nom; Path = [string]$path; Pourquoi = $why; Kind = $kind; Etat = ''; Msg = '' }; if ($lvl -ne 'Info') { $S.Alertes = 1 + [int]$S.Alertes } } }
 
     # 1. L'appareil lui-même : une vraie clé ne se déclare pas aussi comme un clavier
-    $S.Status = 'Vérification de l''appareil…'; $S.Pct = 1
+    $S.Etape = 1; $S.Status = 'Vérification de l''appareil…'; $S.Pct = 1
     try {
         $dd = Get-CimInstance Win32_DiskDrive -Filter "Index=$($key.Num)" -ErrorAction Stop
         $cid = (Get-PnpDeviceProperty -InstanceId $dd.PNPDeviceID -KeyName 'DEVPKEY_Device_ContainerId' -ErrorAction Stop).Data
         if ($cid -and [string]$cid -notmatch '^\{?0{8}-0{4}-0{4}-(0{4}|ffff)-(0{12}|f{12})\}?$') {
             foreach ($x in @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.Class -in 'Keyboard', 'Mouse', 'HIDClass', 'Net' -and $_.InstanceId -match '^(USB|HID)\\' })) {
                 $c2 = (Get-PnpDeviceProperty -InstanceId $x.InstanceId -KeyName 'DEVPKEY_Device_ContainerId' -ErrorAction SilentlyContinue).Data
-                if ([string]$c2 -eq [string]$cid) { & $add 'Critique' '' "Appareil : $($x.FriendlyName)" $(if ($x.Class -eq 'Net') { 'Cette clé se déclare aussi comme une carte réseau : elle pourrait détourner ta connexion. Débranche-la si ce n''est pas normal.' } else { 'Cette clé se déclare aussi comme un clavier ou une souris : elle pourrait taper des commandes toute seule. Débranche-la.' }) 'dev' }
+                if ([string]$c2 -eq [string]$cid) { & $add 'Critique' '' "Appareil : $($x.FriendlyName)" $(if ($x.Class -eq 'Net') { 'Cette clé se déclare aussi comme une carte réseau : elle pourrait détourner votre connexion. Débranchez-la si ce n''est pas normal.' } else { 'Cette clé se déclare aussi comme un clavier ou une souris : elle pourrait saisir des commandes à votre insu. Débranchez-la.' }) 'dev' }
             }
         }
     } catch {}
     if ($key.NonAlloue -gt 1GB) { & $add 'Info' '' "Espace non utilisé : $(Format-UsbSize $key.NonAlloue)" 'Une partie de la clé n''appartient à aucune partition. « Formater toute la clé » récupère cette place.' 'dev' }
 
     # 2. Tous les fichiers, visibles ou cachés, de toutes les partitions
+    $S.Etape = 2; $S.Status = 'Lecture des fichiers…'; $S.Pct = 2
     $sh = $null; try { $sh = New-Object -ComObject WScript.Shell } catch {}
     $H = [IO.FileAttributes]::Hidden; $Sy = [IO.FileAttributes]::System; $Rp = [IO.FileAttributes]::ReparsePoint
     $tot = [math]::Max(1.0, ($key.Parts | ForEach-Object { $_.Taille - $_.Libre } | Measure-Object -Sum).Sum)
@@ -114,7 +117,7 @@ function Invoke-UsbScan($key, $S) {
                     $fp = $(if ($q.Name -like '`[racine`]\*') { $root + $q.Name.Substring(9) } else { $root + 'Diagnostic PC\' + $q.Name })
                     if ([IO.File]::Exists($fp) -and (Get-FileHash -LiteralPath $fp -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash -eq [string]$q.Value) { $own[$fp.ToLowerInvariant()] = 1 } else { $bad++ }
                 }
-                if ($bad) { & $add 'Critique' ($root + 'Diagnostic PC') 'Diagnostic PC' "$bad fichier(s) de ce logiciel ont changé depuis son scellement : n'utilise pas cette copie." 'dir' }
+                if ($bad) { & $add 'Critique' ($root + 'Diagnostic PC') 'Diagnostic PC' "$bad fichier(s) de ce logiciel ont changé depuis son scellement : n'utilisez pas cette copie." 'dir' }
                 else { & $add 'Info' ($root + 'Diagnostic PC') 'Diagnostic PC' "Une copie de ce logiciel, intacte (empreinte $($sj.Empreinte))." 'dir'; $own[($root + 'Diagnostic PC').ToLowerInvariant()] = 1 }
             } catch {}
         }
@@ -135,11 +138,11 @@ function Invoke-UsbScan($key, $S) {
                     $res.Dossiers++
                     if ($at -band $Rp) { & $add 'Attention' $p $n 'Lien vers un autre dossier : il peut faire ouvrir autre chose que ce qu''il montre.' 'dir'; continue }
                     if ($n -match '^[\s\u00A0\u2000-\u200F\u2028-\u202F\u3000\uFEFF]+$') { & $add 'Critique' $p '(dossier au nom invisible)' 'Son nom est fait de caractères invisibles : technique classique des virus de clé USB pour cacher des fichiers.' 'dir' }
-                    elseif ($hid -and $isRoot -and -not $own[$p.ToLowerInvariant()] -and $n -notmatch '^(?i)(System Volume Information|\$RECYCLE\.BIN|RECYCLER|FOUND\.\d{3}|\..*|LOST\.DIR|Android)$') { & $add 'Attention' $p $n "Dossier caché$(if ($at -band $Sy) { ' et marqué « système »' }). Les virus de clé cachent souvent tes vrais fichiers comme ça : regarde ce qu'il contient." 'hiddir' }
+                    elseif ($hid -and $isRoot -and -not $own[$p.ToLowerInvariant()] -and $n -notmatch '^(?i)(System Volume Information|\$RECYCLE\.BIN|RECYCLER|FOUND\.\d{3}|\..*|LOST\.DIR|Android)$') { & $add 'Attention' $p $n "Dossier caché$(if ($at -band $Sy) { ' et marqué « système »' }). Les virus de clé cachent souvent vos vrais fichiers ainsi : regardez ce qu'il contient." 'hiddir' }
                     $stack.Push($f); continue
                 }
                 $res.Fichiers++; $res.Octets += $f.Length
-                if ($res.Fichiers % 50 -eq 0) { $S.Pct = [int][math]::Min(50, 2 + 48 * $res.Octets / $tot); $S.Status = "Fichiers visibles et cachés : $($res.Fichiers) vérifiés…`n$(if ($n.Length -gt 60) { $n.Substring(0, 60) + '…' } else { $n })" }
+                if ($sw.ElapsedMilliseconds - $tick -gt 120) { $tick = $sw.ElapsedMilliseconds; $S.Nb = $res.Fichiers; $S.NbCaches = $res.Caches; $S.Pct = [int][math]::Min(50, 2 + 48 * $res.Octets / $tot); $S.Status = "Fichiers visibles et cachés : $($res.Fichiers) vérifiés…`n$(if ($n.Length -gt 60) { $n.Substring(0, 60) + '…' } else { $n })" }
                 if ($own[$p.ToLowerInvariant()]) { continue }
                 try {
                     if ($n -match '[\u202A-\u202E\u2066-\u2069]') { & $add 'Critique' $p $n 'Un caractère invisible inverse l''affichage de son nom pour cacher sa vraie nature.' 'file' }
@@ -151,7 +154,7 @@ function Invoke-UsbScan($key, $S) {
                         else {
                             $e1 = ($tg[0] -replace '^"([^"]+)".*$', '$1' -replace '^(\S+\.\w{2,4})\s.*$', '$1').TrimStart('.', '\'); $e2 = $root + $e1; $ok = $false
                             try { if ([IO.File]::Exists($e2)) { $ok = (Get-AuthenticodeSignature -LiteralPath $e2).Status -eq 'Valid' } } catch {}
-                            if ($ok) { & $add 'Info' $p $n "Propose de lancer « $e1 », un programme signé par son éditeur. Windows ne le lance plus tout seul." 'file' }
+                            if ($ok) { & $add 'Info' $p $n "Propose de lancer « $e1 », un programme signé par son éditeur. Windows ne le lance plus automatiquement." 'file' }
                             elseif ([IO.File]::Exists($e2)) { & $add 'Critique' $p $n "Essaie de lancer « $e1 » quand la clé est ouverte." 'file' }
                             else { & $add 'Attention' $p $n "Essaie de lancer « $e1 », qui n'est plus sur la clé (reste possible d'un ancien virus)." 'file' }
                         }
@@ -168,9 +171,9 @@ function Invoke-UsbScan($key, $S) {
                             foreach ($c in @(@('(?i)frombase64string|-e(nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{40,}', 'du code caché'), @('(?i)downloadstring|downloadfile|bitsadmin|urlmon|msxml2\.(server)?xmlhttp|invoke-webrequest|certutil.{0,40}-urlcache', 'un téléchargement'), @('(?i)CurrentVersion\\+Run|\\Startup\\|schtasks\s.{0,20}/create|specialfolders\(.?startup', 'un lancement au démarrage du PC'), @('(?i)attrib\s.{0,30}\+[hs]\b|\.attributes\s*=\s*\d', 'le masquage de fichiers'), @('(?i)Set-MpPreference|DisableRealtimeMonitoring|Add-MpPreference', 'la désactivation de l''antivirus'))) { if ($tx -match $c[0]) { $hit += $c[1] } }
                         }
                         if ($hit.Count -ge 2 -or ($hit.Count -and ($isRoot -or $hid))) { & $add 'Critique' $p $n "Script qui contient $($hit -join ', ')." 'file' }
-                        elseif ($hit.Count) { & $add 'Attention' $p $n "Script qui contient $($hit -join ', '). Ne le lance que si tu sais d'où il vient." 'file' }
+                        elseif ($hit.Count) { & $add 'Attention' $p $n "Script qui contient $($hit -join ', '). Ne le lancez que si vous savez d'où il vient." 'file' }
                         elseif ($hid) { & $add 'Critique' $p $n 'Script caché.' 'file' }
-                        elseif ($isRoot) { & $add 'Attention' $p $n 'Script posé à la racine de la clé. Ne le lance que si c''est toi qui l''as mis.' 'file' }
+                        elseif ($isRoot) { & $add 'Attention' $p $n 'Script posé à la racine de la clé. Ne le lancez que si c''est vous qui l''avez mis.' 'file' }
                     }
                     elseif ($ext -match "^(?i)$UsbExe") { $res.Programmes++; [void]$sign.Add(@($p, $n, $isRoot, $hid, $px)) }
                     elseif ($ext -match "^(?i)$UsbDoc" -or -not $ext) {
@@ -180,7 +183,7 @@ function Invoke-UsbScan($key, $S) {
                             elseif ($ext -ieq '.zip' -and $b.Length -ge 7 -and $b[0] -eq 0x50 -and $b[1] -eq 0x4B -and ($b[6] -band 1)) { & $add 'Attention' $p $n 'Archive protégée par un mot de passe : l''antivirus ne peut pas voir ce qu''elle contient.' 'file' }
                         }
                     }
-                    elseif ($ext -match '^(?i)\.(docm|xlsm|pptm|xlam|dotm)$') { & $add 'Info' $p $n 'Document avec des macros : n''active pas les macros si tu ne connais pas son auteur.' 'file' }
+                    elseif ($ext -match '^(?i)\.(docm|xlsm|pptm|xlam|dotm)$') { & $add 'Info' $p $n 'Document avec des macros : n''activez pas les macros si vous ne connaissez pas son auteur.' 'file' }
                     # Données cachées derrière un fichier (NTFS seulement)
                     if ($ntfs) {
                         foreach ($st in @(Get-Item -LiteralPath $px -Stream * -Force -ErrorAction SilentlyContinue)) {
@@ -196,17 +199,19 @@ function Invoke-UsbScan($key, $S) {
         if ($res.Arrete) { break }
     }
     # Programmes : signature de l'éditeur
+    $S.Nb = $res.Fichiers; $S.NbCaches = $res.Caches; $S.SigT = $sign.Count; $S.Etape = 3
     $i = 0
     foreach ($x in $sign) {
         if ($S.Cancel) { $res.Arrete = $true; break }
-        $i++; $S.Pct = [int](50 + 8 * $i / $sign.Count); $S.Status = "Signature des programmes : $i sur $($sign.Count)`n$($x[1])"
+        $i++; $S.SigN = $i; $S.Pct = [int](50 + 8 * $i / $sign.Count); $S.Status = "Signature des programmes : $i sur $($sign.Count)`n$($x[1])"
         $st = 'UnknownError'; try { $st = [string](Get-AuthenticodeSignature -LiteralPath $x[4] -ErrorAction Stop).Status } catch {}
         if ($st -eq 'HashMismatch') { & $add 'Critique' $x[0] $x[1] 'Ce programme a été modifié après avoir été signé par son éditeur : il est peut-être infecté.' 'file' }
-        elseif ($st -ne 'Valid') { $res.NonSignes++; if ($x[3]) { & $add $(if ($x[2]) { 'Critique' } else { 'Attention' }) $x[0] $x[1] 'Programme caché et sans signature d''éditeur.' 'file' } elseif ($x[2]) { & $add 'Attention' $x[0] $x[1] 'Programme sans signature d''éditeur, posé à la racine. Ne le lance que si tu sais d''où il vient.' 'file' } }
+        elseif ($st -ne 'Valid') { $res.NonSignes++; if ($x[3]) { & $add $(if ($x[2]) { 'Critique' } else { 'Attention' }) $x[0] $x[1] 'Programme caché et sans signature d''éditeur.' 'file' } elseif ($x[2]) { & $add 'Attention' $x[0] $x[1] 'Programme sans signature d''éditeur, posé à la racine. Ne le lancez que si vous savez d''où il vient.' 'file' } }
         elseif ($x[3]) { & $add 'Attention' $x[0] $x[1] 'Programme caché (signé par son éditeur).' 'file' }
     }
 
     # 3. Antivirus de Windows sur toute la clé, archives et fichiers cachés compris (sans rien supprimer)
+    $S.Etape = 4; $S.Pct = 58
     $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
     $on = $false; try { $on = [bool](Get-MpComputerStatus -ErrorAction Stop).AntivirusEnabled } catch {}
     if ($res.Arrete -or $S.Light) { }   # Light : disque très rempli, l'antivirus est laissé au choix
@@ -225,14 +230,14 @@ function Invoke-UsbScan($key, $S) {
                 while (-not $pr.HasExited) {
                     if ($S.Cancel) { try { Start-Process -FilePath $mp -ArgumentList '-Scan -Cancel' -WindowStyle Hidden -Wait } catch {}; try { if (-not $pr.HasExited) { $pr.Kill() } } catch {}; $res.Arrete = $true; break }
                     $S.Pct = [int](58 + 40 * (1 - [math]::Exp(-$w.Elapsed.TotalSeconds / 90)) * $k / $roots.Count)
-                    $S.Status = "Antivirus de Windows sur toute la clé, archives comprises…`n$($w.Elapsed.ToString('mm\:ss')) écoulées, selon la taille ça peut être long"
+                    $S.Status = "Antivirus de Windows sur toute la clé, archives comprises…`n$($w.Elapsed.ToString('mm\:ss')) écoulées, selon la taille cela peut être long"
                     Start-Sleep -Milliseconds 400
                 }
                 $pr.WaitForExit(); $txt = ''; try { $txt = [IO.File]::ReadAllText("$tmp.txt") } catch {}
                 if ($res.Arrete) { break }
                 $df = Read-UsbDefender $pr.ExitCode $txt; $states += $df.Etat
                 foreach ($m in $df.Menaces) { $mpth = $(if ($mnt) { $m.Path -replace [regex]::Escape($mnt + '\'), $pt.Chemin } else { $m.Path }); & $add 'Critique' $mpth (Split-Path -Leaf $mpth) "Virus reconnu par l'antivirus de Windows : $($m.Nom)" 'file' }
-                if ($df.Etat -eq 'menaces' -and -not $df.Menaces.Count) { & $add 'Critique' '' 'Menace trouvée par l''antivirus' 'Ouvre Sécurité Windows pour voir de quel fichier il s''agit.' 'dev' }
+                if ($df.Etat -eq 'menaces' -and -not $df.Menaces.Count) { & $add 'Critique' '' 'Menace trouvée par l''antivirus' 'Ouvrez Sécurité Windows pour voir de quel fichier il s''agit.' 'dev' }
             } catch { $states += 'erreur' }
             finally {
                 if ($mnt) { try { Remove-PartitionAccessPath -DiskNumber $key.Num -PartitionNumber $pt.Num -AccessPath $mnt -ErrorAction Stop } catch {}; try { [IO.Directory]::Delete($mnt) } catch {} }   # Delete non récursif : ne touche jamais au contenu
@@ -241,7 +246,7 @@ function Invoke-UsbScan($key, $S) {
         }
         $res.Defender = $(if ($states -contains 'menaces') { 'menaces' } elseif ($states -contains 'erreur' -or (-not $states.Count -and $roots.Count)) { 'erreur' } elseif ($states.Count) { 'sain' } else { 'non fait' })
     }
-    $res.Items = @($found.Values | Sort-Object @{ e = { $rank[$_.Niveau] } }, Nom); $res.Duree = [int]$sw.Elapsed.TotalSeconds; $S.Pct = 100
+    $res.Items = @($found.Values | Sort-Object @{ e = { $rank[$_.Niveau] } }, Nom); $res.Duree = [int]$sw.Elapsed.TotalSeconds; $S.Etape = 5; $S.Pct = 100
     return $res
 }
 
@@ -293,19 +298,19 @@ function Invoke-UsbFormat([int]$num, [string]$uid, [string]$letter, [bool]$whole
     $S.Status = 'Dernière vérification de la clé…'
     $k = @(Get-UsbKeys $protect | ForEach-Object { $_ } | Where-Object { $_.Num -eq $num })[0]
     if (-not $k) { throw 'La clé n''est plus branchée, ou ce n''est pas un appareil USB.' }
-    if ($k.Uid -ne $uid) { throw 'Ce n''est plus la même clé : actualise la liste et recommence.' }
+    if ($k.Uid -ne $uid) { throw 'Ce n''est plus la même clé : actualisez la liste et recommencez.' }
     if ($k.Bloque) { throw $k.Bloque }
     $size = $k.Taille
     if (-not $whole) {
-        $pt = @($k.Parts | Where-Object { $_.Lettre -and $_.Lettre -eq $letter })[0]; if (-not $pt) { throw "La partition $letter n'est plus là : actualise la liste." }
+        $pt = @($k.Parts | Where-Object { $_.Lettre -and $_.Lettre -eq $letter })[0]; if (-not $pt) { throw "La partition $letter n'est plus là : actualisez la liste." }
         $size = $pt.Taille
     }
     if (@((Get-UsbFormats $size) | ForEach-Object { $_.Id }) -notcontains $fs) { throw "Le format $fs n'est pas possible pour cette taille." }
     $max = $(if ($fs -eq 'NTFS') { 32 } else { 11 }); $label = ($label -replace '[\\/:*?"<>|+,;=\[\].\x00-\x1F]', '').Trim(); if ($label.Length -gt $max) { $label = $label.Substring(0, $max).Trim() }
     $arg = @{ FileSystem = $fs; Force = $true; Confirm = $false; ErrorAction = 'Stop' }; if ($label) { $arg.NewFileSystemLabel = $label }; if ($full) { $arg.Full = $true }
-    $wait = $(if ($full) { 'Formatage complet : toute la clé est réécrite, ça peut être très long. Ne la débranche pas.' } else { 'Formatage en cours. Ne débranche pas la clé.' })
+    $wait = $(if ($full) { 'Formatage complet : toute la clé est réécrite, cela peut être très long. Ne la débranchez pas.' } else { 'Formatage en cours. Ne débranchez pas la clé.' })
     if ($whole) {
-        $S.Status = 'Effacement de toutes les partitions, même cachées. Ne débranche pas la clé.'
+        $S.Status = 'Effacement de toutes les partitions, même cachées. Ne débranchez pas la clé.'
         if (@(Get-Partition -DiskNumber $num -ErrorAction SilentlyContinue).Count -or [string](Get-Disk -Number $num).PartitionStyle -ne 'RAW') { Clear-Disk -Number $num -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop }
         if ([string](Get-Disk -Number $num -ErrorAction Stop).PartitionStyle -eq 'RAW') { Initialize-Disk -Number $num -PartitionStyle $(if ($k.Taille -gt 2TB) { 'GPT' } else { 'MBR' }) -ErrorAction Stop }
         $np = New-Partition -DiskNumber $num -UseMaximumSize -ErrorAction Stop

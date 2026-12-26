@@ -28,7 +28,7 @@ $MyPid     = $PID
 #  fenêtre (étapes, progression, journal, plan d'action, résultats).
 # ---------------------------------------------------------------------
 $Author = 'GabiWare'     # titulaire des droits d'auteur du logiciel
-$Version = 'v6.0'
+$Version = 'v6.01'
 $script:G = @{ Chk = '✓' }
 
 # --- Arrêt demandé par la fenêtre : le moteur s'arrête à la prochaine étape et rend ses résultats ---
@@ -437,14 +437,14 @@ function Test-Item($path, $cmdline) {
 # =====================================================================
 # --- Le moteur se lance depuis la fenêtre (ou en mode « Sceller la clé ») ---
 if (-not $Ui -and -not $Sceller) {
-    Microsoft.PowerShell.Utility\Write-Host 'Pour lancer le diagnostic, double-clique sur « Diagnostic PC.bat ».' -ForegroundColor Yellow
+    Microsoft.PowerShell.Utility\Write-Host 'Pour lancer le diagnostic, double-cliquez sur « Diagnostic PC.bat ».' -ForegroundColor Yellow
     exit 1
 }
 
 # --- Droits administrateur obligatoires ---
 $IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $IsAdmin -and -not $Sceller) {
-    Send-Ui 'fatal' 'Le diagnostic a besoin des droits administrateur. Ferme cette fenêtre, puis double-clique sur « Diagnostic PC.bat » et réponds « Oui ».'
+    Send-Ui 'fatal' 'Le diagnostic a besoin des droits administrateur. Fermez cette fenêtre, puis double-cliquez sur « Diagnostic PC.bat » et répondez « Oui ».'
     return
 }
 
@@ -562,7 +562,7 @@ if ($Sceller) {
     ConvertTo-Json -InputObject $seal -Depth 3 | Set-Content -LiteralPath (Join-Path $ScriptDir 'sceau.json') -Encoding UTF8
     Write-Host ''
     Write-Host ('    Clé scellée : ' + $h.Count + ' fichiers enregistrés.') -ForegroundColor Green
-    Write-Host ('    Empreinte de la clé : ' + $print + '   (retiens-la : elle s''affiche à chaque diagnostic)') -ForegroundColor Green
+    Write-Host ('    Empreinte de la clé : ' + $print + '   (retenez-la : elle s''affiche à chaque diagnostic)') -ForegroundColor Green
     Write-Host ''
     exit
 }
@@ -614,7 +614,7 @@ function New-KeyGuard([string]$driveRoot, [string]$reportsDir, [switch]$NoPopup)
                         param($l)
                         Add-Type -AssemblyName System.Windows.Forms
                         [Media.SystemSounds]::Hand.Play()
-                        [void][Windows.Forms.MessageBox]::Show(("Un programme vient de modifier ta clé USB :`n`n" + $l + "`n`nNe lance plus rien depuis cette clé et ne la branche sur aucun autre PC avant de l'avoir vérifiée.`nLe détail complet sera dans les résultats."),
+                        [void][Windows.Forms.MessageBox]::Show(("Un programme vient de modifier votre clé USB :`n`n" + $l + "`n`nNe lancez plus rien depuis cette clé et ne la branchez sur aucun autre PC avant de l'avoir vérifiée.`nLe détail complet sera dans les résultats."),
                             'Diagnostic PC - ALERTE CLÉ USB', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Warning,
                             [Windows.Forms.MessageBoxDefaultButton]::Button1, [Windows.Forms.MessageBoxOptions]::DefaultDesktopOnly)
                     }).AddArgument($line)
@@ -674,7 +674,7 @@ if ($OnKey) {
         if ($it.FullName.TrimEnd('\') -ieq $baseFull -or $it.FullName.StartsWith($baseFull + '\', [StringComparison]::OrdinalIgnoreCase)) { continue }
         if ($it.Name -match '^(?i)(System Volume Information|\$RECYCLE\.BIN|autorun\.inf|Diagnostic PC\.bat)$') { continue }   # le lanceur est contrôlé par le sceau
         if ($it.PSIsContainer) {
-            if ($it.Attributes -band [IO.FileAttributes]::Hidden) { $rows += [pscustomobject]@{ Niveau = 'Attention'; Nom = $it.Name; 'Problème' = 'Dossier caché à la racine (les virus de clé y cachent souvent tes fichiers)' } }
+            if ($it.Attributes -band [IO.FileAttributes]::Hidden) { $rows += [pscustomobject]@{ Niveau = 'Attention'; Nom = $it.Name; 'Problème' = 'Dossier caché à la racine (les virus de clé y cachent souvent vos fichiers)' } }
         } elseif ($it.Extension -match '^(?i)\.(lnk|exe|scr|com|bat|cmd|vbs|vbe|js|jse|wsf|ps1|pif|hta)$') {
             $rows += [pscustomobject]@{ Niveau = 'Critique'; Nom = $it.Name; 'Problème' = 'Raccourci ou programme à la racine (signe classique de virus de clé)' }
         }
@@ -683,7 +683,7 @@ if ($OnKey) {
     if (Test-Path -LiteralPath $inf -PathType Leaf) {
         $bad = @(Get-Content -LiteralPath $inf -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*(open|shellexecute|shell\\|action|useautoplay)' })
         if ($bad.Count) { $rows += [pscustomobject]@{ Niveau = 'Critique'; Nom = 'autorun.inf'; 'Problème' = 'Détourné pour lancer un programme : ' + ($bad -join ' | ') } }
-        else { $rows += [pscustomobject]@{ Niveau = 'Attention'; Nom = 'autorun.inf'; 'Problème' = 'L''outil n''en utilise plus : si ce n''est pas toi qui l''as ajouté, supprime-le' } }
+        else { $rows += [pscustomobject]@{ Niveau = 'Attention'; Nom = 'autorun.inf'; 'Problème' = 'L''outil n''en utilise plus : si ce n''est pas vous qui l''avez ajouté, supprimez-le' } }
     }
     $KeyIssues = $rows
     Add-Html $secKey (Get-KV @(
@@ -692,11 +692,11 @@ if ($OnKey) {
         ,@('Comparée avec', $(if ($refWho) { $refWho } else { 'Rien (clé pas encore scellée)' }))
     ))
     Add-Html $secKey (Get-Table $rows @('Niveau', 'Nom', 'Problème') 'Anomalies trouvées sur la clé au lancement')
-    $upd = 'Si c''est toi qui viens de modifier l''outil, lance « Sceller la clé.bat » pour enregistrer la nouvelle version.'
+    $upd = 'Si c''est vous qui venez de modifier l''outil, lancez « Sceller la clé.bat » pour enregistrer la nouvelle version.'
     $nCritK = @($rows | Where-Object { $_.Niveau -eq 'Critique' }).Count
-    if ($nCritK) { Add-Point $secKey 'Critique' "La clé a été modifiée : $nCritK anomalie(s) importante(s)" (Get-Names $rows 'Critique') ('Ne lance plus rien depuis cette clé et ne la branche sur aucun autre PC. Fais-la analyser par l''antivirus d''un PC sain, puis remets l''outil d''origine. ' + $upd) }
+    if ($nCritK) { Add-Point $secKey 'Critique' "La clé a été modifiée : $nCritK anomalie(s) importante(s)" (Get-Names $rows 'Critique') ('Ne lancez plus rien depuis cette clé et ne la branchez sur aucun autre PC. Faites-la analyser par l''antivirus d''un PC sain, puis remettez l''outil d''origine. ' + $upd) }
     $nWarnK = @($rows | Where-Object { $_.Niveau -eq 'Attention' }).Count
-    if ($nWarnK) { Add-Point $secKey 'Attention' "$nWarnK élément(s) inattendu(s) sur la clé" (Get-Names $rows 'Attention') 'Vérifie que c''est toi qui les as mis là.' }
+    if ($nWarnK) { Add-Point $secKey 'Attention' "$nWarnK élément(s) inattendu(s) sur la clé" (Get-Names $rows 'Attention') 'Vérifiez que c''est vous qui les avez mis là.' }
     if ($KeyState -eq 'sans sceau') { Add-Point $secKey 'Info' 'Clé pas encore scellée' 'Aucune empreinte de référence n''existe pour vérifier la clé.' 'Lance « Sceller la clé.bat » : il crée le sceau.' }
     elseif (-not $rows.Count) { Add-Point $secKey 'OK' "Clé intacte · empreinte $KeyPrint" "Tous les fichiers correspondent à $refWho." '' }
 
@@ -714,8 +714,8 @@ if ($OnKey) {
             Write-Host $pb -ForegroundColor $(if ($r.Niveau -eq 'Critique') { 'Red' } else { 'Yellow' })
             Write-Host ''
         }
-        Write-Gap '    Conseil : ne lance plus rien depuis cette clé avant de l''avoir vérifiée.' 'Yellow'
-        Send-Ui 'alert' ('ALERTE : la clé USB a été modifiée (' + $shown.Count + ' anomalie(s)). Ne lance plus rien depuis cette clé avant de l''avoir vérifiée.')
+        Write-Gap '    Conseil : ne lancez plus rien depuis cette clé avant de l''avoir vérifiée.' 'Yellow'
+        Send-Ui 'alert' ('ALERTE : la clé USB a été modifiée (' + $shown.Count + ' anomalie(s)). Ne lancez plus rien depuis cette clé avant de l''avoir vérifiée.')
     } elseif ($KeyState -eq 'réparée') {
         Write-Center ($G.Chk + '  Clé réparée  ·  empreinte ' + $KeyPrint) 'Green'
     } elseif ($KeyState -eq 'ok') {
@@ -819,16 +819,16 @@ if ($defOn) {
 # --- Résultat de la recherche ---
 if ($MalState -eq 'désactivé') {
     Show-ResultBox 'Recherche de virus désactivée dans les paramètres' 'Yellow'
-    Add-Point $secMal 'Info' 'Recherche de virus non faite' 'Elle est désactivée dans l''onglet Paramètres.' 'Réactive-la dans Paramètres pour une vérification complète.'
+    Add-Point $secMal 'Info' 'Recherche de virus non faite' 'Elle est désactivée dans l''onglet Paramètres.' 'Réactivez-la dans Paramètres pour une vérification complète.'
 }
 elseif ($MalState -eq 'autre antivirus') {
     Show-ResultBox 'Un autre antivirus protège ce PC : analyse à faire avec lui' 'Yellow'
-    Add-Point $secMal 'Info' 'Analyse non faite par Windows Defender' 'Un autre antivirus est installé et prend le relais.' 'Lance une analyse depuis ton antivirus.'
+    Add-Point $secMal 'Info' 'Analyse non faite par Windows Defender' 'Un autre antivirus est installé et prend le relais.' 'Lancez une analyse depuis votre antivirus.'
 }
 elseif ($MalFound.Count -eq 0 -and $activeNow.Count -eq 0 -and $SSState -ne 'menace') {
     if ($MalState -eq 'erreur') {
         Show-ResultBox 'L''analyse rapide n''a pas pu se terminer' 'Yellow'
-        Add-Point $secMal 'Attention' 'L''analyse antivirus n''a pas pu se terminer' '' 'Lance-la à la main : Sécurité Windows → Protection contre les virus → Analyse rapide.'
+        Add-Point $secMal 'Attention' 'L''analyse antivirus n''a pas pu se terminer' '' 'Lancez-la manuellement : Sécurité Windows → Protection contre les virus → Analyse rapide.'
     } else {
         Show-ResultBox ($G.Chk + '   Aucun programme malveillant trouvé') 'Green'
         $where = 'du PC'; if ($usbOk) { $where = 'de la clé USB et du PC' }
@@ -853,11 +853,11 @@ else {
     if ($nBad) {
         Add-Point $secMal 'Critique' 'Des menaces sont encore présentes' ((@($MalFound | Where-Object { -not $_.Traitee } | ForEach-Object { $_.Nom }) + @($activeNow | ForEach-Object { $_.ThreatName })) -join ', ') 'Sécurité Windows → Protection contre les virus → Menaces actuelles → Démarrer les actions. Puis « Analyse Microsoft Defender hors ligne ».'
     } elseif ($MalFound.Count) {
-        Add-Point $secMal 'Attention' "$($MalFound.Count) menace(s) trouvée(s) et supprimée(s)" (($MalFound | ForEach-Object { $_.Nom }) -join ', ') 'Elles ont été supprimées. Évite de retélécharger les fichiers qui les contenaient.'
+        Add-Point $secMal 'Attention' "$($MalFound.Count) menace(s) trouvée(s) et supprimée(s)" (($MalFound | ForEach-Object { $_.Nom }) -join ', ') 'Elles ont été supprimées. Évitez de retélécharger les fichiers qui les contenaient.'
     }
     $rowsM = @(); $rowsM = foreach ($m in $MalFound) { [pscustomobject]@{ Niveau = $(if ($m.Traitee) { 'Attention' } else { 'Critique' }); Nom = $m.Nom; 'Traitée' = $(if ($m.Traitee) { 'Oui' } else { 'NON' }); Fichiers = $m.Fichiers } }
     Add-Html $secMal (Get-Table $rowsM @('Niveau', 'Nom', 'Traitée', 'Fichiers') 'Menaces trouvées pendant cette analyse')
-    if ($nBad) { Write-Center 'Le plan d''action, à la fin, te proposera de les supprimer.' 'Yellow' }
+    if ($nBad) { Write-Center 'Le plan d''action, à la fin, vous proposera de les supprimer.' 'Yellow' }
     Wait-Seconds 6
 }
 
@@ -897,17 +897,17 @@ Add-Html $sec (Get-KV @(
     ,@('Windows installé le', $(if ($os.InstallDate) { $os.InstallDate.ToString('dd/MM/yyyy') } else { '?' }))
 ))
 
-if ($licTxt -eq 'Non activé') { Add-Point $sec 'Attention' 'Windows n''est pas activé' 'La licence Windows n''est pas validée.' 'Paramètres → Système → Activation. Si ton PC était vendu avec Windows, il s''active souvent seul une fois connecté à Internet.' }
-if ($ramUse -ge 85) { Add-Point $sec 'Attention' "Mémoire presque pleine ($ramUse %)" 'Le PC peut ralentir.' 'Ferme les programmes inutiles ou redémarre le PC.' }
-if ($uptime.TotalDays -ge 7) { Add-Point $sec 'Info' "PC allumé depuis $($uptime.Days) jours" 'Un PC rarement redémarré peut ralentir et ne pas finir ses mises à jour.' 'Redémarre-le de temps en temps (Redémarrer, pas Arrêter).' }
+if ($licTxt -eq 'Non activé') { Add-Point $sec 'Attention' 'Windows n''est pas activé' 'La licence Windows n''est pas validée.' 'Paramètres → Système → Activation. Si votre PC était vendu avec Windows, il s''active souvent seul une fois connecté à Internet.' }
+if ($ramUse -ge 85) { Add-Point $sec 'Attention' "Mémoire presque pleine ($ramUse %)" 'Le PC peut ralentir.' 'Fermez les programmes inutiles ou redémarrez le PC.' }
+if ($uptime.TotalDays -ge 7) { Add-Point $sec 'Info' "PC allumé depuis $($uptime.Days) jours" 'Un PC rarement redémarré peut ralentir et ne pas finir ses mises à jour.' 'Redémarrez-le de temps en temps (Redémarrer, pas Arrêter).' }
 $pendingReboot = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or
                  (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
-if ($pendingReboot) { Add-Point $sec 'Attention' 'Un redémarrage est en attente' 'Des mises à jour attendent un redémarrage pour se terminer.' 'Redémarre le PC.' }
+if ($pendingReboot) { Add-Point $sec 'Attention' 'Un redémarrage est en attente' 'Des mises à jour attendent un redémarrage pour se terminer.' 'Redémarrez le PC.' }
 
 # Mises à jour
 Prog 75
 $wu = Get-CimInstance Win32_Service -Filter "Name='wuauserv'"
-if ($wu -and $wu.StartMode -eq 'Disabled') { Add-Point $sec 'Critique' 'Windows Update est désactivé' 'Le service de mises à jour est bloqué. Certains virus font ça pour empêcher les correctifs.' 'Si ce n''est pas toi qui l''as désactivé, fais une analyse antivirus complète.' }
+if ($wu -and $wu.StartMode -eq 'Disabled') { Add-Point $sec 'Critique' 'Windows Update est désactivé' 'Le service de mises à jour est bloqué. Certains virus font cela pour empêcher les correctifs.' 'Si ce n''est pas vous qui l''avez désactivé, faites une analyse antivirus complète.' }
 $lastHf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
 if ($lastHf) {
     $days = [int]((Get-Date) - $lastHf.InstalledOn).TotalDays
@@ -925,7 +925,7 @@ if ($bat) {
         $health = [math]::Min(100, [math]::Round($full / $design * 100))
         $txt = "Capacité restante : $health % de la capacité d'origine (charge actuelle $($bat.EstimatedChargeRemaining) %)"
         if ($health -lt 40)     { Add-Point $sec 'Critique'  'Batterie très usée' $txt 'Prévois de faire remplacer la batterie.' }
-        elseif ($health -lt 65) { Add-Point $sec 'Attention' 'Batterie usée' $txt 'L''autonomie est réduite. Rien d''urgent.' }
+        elseif ($health -lt 65) { Add-Point $sec 'Attention' 'Batterie usée' $txt 'L''autonomie est réduite, sans urgence.' }
         else                    { Add-Point $sec 'OK' 'Batterie en bon état' $txt '' }
     }
 }
@@ -964,7 +964,7 @@ Add-Html $sec (Get-KV @(
     ,@('Démarrage sécurisé (Secure Boot)', $sbTxt)
     ,@('Puce de sécurité (TPM)', $tpmTxt)
 ))
-$biosAdv = "Va sur la page « Assistance » de ta carte mère ($BoardTxt) sur le site officiel du fabricant (bouton ci-dessous) : si un BIOS plus récent existe, il corrige souvent des bugs, des failles et la stabilité de la mémoire. Suis la notice du fabricant, sans coupure de courant pendant la mise à jour."
+$biosAdv = "Allez sur la page « Assistance » de votre carte mère ($BoardTxt) sur le site officiel du fabricant (bouton ci-dessous) : si un BIOS plus récent existe, il corrige souvent des bugs, des failles et la stabilité de la mémoire. Suivez la notice du fabricant, sans coupure de courant pendant la mise à jour."
 $BoardPg = Get-BoardPages
 $biosLk = [pscustomobject]@{ Text = 'Mise à jour du BIOS'; Url = $BoardPg.Bios }
 if ($null -eq $BiosAge)      { Add-Point $sec 'Info' 'Date du BIOS non lisible' '' '' }
@@ -975,7 +975,7 @@ if ($FwMode -like 'Ancien*') { Add-Point $sec 'Attention' 'Le PC démarre en mod
 if ($SecBoot -eq $false)     { Add-Point $sec 'Attention' 'Démarrage sécurisé désactivé' 'Il empêche des programmes malveillants de se lancer avant Windows.' 'Active « Secure Boot » dans le BIOS (menu Boot ou Sécurité).' }
 elseif ($SecBoot -eq $true)  { Add-Point $sec 'OK' 'Démarrage sécurisé activé' '' '' }
 if (-not ($tpm -and $tpm.TpmPresent)) { Add-Point $sec 'Attention' 'Puce de sécurité TPM absente ou désactivée' 'Windows 11 en a besoin pour BitLocker et Windows Hello.' 'Active « TPM », « fTPM » (AMD) ou « PTT » (Intel) dans le BIOS.' }
-elseif (-not $tpm.TpmReady)  { Add-Point $sec 'Info' 'Puce TPM présente mais pas prête' '' 'Ouvre tpm.msc pour voir son état.' }
+elseif (-not $tpm.TpmReady)  { Add-Point $sec 'Info' 'Puce TPM présente mais pas prête' '' 'Ouvrez tpm.msc pour voir son état.' }
 
 # ---------------------------------------------------------------------
 #  2. STOCKAGE
@@ -992,8 +992,8 @@ $rows = @(); $rows = foreach ($v in $vols) {
 }
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Etiquette', 'Taille', 'Libre') 'Partitions')
 foreach ($r in $rows) {
-    if ($r.Niveau -eq 'Critique')  { Add-Point $sec 'Critique'  "Disque $($r.Nom) presque plein" "Libre : $($r.Libre)" 'Libère de la place : Paramètres → Système → Stockage → Fichiers temporaires.' }
-    if ($r.Niveau -eq 'Attention') { Add-Point $sec 'Attention' "Peu d'espace sur $($r.Nom)" "Libre : $($r.Libre)" 'Pense à faire du ménage (fichiers temporaires, téléchargements).' }
+    if ($r.Niveau -eq 'Critique')  { Add-Point $sec 'Critique'  "Disque $($r.Nom) presque plein" "Libre : $($r.Libre)" 'Libérez de la place : Paramètres → Système → Stockage → Fichiers temporaires.' }
+    if ($r.Niveau -eq 'Attention') { Add-Point $sec 'Attention' "Peu d'espace sur $($r.Nom)" "Libre : $($r.Libre)" 'Pensez à libérer de l''espace (fichiers temporaires, téléchargements).' }
 }
 Prog 50
 $prows = @(); $prows = foreach ($d in Get-PhysicalDisk) {
@@ -1007,7 +1007,7 @@ $prows = @(); $prows = foreach ($d in Get-PhysicalDisk) {
 }
 Add-Html $sec (Get-Table $prows @('Niveau', 'Nom', 'Type', 'Taille', 'Santé', 'Usure', 'Température') 'Disques physiques')
 foreach ($r in $prows) {
-    if ($r.Niveau -ne 'OK') { Add-Point $sec $r.Niveau "Le disque « $($r.Nom) » signale un problème" "État : $($r.'Santé')" 'Sauvegarde tes fichiers importants dès maintenant, le disque pourrait lâcher.' }
+    if ($r.Niveau -ne 'OK') { Add-Point $sec $r.Niveau "Le disque « $($r.Nom) » signalez un problème" "État : $($r.'Santé')" 'Sauvegardez vos fichiers importants dès maintenant, le disque risque de tomber en panne.' }
 }
 if (@($rows | Where-Object { $_.Niveau -ne 'OK' }).Count -eq 0 -and @($prows | Where-Object { $_.Niveau -ne 'OK' }).Count -eq 0) {
     Add-Point $sec 'OK' 'Disques en bonne santé et espace suffisant' '' ''
@@ -1047,7 +1047,7 @@ $DrvMissing = @($rows | Where-Object { $_.Niveau -eq 'Critique' })
 $DrvPoint   = $null
 $nCrit = $DrvMissing.Count
 if ($nCrit) {
-    Add-Point $sec 'Critique' "$nCrit appareil(s) sans pilote ou en erreur" (Get-Names $rows 'Critique') 'Le diagnostic cherche leur pilote dans Windows Update (partie 3, à installer dans le plan d''action). Sinon : site du fabricant du PC (page « Assistance » de ton modèle), la colonne « Fabricant probable » aide à choisir.'
+    Add-Point $sec 'Critique' "$nCrit appareil(s) sans pilote ou en erreur" (Get-Names $rows 'Critique') 'Le diagnostic cherche leur pilote dans Windows Update (partie 3, à installer dans le plan d''action). Sinon : site du fabricant du PC (page « Assistance » de votre modèle), la colonne « Fabricant probable » aide à choisir.'
     $DrvPoint = $sec.Points[$sec.Points.Count - 1]
     # Lien de recherche dans le catalogue officiel Microsoft, pour chaque appareil
     $links = @(); $links = foreach ($m in $DrvMissing) {
@@ -1056,16 +1056,16 @@ if ($nCrit) {
         [pscustomobject]@{ Text = ($m.Nom + ' : ' + $q); Url = $url }
     }
     $DrvPoint.Liens = @($DrvMissing | Select-Object -First 4 | ForEach-Object { $dn = $_.Nom; [pscustomobject]@{ Nom = $dn; Text = "Pilote : $dn"; Url = [string]@($links | Where-Object { $_.Text.StartsWith("$dn : ") } | Select-Object -First 1).Url } })
-    Add-Html $sec (Get-Links 'Chercher le pilote à la main (catalogue officiel Microsoft)' $links)
+    Add-Html $sec (Get-Links 'Chercher le pilote manuellement (catalogue officiel Microsoft)' $links)
     # Sans pilote réseau, pas d'Internet : on explique comment s'en sortir
     $netMiss = @($DrvMissing | Where-Object { $_.Classe -eq 'Net' -or $_.Nom -match '(?i)wi-?fi|wireless|wlan|ethernet|network|réseau|802\.11' })
     # Seulement si le PC n'a vraiment pas Internet (il peut être connecté par une autre carte, ex. câble)
     if ($netMiss.Count -and -not (Test-Net)) {
-        Add-Point $sec 'Critique' 'Pas d''Internet : la carte réseau n''a pas de pilote' (($netMiss | ForEach-Object { $_.Nom }) -join ', ') 'Branche un câble réseau, ou partage la connexion de ton téléphone par câble USB (Paramètres du téléphone → Partage de connexion → USB), puis relance le diagnostic : il installera le pilote tout seul.'
+        Add-Point $sec 'Critique' 'Pas d''Internet : la carte réseau n''a pas de pilote' (($netMiss | ForEach-Object { $_.Nom }) -join ', ') 'Branchez un câble réseau, ou partagez la connexion de votre téléphone par câble USB (Paramètres du téléphone → Partage de connexion → USB), puis relancez le diagnostic : il installera le pilote automatiquement.'
     }
 }
 $nDis = @($rows | Where-Object { $_.Niveau -eq 'Attention' }).Count
-if ($nDis) { Add-Point $sec 'Attention' "$nDis appareil(s) désactivé(s)" (Get-Names $rows 'Attention') 'Gestionnaire de périphériques → clic droit → Activer, si tu en as besoin.' }
+if ($nDis) { Add-Point $sec 'Attention' "$nDis appareil(s) désactivé(s)" (Get-Names $rows 'Attention') 'Gestionnaire de périphériques → clic droit → Activer, si vous en avez besoin.' }
 if (-not $rows) { Add-Point $sec 'OK' 'Tous les appareils fonctionnent' '' '' }
 # Toujours proposé, même quand tout marche : Windows Update n'a ni le BIOS, ni les derniers pilotes des fabricants
 $hwL = @($biosLk); $hwV = @("BIOS $($bios.SMBIOSBIOSVersion)" + $(if ($BiosDate) { ' du ' + $BiosDate.ToString('dd/MM/yyyy') }))
@@ -1076,7 +1076,7 @@ foreach ($vc in @(Get-CimInstance Win32_VideoController)) {
     $hwV += "$($vc.Name) $($vc.DriverVersion)$gd"
     if (-not @($hwL | Where-Object { $_.Url -eq $GpuSites[$gv] }).Count) { $hwL += [pscustomobject]@{ Text = "Pilotes graphiques $gv"; Url = $GpuSites[$gv] } }
 }
-Add-Point $sec 'Info' 'BIOS et pilotes : les pages officielles de ton matériel' ('Installés : ' + ($hwV -join ' · ')) 'Windows Update ne propose pas toujours les plus récents. Compare la version du site avec la tienne. Le BIOS se met à jour en suivant la notice du fabricant, sans couper le courant.' $hwL
+Add-Point $sec 'Info' 'BIOS et pilotes : les pages officielles de votre matériel' ('Installés : ' + ($hwV -join ' · ')) 'Windows Update ne propose pas toujours les plus récents. Comparez la version du site avec la vôtre. Le BIOS se met à jour en suivant la notice du fabricant, sans couper le courant.' $hwL
 
 # ---------------------------------------------------------------------
 #  4. SÉCURITÉ
@@ -1098,7 +1098,7 @@ $avOn = @($avRows | Where-Object { $_.Actif -eq 'Oui' })
 if ($avOn.Count -eq 0) { Add-Point $sec 'Critique' 'Aucun antivirus actif' 'Le PC n''est pas protégé.' 'Paramètres → Confidentialité et sécurité → Sécurité Windows → Protection contre les virus → Activer.' }
 else {
     Add-Point $sec 'OK' 'Antivirus actif' (($avOn | ForEach-Object { $_.Nom }) -join ', ') ''
-    if (@($avOn | Where-Object { $_.'À jour' -eq 'Non' }).Count) { Add-Point $sec 'Attention' 'Antivirus pas à jour' '' 'Ouvre ton antivirus et lance une mise à jour.' }
+    if (@($avOn | Where-Object { $_.'À jour' -eq 'Non' }).Count) { Add-Point $sec 'Attention' 'Antivirus pas à jour' '' 'Ouvrez votre antivirus et lancez une mise à jour.' }
 }
 
 $mp = Get-MpComputerStatus
@@ -1124,8 +1124,8 @@ $rows = @(); $rows = foreach ($d in $det) {
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Détectée le', 'Traitée', 'Fichiers') 'Menaces trouvées par Windows Defender (historique)')
 $active = @($thr | Where-Object { $_.IsActive })
 if ($active.Count) { Add-Point $sec 'Critique' "$($active.Count) menace(s) encore active(s)" (($active | ForEach-Object { $_.ThreatName }) -join ', ') 'Sécurité Windows → Protection contre les virus → Menaces actuelles → Démarrer les actions.' }
-elseif (@($rows | Where-Object { $_.Niveau -eq 'Critique' }).Count) { Add-Point $sec 'Critique' 'Des menaces n''ont pas pu être supprimées' (Get-Names $rows 'Critique') 'Lance une analyse complète, puis « Analyse Microsoft Defender hors ligne ».' }
-if (@($rows | Where-Object { $_.Niveau -eq 'Attention' }).Count) { Add-Point $sec 'Attention' "Menaces trouvées et supprimées $(Get-SinceText 30)" (Get-Names $rows 'Attention') 'Elles ont été traitées. Évite de retélécharger le fichier qui les contenait.' }
+elseif (@($rows | Where-Object { $_.Niveau -eq 'Critique' }).Count) { Add-Point $sec 'Critique' 'Des menaces n''ont pas pu être supprimées' (Get-Names $rows 'Critique') 'Lancez une analyse complète, puis « Analyse Microsoft Defender hors ligne ».' }
+if (@($rows | Where-Object { $_.Niveau -eq 'Attention' }).Count) { Add-Point $sec 'Attention' "Menaces trouvées et supprimées $(Get-SinceText 30)" (Get-Names $rows 'Attention') 'Elles ont été traitées. Évitez de retélécharger le fichier qui les contenait.' }
 
 # Exclusions de l'antivirus (souvent ajoutées par des virus)
 $pref = Get-MpPreference
@@ -1133,7 +1133,7 @@ $excl = @()
 foreach ($x in @($pref.ExclusionPath))      { if ($x -and $x -notmatch '^N/A') { $excl += "Dossier : $x" } }
 foreach ($x in @($pref.ExclusionProcess))   { if ($x -and $x -notmatch '^N/A') { $excl += "Programme : $x" } }
 foreach ($x in @($pref.ExclusionExtension)) { if ($x -and $x -notmatch '^N/A') { $excl += "Extension : $x" } }
-if ($excl.Count) { Add-Point $sec 'Attention' "$($excl.Count) exclusion(s) dans l'antivirus" ($excl -join ' | ') 'Ces éléments ne sont jamais analysés. Si tu ne les as pas ajoutés toi-même, c''est un signe d''infection fréquent.' }
+if ($excl.Count) { Add-Point $sec 'Attention' "$($excl.Count) exclusion(s) dans l'antivirus" ($excl -join ' | ') 'Ces éléments ne sont jamais analysés. Si vous ne les avez pas ajoutés vous-même, c''est un signe d''infection fréquent.' }
 
 # Pare-feu
 $fwOff = @(Get-NetFirewallProfile | Where-Object { -not $_.Enabled })
@@ -1142,26 +1142,26 @@ else { Add-Point $sec 'OK' 'Pare-feu actif' '' '' }
 
 # Contrôle de compte (UAC)
 $lua = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System').EnableLUA
-if ($lua -eq 0) { Add-Point $sec 'Critique' 'Contrôle de compte (UAC) désactivé' 'Les programmes peuvent modifier le PC sans demander.' 'Tape « UAC » dans Démarrer et remets le curseur au niveau recommandé.' }
+if ($lua -eq 0) { Add-Point $sec 'Critique' 'Contrôle de compte (UAC) désactivé' 'Les programmes peuvent modifier le PC sans demander.' 'Tapez « UAC » dans Démarrer et remettez le curseur au niveau recommandé.' }
 
 # Chiffrement du disque (BitLocker / chiffrement de l'appareil)
 $blv = Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue
 if ($blv) {
-    if ([string]$blv.ProtectionStatus -eq 'On') { Add-Point $sec 'OK' 'Disque chiffré' 'En cas de vol, tes fichiers restent illisibles.' '' }
-    else { Add-Point $sec 'Attention' 'Le disque n''est pas chiffré' 'En cas de vol du PC, tes fichiers sont lisibles par n''importe qui.' 'Paramètres → Confidentialité et sécurité → Chiffrement de l''appareil (ou BitLocker). Garde bien la clé de récupération.' }
+    if ([string]$blv.ProtectionStatus -eq 'On') { Add-Point $sec 'OK' 'Disque chiffré' 'En cas de vol, vos fichiers restent illisibles.' '' }
+    else { Add-Point $sec 'Attention' 'Le disque n''est pas chiffré' 'En cas de vol du PC, vos fichiers sont lisibles par n''importe qui.' 'Paramètres → Confidentialité et sécurité → Chiffrement de l''appareil (ou BitLocker). Gardez bien la clé de récupération.' }
 }
 # Démarrage sécurisé (Secure Boot) et puce TPM : vérifiés une seule fois, dans « BIOS et carte mère »
 # Mot de passe de la session
 $meUser = Get-LocalUser -Name $UserName -ErrorAction SilentlyContinue
 if ($meUser -and [string]$meUser.PrincipalSource -eq 'Local' -and -not $meUser.PasswordLastSet) {
-    Add-Point $sec 'Attention' 'Ta session n''a pas de mot de passe' 'N''importe qui peut ouvrir ce PC.' 'Paramètres → Comptes → Options de connexion → Mot de passe (ou code PIN).'
+    Add-Point $sec 'Attention' 'Votre session n''a pas de mot de passe' 'N''importe qui peut ouvrir ce PC.' 'Paramètres → Comptes → Options de connexion → Mot de passe (ou code PIN).'
 }
 
 # Comptes administrateurs
 $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' | ForEach-Object { $_.Name })
-if ($admins.Count) { Add-Point $sec 'Info' 'Comptes administrateurs' ($admins -join ', ') 'Vérifie que tu reconnais tous ces comptes.' }
+if ($admins.Count) { Add-Point $sec 'Info' 'Comptes administrateurs' ($admins -join ', ') 'Vérifiez que vous reconnaissez tous ces comptes.' }
 $builtin = Get-LocalUser | Where-Object { $_.SID -like '*-500' -and $_.Enabled }
-if ($builtin) { Add-Point $sec 'Attention' 'Le compte « Administrateur » caché est activé' '' 'Sauf si tu l''as activé exprès, désactive-le.' }
+if ($builtin) { Add-Point $sec 'Attention' 'Le compte « Administrateur » caché est activé' '' 'Sauf si vous l''avez activé volontairement, désactivez-le.' }
 
 # ---------------------------------------------------------------------
 #  5. DÉMARRAGE AUTOMATIQUE
@@ -1179,14 +1179,14 @@ $rows = @(); $rows = foreach ($i in $items) {
 Merge-Remote $rows $sec
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Editeur', 'Raison', 'Commande', 'Emplacement') 'Programmes au démarrage')
 Add-TablePoints $sec $rows 'programme(s) au démarrage' `
-    'Ne les ouvre pas. Lance une analyse antivirus complète, puis coupe-les dans l''onglet Démarrage du logiciel.' `
-    'Sans signature ne veut pas dire dangereux : vérifie juste que tu reconnais ces programmes.'
+    'Ne les ouvrez pas. Lancez une analyse antivirus complète, puis coupez-les dans l''onglet Démarrage du logiciel.' `
+    'Sans signature ne veut pas dire dangereux : vérifiez simplement que vous reconnaissez ces programmes.'
 
 Prog 95
 # Winlogon / IFEO (détournements classiques)
 $wl = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
-if ($wl.Shell -and $wl.Shell.Trim() -notmatch '^(?i)explorer\.exe$') { Add-Point $sec 'Critique' 'Le lancement de Windows a été modifié (Shell)' "Valeur : $($wl.Shell)" 'Modification typique d''un virus. Fais une analyse hors ligne avec Microsoft Defender.' }
-if ($wl.Userinit -and $wl.Userinit.Trim().TrimEnd(',') -notmatch '^(?i)(c:\\windows\\system32\\)?userinit\.exe$') { Add-Point $sec 'Critique' 'Le lancement de Windows a été modifié (Userinit)' "Valeur : $($wl.Userinit)" 'Modification typique d''un virus. Fais une analyse hors ligne avec Microsoft Defender.' }
+if ($wl.Shell -and $wl.Shell.Trim() -notmatch '^(?i)explorer\.exe$') { Add-Point $sec 'Critique' 'Le lancement de Windows a été modifié (Shell)' "Valeur : $($wl.Shell)" 'Modification typique d''un virus. Faites une analyse hors ligne avec Microsoft Defender.' }
+if ($wl.Userinit -and $wl.Userinit.Trim().TrimEnd(',') -notmatch '^(?i)(c:\\windows\\system32\\)?userinit\.exe$') { Add-Point $sec 'Critique' 'Le lancement de Windows a été modifié (Userinit)' "Valeur : $($wl.Userinit)" 'Modification typique d''un virus. Faites une analyse hors ligne avec Microsoft Defender.' }
 $ifeo = @(); $ifeo = foreach ($k in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options') {
     $dbg = (Get-ItemProperty $k.PSPath).Debugger
     if ($dbg) { "$($k.PSChildName) → $dbg" }
@@ -1194,7 +1194,7 @@ $ifeo = @(); $ifeo = foreach ($k in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Wind
 if ($ifeo) {
     $lvl = 'Attention'
     if (@($ifeo | Where-Object { $_ -match '^(?i)(sethc|utilman|osk|magnify|narrator|displayswitch|atbroker|msmpeng|mbam|avp|avastui|egui)' }).Count) { $lvl = 'Critique' }
-    Add-Point $sec $lvl 'Programmes détournés vers un autre programme' (($ifeo) -join ' | ') 'Quand tu lances ces programmes, un autre se lance à la place. Si ce n''est pas un outil que tu as installé exprès, c''est suspect.'
+    Add-Point $sec $lvl 'Programmes détournés vers un autre programme' (($ifeo) -join ' | ') 'Quand vous lancez ces programmes, un autre se lance à la place. Si ce n''est pas un outil que vous avez installé volontairement, c''est suspect.'
 }
 
 # ---------------------------------------------------------------------
@@ -1220,8 +1220,8 @@ $rows = @(); $rows = foreach ($t in $items) {
 Merge-Remote $rows $sec
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Etat', 'Editeur', 'Raison', 'Commande') 'Tâches non-Microsoft')
 Add-TablePoints $sec $rows 'tâche(s) planifiée(s)' `
-    'Les virus se relancent souvent par une tâche planifiée. Analyse antivirus complète conseillée, puis supprime la tâche dans le « Planificateur de tâches ».' `
-    'Vérifie que tu reconnais le programme lancé (mises à jour de logiciels, etc.).'
+    'Les virus se relancent souvent par une tâche planifiée. Analyse antivirus complète conseillée, puis supprimez la tâche dans le « Planificateur de tâches ».' `
+    'Vérifiez que vous reconnaissez le programme lancé (mises à jour de logiciels, etc.).'
 
 # ---------------------------------------------------------------------
 #  7. SERVICES
@@ -1242,7 +1242,7 @@ Merge-Remote $rows $sec
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Etat', 'Démarrage', 'Editeur', 'Raison', 'Fichier') 'Services installés par des logiciels')
 Add-TablePoints $sec $rows 'service(s)' `
     'Service très suspect : analyse antivirus complète conseillée.' `
-    'Vérifie que tu reconnais ces services (souvent liés à un logiciel installé).'
+    'Vérifiez que vous reconnaissez ces services (souvent liés à un logiciel installé).'
 
 # ---------------------------------------------------------------------
 #  8. PROCESSUS EN COURS
@@ -1281,11 +1281,11 @@ Add-Html $sec ("<p class='note'>$totalProc programmes différents analysés. Seu
 Merge-Remote $rows $sec
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Fois', 'Editeur', 'Raison', 'Fichier', 'Lancé par', 'Commande') 'Programmes à vérifier')
 Add-TablePoints $sec $rows 'programme(s) en cours' `
-    'Ne ferme pas tout au hasard : fais d''abord une analyse antivirus complète. La raison, la commande et le programme qui l''a lancée sont dans le détail, partie « Programmes en cours ».' `
-    'Beaucoup de petits logiciels ou de jeux ne sont pas signés. Vérifie seulement que tu les reconnais.'
+    'Ne fermez pas ces programmes sans vérification : faites d''abord une analyse antivirus complète. La raison, la commande et le programme qui l''a lancée sont dans le détail, partie « Programmes en cours ».' `
+    'Beaucoup de petits logiciels ou de jeux ne sont pas signés. Vérifiez seulement que vous les reconnaissez.'
 if ($script:Unread.Count) {
     $ul = @($script:Unread | Select-Object -Unique)
-    Add-Point $sec 'Info' "$($ul.Count) programme(s) impossible(s) à vérifier" (($ul | Select-Object -First 5 | ForEach-Object { @($_ -split '\\')[-1] }) -join ', ') 'Windows ne laisse pas lire ces fichiers. Ouvre leur emplacement : clic droit sur le fichier, puis « Analyser avec Microsoft Defender ».' @($ul | Select-Object -First 4 | ForEach-Object { [pscustomobject]@{ Text = 'Voir le fichier : ' + @($_ -split '\\')[-1]; Url = "dossier:$_" } })
+    Add-Point $sec 'Info' "$($ul.Count) programme(s) impossible(s) à vérifier" (($ul | Select-Object -First 5 | ForEach-Object { @($_ -split '\\')[-1] }) -join ', ') 'Windows ne laisse pas lire ces fichiers. Ouvrez leur emplacement : clic droit sur le fichier, puis « Analyser avec Microsoft Defender ».' @($ul | Select-Object -First 4 | ForEach-Object { [pscustomobject]@{ Text = 'Voir le fichier : ' + @($_ -split '\\')[-1]; Url = "dossier:$_" } })
 }
 
 # ---------------------------------------------------------------------
@@ -1307,7 +1307,7 @@ $rows = @(); $rows = foreach ($g in $items) {
     [pscustomobject]@{ Niveau = 'Attention'; Nom = [IO.Path]::GetFileName($path); 'Connecté à' = $remote; 'Ports ouverts' = $listen; Fichier = $path }
 }
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Connecté à', 'Ports ouverts', 'Fichier') 'Programmes non signés qui utilisent Internet')
-if (@($rows).Count) { Add-Point $sec 'Attention' "$(@($rows).Count) programme(s) non signé(s) connecté(s) à Internet" (Get-Names $rows 'Attention') 'Vérifie que tu les reconnais (jeux, lanceurs de jeux, etc.).' }
+if (@($rows).Count) { Add-Point $sec 'Attention' "$(@($rows).Count) programme(s) non signé(s) connecté(s) à Internet" (Get-Names $rows 'Attention') 'Vérifiez que vous les reconnaissez (jeux, lanceurs de jeux, etc.).' }
 
 # Fichier hosts
 Prog 70
@@ -1315,13 +1315,13 @@ $hostsLines = @(Get-Content "$env:windir\System32\drivers\etc\hosts" | Where-Obj
 if ($hostsLines.Count) {
     $bad = @($hostsLines | Where-Object { $_ -match '(?i)microsoft|windowsupdate|google|bing|facebook|paypal|apple|amazon|bank|banque|credit|caisse|avast|avg|kaspersky|bitdefender|norton|eset|malwarebytes|mcafee|virustotal' })
     if ($bad.Count) { Add-Point $sec 'Critique' 'Le fichier « hosts » redirige des sites connus' (($bad | Select-Object -First 5) -join ' | ') 'Des virus s''en servent pour bloquer l''antivirus ou imiter des sites (banque…). À nettoyer.' }
-    else { Add-Point $sec 'Attention' "Le fichier « hosts » contient $($hostsLines.Count) ligne(s) personnalisée(s)" (($hostsLines | Select-Object -First 5) -join ' | ') 'Normal si tu as installé un bloqueur de publicités ou un outil de ce genre.' }
+    else { Add-Point $sec 'Attention' "Le fichier « hosts » contient $($hostsLines.Count) ligne(s) personnalisée(s)" (($hostsLines | Select-Object -First 5) -join ' | ') 'Normal si vous avez installé un bloqueur de publicités ou un outil de ce genre.' }
 }
 
 # Proxy
 $is = Get-ItemProperty "$UserHKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
-if ($is.ProxyEnable -eq 1 -and $is.ProxyServer) { Add-Point $sec 'Attention' 'Un proxy est configuré' "Serveur : $($is.ProxyServer)" 'Ton trafic Internet passe par cet intermédiaire. Si tu ne l''as pas configuré, c''est suspect.' }
-if ($is.AutoConfigURL) { Add-Point $sec 'Attention' 'Script de proxy automatique configuré' "Adresse : $($is.AutoConfigURL)" 'Si tu ne l''as pas configuré, c''est suspect.' }
+if ($is.ProxyEnable -eq 1 -and $is.ProxyServer) { Add-Point $sec 'Attention' 'Un proxy est configuré' "Serveur : $($is.ProxyServer)" 'Votre trafic Internet passe par cet intermédiaire. Si vous ne l''avez pas configuré, c''est suspect.' }
+if ($is.AutoConfigURL) { Add-Point $sec 'Attention' 'Script de proxy automatique configuré' "Adresse : $($is.AutoConfigURL)" 'Si vous ne l''avez pas configuré, c''est suspect.' }
 
 # DNS
 Prog 90
@@ -1350,7 +1350,7 @@ $rows = @(); $rows = foreach ($a in $apps) {
     $txt = "$($a.DisplayName) $($a.Publisher)"
     if ($txt -match $CrackPattern)      { $lvl = 'Critique';  $why = 'Crack / activateur : contient très souvent des virus' }
     elseif ($txt -match $PupPattern)    { $lvl = 'Attention'; $why = 'Logiciel « optimiseur » ou publicitaire, souvent inutile' }
-    elseif ($txt -match $RemotePattern) { $lvl = 'Attention'; $why = 'Contrôle à distance : vérifie que c''est toi qui l''as installé' }
+    elseif ($txt -match $RemotePattern) { $lvl = 'Attention'; $why = 'Contrôle à distance : vérifiez que c''est vous qui l''avez installé' }
     elseif ($inst -and $inst -gt (Get-Date).AddDays(-30)) { $lvl = 'Info'; $why = 'Installé ces 30 derniers jours' }
     if (-not $lvl) { continue }
     [pscustomobject]@{ Niveau = $lvl; Nom = $a.DisplayName; Editeur = $a.Publisher; Version = $a.DisplayVersion
@@ -1360,9 +1360,9 @@ Add-Html $sec ("<p class='note'>$($apps.Count) logiciels installés au total. Se
 Merge-Remote $rows $sec
 Add-Html $sec (Get-Table $rows @('Niveau', 'Nom', 'Editeur', 'Version', 'Installé le', 'Raison'))
 $c = @($rows | Where-Object { $_.Niveau -eq 'Critique' })
-if ($c.Count) { Add-Point $sec 'Critique' "$($c.Count) crack(s) ou activateur(s) installé(s)" (Get-Names $rows 'Critique') 'Désinstalle-les et fais une analyse antivirus complète : ces outils cachent souvent des virus ou des voleurs de mots de passe.' }
+if ($c.Count) { Add-Point $sec 'Critique' "$($c.Count) crack(s) ou activateur(s) installé(s)" (Get-Names $rows 'Critique') 'Désinstallez-les et faites une analyse antivirus complète : ces outils cachent souvent des virus ou des voleurs de mots de passe.' }
 $w = @($rows | Where-Object { $_.Niveau -eq 'Attention' })
-if ($w.Count) { Add-Point $sec 'Attention' "$($w.Count) logiciel(s) à vérifier" (Get-Names $rows 'Attention') 'Si tu ne les utilises pas ou ne les reconnais pas : Paramètres → Applications → Désinstaller.' }
+if ($w.Count) { Add-Point $sec 'Attention' "$($w.Count) logiciel(s) à vérifier" (Get-Names $rows 'Attention') 'Si vous ne les utilisez pas ou ne les reconnaissez pas : Paramètres → Applications → Désinstaller.' }
 
 # ---------------------------------------------------------------------
 # 11. JOURNAUX D'ERREURS
@@ -1379,12 +1379,12 @@ $bNew = @($bsod | Where-Object { Test-NewEvent $_.TimeCreated }); $pNew = @($pow
 if ($bNew.Count) {
     # La gravité tient compte du mois entier : un écran bleu par semaine reste un vrai problème
     $bd = "Dernier : $($bNew[0].TimeCreated.ToString('dd/MM/yyyy HH:mm')). Total sur 30 jours : $($bsod.Count)."
-    if ($bsod.Count -ge 3) { Add-Point $sec 'Critique' "$($bNew.Count) écran(s) bleu(s) $t30" $bd 'Souvent un pilote défectueux ou de la RAM. Mets à jour les pilotes (voir la catégorie « Pilotes et matériel »).' }
-    else { Add-Point $sec 'Attention' "$($bNew.Count) écran(s) bleu(s) $t30" $bd 'Si ça se répète, mets à jour les pilotes.' }
+    if ($bsod.Count -ge 3) { Add-Point $sec 'Critique' "$($bNew.Count) écran(s) bleu(s) $t30" $bd 'Souvent un pilote défectueux ou de la RAM. Mettez à jour les pilotes (voir la catégorie « Pilotes et matériel »).' }
+    else { Add-Point $sec 'Attention' "$($bNew.Count) écran(s) bleu(s) $t30" $bd 'Si cela se répète, mettez à jour les pilotes.' }
 } elseif ($bsod.Count) { $known += "$($bsod.Count) écran(s) bleu(s), le dernier le $($bsod[0].TimeCreated.ToString('dd/MM'))" }
-if ($pNew.Count) { Add-Point $sec 'Attention' "$($pNew.Count) arrêt(s) brutal(aux) $t30" "Dernier : $($pNew[0].TimeCreated.ToString('dd/MM/yyyy HH:mm')). Le PC s'est éteint sans passer par « Arrêter » (coupure, batterie vide, plantage)." 'Si tu n''as pas forcé l''arrêt toi-même, surveille la température et la batterie.' }
+if ($pNew.Count) { Add-Point $sec 'Attention' "$($pNew.Count) arrêt(s) brutal(aux) $t30" "Dernier : $($pNew[0].TimeCreated.ToString('dd/MM/yyyy HH:mm')). Le PC s'est éteint sans passer par « Arrêter » (coupure, batterie vide, plantage)." 'Si vous n''avez pas forcé l''arrêt vous-même, surveillez la température et la batterie.' }
 elseif ($power.Count) { $known += "$($power.Count) arrêt(s) brutal(aux), le dernier le $($power[0].TimeCreated.ToString('dd/MM'))" }
-if ($dumps.Count)         { Add-Point $sec 'Info' "$($dumps.Count) rapport(s) de plantage enregistré(s)" "Dossier : $env:windir\Minidump" 'Utile si tu fais réparer le PC.' }
+if ($dumps.Count)         { Add-Point $sec 'Info' "$($dumps.Count) rapport(s) de plantage enregistré(s)" "Dossier : $env:windir\Minidump" 'Utile si vous faites réparer le PC.' }
 
 Prog 40
 $ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2; StartTime = (Get-Date).AddDays(-7) } -MaxEvents 3000)
@@ -1398,7 +1398,7 @@ $rows = @(); $rows = foreach ($g in ($evNew | Group-Object ProviderName, Id | So
 if (@($rows).Count) { Add-Html $sec (Get-Table $rows @('Nombre', 'Source', 'ID', 'Dernière fois', 'Message') "Erreurs système les plus fréquentes ($t7)") }
 # Seuil : 100 erreurs par semaine, ramené au temps passé depuis le dernier diagnostic (20 au minimum)
 $evDays = 7; if ($SinceRun) { $evDays = [math]::Min(7, [math]::Max(1, ($RunStart - $SinceRun).TotalDays)) }
-if ($evNew.Count -gt [math]::Max(20, 100 * $evDays / 7)) { Add-Point $sec 'Attention' "$($evNew.Count) erreurs système $t7" 'C''est beaucoup. Regarde le tableau pour voir d''où elles viennent.' 'Les erreurs qui reviennent viennent souvent d''un pilote ou d''un service. Mettre à jour Windows et les pilotes règle beaucoup de cas.' }
+if ($evNew.Count -gt [math]::Max(20, 100 * $evDays / 7)) { Add-Point $sec 'Attention' "$($evNew.Count) erreurs système $t7" 'Ce nombre est élevé : consultez le tableau pour en connaître l''origine.' 'Les erreurs qui reviennent viennent souvent d''un pilote ou d''un service. Mettre à jour Windows et les pilotes règle beaucoup de cas.' }
 elseif ($ev.Count -gt 100) { $known += "$($ev.Count - $evNew.Count) erreurs système sur 7 jours" }
 
 Prog 75
@@ -1410,10 +1410,10 @@ $appNew = @($rows | Where-Object { $_.Nouveaux } | Select-Object -First 10)
 if ($appNew.Count) { Add-Html $sec (Get-Table $appNew @('Nom', 'Nouveaux', 'Plantages', 'Dernier') "Logiciels qui ont planté $t7 (« Plantages » : total sur 7 jours)") }
 $often = @($rows | Where-Object { $_.Plantages -ge 5 })
 $oftNew = @($often | Where-Object { $_.Nouveaux }); $oftOld = @($often | Where-Object { -not $_.Nouveaux })
-if ($oftNew.Count) { Add-Point $sec 'Attention' 'Des logiciels plantent souvent' (($oftNew | ForEach-Object { "$($_.Nom) ($($_.Plantages) fois en 7 jours, le dernier le $($_.Dernier))" }) -join ', ') 'Mets-les à jour ou réinstalle-les.' }
+if ($oftNew.Count) { Add-Point $sec 'Attention' 'Des logiciels plantent souvent' (($oftNew | ForEach-Object { "$($_.Nom) ($($_.Plantages) fois en 7 jours, le dernier le $($_.Dernier))" }) -join ', ') 'Mettez-les à jour ou réinstallez-les.' }
 if ($oftOld.Count) { $known += 'plantages de ' + (($oftOld | ForEach-Object { $_.Nom }) -join ', ') }
 if (-not @($sec.Points | Where-Object { $_.Niveau -in 'Critique', 'Attention' }).Count) { Add-Point $sec 'OK' $(if ($SinceRun) { "Rien de nouveau $t30" } else { 'Pas de plantage notable' }) '' '' }
-if ($known.Count) { Add-Point $sec 'Info' 'Déjà signalé, et pas reproduit depuis' (($known -join ' ; ') + '.') 'Ça ne compte plus dans la note. Si ça revient, le prochain diagnostic le dira.' }
+if ($known.Count) { Add-Point $sec 'Info' 'Déjà signalé, et pas reproduit depuis' (($known -join ' ; ') + '.') 'Ces éléments ne comptent plus dans la note. S''ils réapparaissent, le prochain diagnostic les signalera.' }
 
 # ---------------------------------------------------------------------
 # 12. MATÉRIEL ET TEMPÉRATURES
@@ -1425,8 +1425,8 @@ $tz = @(Get-CimInstance -Namespace root\wmi -ClassName MSAcpi_ThermalZoneTempera
 Prog 20
 if ($tz.Count) {
     $tmax = [math]::Round((($tz | Measure-Object CurrentTemperature -Maximum).Maximum / 10) - 273.15)
-    if ($tmax -ge 90)     { Add-Point $sec 'Critique'  "Température très élevée : $tmax °C" '' 'Le PC chauffe trop : nettoie les aérations, ne le pose pas sur un lit ou un canapé.' }
-    elseif ($tmax -ge 80) { Add-Point $sec 'Attention' "Température élevée : $tmax °C" '' 'Vérifie que les aérations ne sont pas bouchées.' }
+    if ($tmax -ge 90)     { Add-Point $sec 'Critique'  "Température très élevée : $tmax °C" '' 'Le PC chauffe trop : nettoyez les aérations, ne le posez pas sur un lit ou un canapé.' }
+    elseif ($tmax -ge 80) { Add-Point $sec 'Attention' "Température élevée : $tmax °C" '' 'Vérifiez que les aérations ne sont pas bouchées.' }
     elseif ($tmax -gt 0)  { Add-Point $sec 'OK' "Température correcte : $tmax °C" '' '' }
 } else { Add-Point $sec 'Info' 'Température non lisible sur ce PC' 'Windows ne donne pas accès au capteur.' '' }
 # Mémoire RAM
@@ -1465,14 +1465,14 @@ if ($Mt) {
 if ($memEv) {
     $RamTested = $true
     if ($memEv.Id -eq 1101 -or $memEv.Message -match '(?i)aucune erreur|no errors') { Add-Point $sec 'OK' 'Dernier test de la mémoire : aucune erreur' "Le $($memEv.TimeCreated.ToString('dd/MM/yyyy'))" '' }
-    else { Add-Point $sec 'Critique' 'Le dernier test de la mémoire a trouvé des erreurs' "Le $($memEv.TimeCreated.ToString('dd/MM/yyyy'))" 'Une barrette de RAM est sans doute défectueuse : fais-la vérifier ou remplacer.' }
-} elseif (-not $RamTested) { Add-Point $sec 'Info' 'Aucun test de la mémoire enregistré' 'Ni le test de Windows, ni un rapport MemTest86 sur une clé branchée.' 'Si tu as fait un test avec MemTest86, branche sa clé au prochain diagnostic. Sinon, le plan d''action te propose de programmer un test.' }
+    else { Add-Point $sec 'Critique' 'Le dernier test de la mémoire a trouvé des erreurs' "Le $($memEv.TimeCreated.ToString('dd/MM/yyyy'))" 'Une barrette de RAM est sans doute défectueuse : faites-la vérifier ou remplacer.' }
+} elseif (-not $RamTested) { Add-Point $sec 'Info' 'Aucun test de la mémoire enregistré' 'Ni le test de Windows, ni un rapport MemTest86 sur une clé branchée.' 'Si vous avez fait un test avec MemTest86, branchez sa clé au prochain diagnostic. Sinon, le plan d''action vous propose de programmer un test.' }
 # Erreurs matérielles signalées par Windows
 Prog 60
 $whea = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; StartTime = (Get-Date).AddDays(-30) } -ErrorAction SilentlyContinue)
 $wNew = @($whea | Where-Object { Test-NewEvent $_.TimeCreated })
 if ($whea.Count -and -not $wNew.Count) { Add-Point $sec 'Info' "$($whea.Count) erreur(s) matérielle(s) déjà signalée(s), aucune nouvelle" "La dernière date du $($whea[0].TimeCreated.ToString('dd/MM/yyyy'))." '' }
-if ($wNew.Count) { Add-Point $sec 'Attention' "$($wNew.Count) erreur(s) matérielle(s) $(Get-SinceText 30)" 'Windows a signalé des erreurs du processeur, de la mémoire ou d''un bus.' 'Si le PC plante souvent, fais vérifier le matériel.' }
+if ($wNew.Count) { Add-Point $sec 'Attention' "$($wNew.Count) erreur(s) matérielle(s) $(Get-SinceText 30)" 'Windows a signalé des erreurs du processeur, de la mémoire ou d''un bus.' 'Si le PC plante souvent, faites vérifier le matériel.' }
 # Rapport détaillé de la batterie
 Prog 75
 $BatReport = ''
@@ -1560,7 +1560,7 @@ if (Test-Path -LiteralPath $ffRoot) {
 }
 Add-Html $sec (Get-Table $extRows @('Niveau', 'Nom', 'Navigateur', 'Raison') 'Extensions installées')
 $nb = @($extRows | Where-Object { $_.Niveau -eq 'Attention' }).Count
-if ($nb) { Add-Point $sec 'Attention' "$nb extension(s) à vérifier" (Get-Names $extRows 'Attention') 'Si tu ne les reconnais pas ou ne t''en sers pas, supprime-les depuis le menu Extensions du navigateur.' @($extRows | Where-Object { $_.Niveau -eq 'Attention' } | ForEach-Object { if ($_.Navigateur -like 'Firefox*') { 'Firefox' } elseif ($_.Navigateur -like '*Edge*') { 'Edge' } else { 'Chrome' } } | Select-Object -Unique | ForEach-Object { [pscustomobject]@{ Text = "Comment faire dans $_"; Url = @{ Firefox = 'https://support.mozilla.org/fr/kb/disable-or-remove-add-ons'; Edge = 'https://support.microsoft.com/fr-fr/edge/add-turn-off-or-remove-extensions-in-microsoft-edge'; Chrome = 'https://support.google.com/chrome/answer/2664769?hl=fr' }[$_] } }) }
+if ($nb) { Add-Point $sec 'Attention' "$nb extension(s) à vérifier" (Get-Names $extRows 'Attention') 'Si vous ne les reconnaissez pas ou ne vous en servez pas, supprimez-les depuis le menu Extensions du navigateur.' @($extRows | Where-Object { $_.Niveau -eq 'Attention' } | ForEach-Object { if ($_.Navigateur -like 'Firefox*') { 'Firefox' } elseif ($_.Navigateur -like '*Edge*') { 'Edge' } else { 'Chrome' } } | Select-Object -Unique | ForEach-Object { [pscustomobject]@{ Text = "Comment faire dans $_"; Url = @{ Firefox = 'https://support.mozilla.org/fr/kb/disable-or-remove-add-ons'; Edge = 'https://support.microsoft.com/fr-fr/edge/add-turn-off-or-remove-extensions-in-microsoft-edge'; Chrome = 'https://support.google.com/chrome/answer/2664769?hl=fr' }[$_] } }) }
 elseif ($extRows.Count) { Add-Point $sec 'OK' "$($extRows.Count) extension(s), rien de suspect" '' '' }
 else { Add-Point $sec 'OK' 'Aucune extension de navigateur trouvée' '' '' }
 
@@ -1587,8 +1587,8 @@ if ($bootEv.Count) {
     $avgSec  = [math]::Round((@($bootEv | ForEach-Object { [double](Get-EvData $_)['BootTime'] }) | Measure-Object -Average).Average / 1000)
     $BootTxt = "$BootSec s (bureau affiché après $mainSec s) · moyenne $avgSec s sur $($bootEv.Count) démarrage(s)"
     $bdet = "Dernier démarrage complet le $($bootEv[0].TimeCreated.ToString('dd/MM/yyyy')) : $BootSec s avant que le PC soit vraiment utilisable."
-    if ($BootSec -ge 180)    { Add-Point $sec 'Critique'  "Démarrage très lent : $BootSec secondes" $bdet 'Coupe les programmes inutiles dans l''onglet Démarrage du logiciel. Sur un disque dur classique, passer à un SSD change tout.' }
-    elseif ($BootSec -ge 90) { Add-Point $sec 'Attention' "Démarrage lent : $BootSec secondes" $bdet 'Coupe les programmes inutiles dans l''onglet Démarrage du logiciel.' }
+    if ($BootSec -ge 180)    { Add-Point $sec 'Critique'  "Démarrage très lent : $BootSec secondes" $bdet 'Coupez les programmes inutiles dans l''onglet Démarrage du logiciel. Sur un disque dur classique, passer à un SSD améliore nettement les performances.' }
+    elseif ($BootSec -ge 90) { Add-Point $sec 'Attention' "Démarrage lent : $BootSec secondes" $bdet 'Coupez les programmes inutiles dans l''onglet Démarrage du logiciel.' }
     else                     { Add-Point $sec 'OK' "Démarrage rapide : $BootSec secondes" $bdet '' }
 } else {
     Add-Point $sec 'Info' 'Durée du démarrage inconnue' 'Windows n''a pas enregistré de démarrage complet ces 60 derniers jours (le « démarrage rapide » de Windows n''en enregistre pas toujours).' ''
@@ -1608,7 +1608,7 @@ $slowRows = @(); $slowRows = foreach ($g in ($slowEv | ForEach-Object {
 }
 Add-Html $sec (Get-Table $slowRows @('Niveau', 'Nom', 'Type', 'Fois', 'Temps moyen', 'Fichier') 'Ce qui a ralenti le démarrage (60 derniers jours)')
 $nSlow = @($slowRows | Where-Object { $_.Niveau -eq 'Attention' }).Count
-if ($nSlow) { Add-Point $sec 'Attention' "$nSlow programme(s) ou service(s) ralentissent souvent le démarrage" (Get-Names $slowRows 'Attention') 'Coupe dans l''onglet Démarrage ceux dont tu n''as pas besoin dès l''allumage.' }
+if ($nSlow) { Add-Point $sec 'Attention' "$nSlow programme(s) ou service(s) ralentissent souvent le démarrage" (Get-Names $slowRows 'Attention') 'Coupez dans l''onglet Démarrage ceux dont vous n''avez pas besoin dès l''allumage.' }
 
 # Charge du processeur : 3 mesures, une par seconde
 Prog 45
@@ -1639,14 +1639,14 @@ $topRows = @(); $topRows = foreach ($r in (@($topCpu) + @($topMem) | Sort-Object
 Add-Html $sec (Get-Table $topRows @('Nom', 'Processeur', 'Mémoire') 'Programmes qui utilisent le plus de ressources en ce moment')
 if ($null -ne $CpuLoad) {
     $who = (@($topCpu | Select-Object -First 3 | ForEach-Object { '{0} ({1:N0} %)' -f $_.Nom, $_.Cpu }) -join ', ')
-    if ($CpuLoad -ge 80)     { Add-Point $sec 'Attention' "Processeur très occupé : $CpuLoad %" $(if ($who) { "Les plus gourmands : $who" } else { '' }) 'Ferme les programmes gourmands. Si c''est un programme que tu ne connais pas, fais une analyse antivirus complète.' }
+    if ($CpuLoad -ge 80)     { Add-Point $sec 'Attention' "Processeur très occupé : $CpuLoad %" $(if ($who) { "Les plus gourmands : $who" } else { '' }) 'Fermez les programmes gourmands. Si c''est un programme que vous ne connaissez pas, faites une analyse antivirus complète.' }
     elseif ($CpuLoad -ge 50) { Add-Point $sec 'Info' "Processeur assez occupé : $CpuLoad %" $(if ($who) { "Les plus gourmands : $who" } else { '' }) '' }
 }
 # Quantité de mémoire
 $osP    = Get-CimInstance Win32_OperatingSystem
 $ramGo  = [math]::Round($osP.TotalVisibleMemorySize / 1MB, 1)
 $ramPct = [math]::Round((1 - $osP.FreePhysicalMemory / $osP.TotalVisibleMemorySize) * 100)
-if ($ramGo -lt 3.5)   { Add-Point $sec 'Attention' "Peu de mémoire : $ramGo Go" 'Windows 11 est lent avec moins de 4 Go.' 'Ajouter de la mémoire (RAM) est souvent possible et peu cher : renseigne-toi pour ton modèle.' }
+if ($ramGo -lt 3.5)   { Add-Point $sec 'Attention' "Peu de mémoire : $ramGo Go" 'Windows 11 est lent avec moins de 4 Go.' 'Ajouter de la mémoire (RAM) est souvent possible et peu cher : renseignez-vous pour votre modèle.' }
 elseif ($ramGo -lt 7) { Add-Point $sec 'Info' "Mémoire un peu juste : $ramGo Go" '8 Go, c''est le minimum confortable aujourd''hui.' 'Si le PC rame avec plusieurs onglets ouverts, ajouter de la RAM aidera.' }
 # Type du disque de Windows
 Prog 85
@@ -1774,12 +1774,12 @@ if ($wifiAd.Count -and -not $ethAd.Count) {
         $Wifi = [pscustomobject]@{ Signal = [int]$mS.Groups[1].Value; Bande = $band; Reseau = $ssid; Norme = $radio; Debit = $rx }
         $ConnTxt = "Wi-Fi « $ssid »"
         $wdet = "Réseau « $ssid » · signal $($Wifi.Signal) % · $band"
-        if ($Wifi.Signal -lt 40)     { Add-Point $secNet 'Attention' "Signal Wi-Fi faible : $($Wifi.Signal) %" $wdet 'Rapproche le PC de la box (les murs et les étages bloquent le Wi-Fi). Un répéteur ou des prises CPL peuvent aider.' }
+        if ($Wifi.Signal -lt 40)     { Add-Point $secNet 'Attention' "Signal Wi-Fi faible : $($Wifi.Signal) %" $wdet 'Rapprochez le PC de la box (les murs et les étages bloquent le Wi-Fi). Un répéteur ou des prises CPL peuvent aider.' }
         elseif ($Wifi.Signal -lt 60) { Add-Point $secNet 'Info' "Signal Wi-Fi moyen : $($Wifi.Signal) %" $wdet 'Plus près de la box, la connexion sera plus rapide et plus stable.' }
         else                         { Add-Point $secNet 'OK' "Bon signal Wi-Fi : $($Wifi.Signal) %" $wdet '' }
-        if ($band -match '^2') { Add-Point $secNet 'Info' 'Wi-Fi connecté en 2,4 GHz' 'Cette bande porte loin mais elle est lente et souvent encombrée.' 'Si ta box propose un réseau 5 GHz, connecte-toi dessus : c''est souvent 3 à 5 fois plus rapide (près de la box).' }
+        if ($band -match '^2') { Add-Point $secNet 'Info' 'Wi-Fi connecté en 2,4 GHz' 'Cette bande porte loin mais elle est lente et souvent encombrée.' 'Si votre box propose un réseau 5 GHz, connectez-vous dessus : c''est souvent 3 à 5 fois plus rapide (près de la box).' }
     } elseif ($wt -match '(?i)location|localisation|emplacement') {
-        Add-Point $secNet 'Info' 'Détails du Wi-Fi non lisibles' 'Windows demande d''activer la localisation pour lire le signal Wi-Fi.' 'Paramètres → Confidentialité et sécurité → Localisation, si tu veux ce détail au prochain diagnostic.'
+        Add-Point $secNet 'Info' 'Détails du Wi-Fi non lisibles' 'Windows demande d''activer la localisation pour lire le signal Wi-Fi.' 'Paramètres → Confidentialité et sécurité → Localisation, si vous voulez ce détail au prochain diagnostic.'
     }
 }
 Prog 55
@@ -1787,10 +1787,10 @@ $gw = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue
 $GwPing = $null
 if ($gw -and $gw -ne '0.0.0.0') {
     $GwPing = Test-Ping $gw 10
-    if ($GwPing.Perte -ge 20) { Add-Point $secNet 'Attention' "Connexion à la box instable : $($GwPing.Perte) % de réponses perdues" "Box : $gw" 'Souvent un Wi-Fi trop faible ou perturbé. Essaie plus près de la box ou avec un câble.' }
-    elseif ($GwPing.Moy -ge 50) { Add-Point $secNet 'Attention' "La box répond lentement : $($GwPing.Moy) ms" "Box : $gw (normalement moins de 10 ms)" 'Redémarre la box. Si ça continue, rapproche-toi ou utilise un câble.' }
+    if ($GwPing.Perte -ge 20) { Add-Point $secNet 'Attention' "Connexion à la box instable : $($GwPing.Perte) % de réponses perdues" "Box : $gw" 'Souvent un Wi-Fi trop faible ou perturbé. Essayez plus près de la box ou avec un câble.' }
+    elseif ($GwPing.Moy -ge 50) { Add-Point $secNet 'Attention' "La box répond lentement : $($GwPing.Moy) ms" "Box : $gw (normalement moins de 10 ms)" 'Redémarrez la box. Si cela continue, rapprochez-vous ou utilisez un câble.' }
 } elseif (-not $upAd.Count) {
-    Add-Point $secNet 'Attention' 'Le PC n''est connecté à aucun réseau' '' 'Branche un câble ou connecte-toi au Wi-Fi (icône réseau en bas à droite).'
+    Add-Point $secNet 'Attention' 'Le PC n''est connecté à aucun réseau' '' 'Branchez un câble ou connectez-vous au Wi-Fi (icône réseau en bas à droite).'
 }
 Draw-Step 1 'done' 100; $script:Done = 2; Draw-Total; Park
 
@@ -1821,7 +1821,7 @@ if ($Online -and -not $Metered -and -not (Test-Off 'StepSpeed')) {
         $hh = New-Object System.Net.Http.HttpClientHandler
         $hc = New-Object System.Net.Http.HttpClient($hh)
         $hc.Timeout = [TimeSpan]::FromSeconds(6)   # attente de la réponse du serveur, pas du fichier
-        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/6.0')
+        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/6.01')
         [Net.ServicePointManager]::DefaultConnectionLimit = 16
     } catch { $NetErr = 'Outil de mesure indisponible : ' + $_.Exception.Message }
     # Ouvre une connexion de téléchargement ; renvoie le flux, ou $null avec la raison dans $script:LastHttpErr
@@ -1902,7 +1902,7 @@ if ($Online -and -not $Metered -and -not (Test-Off 'StepSpeed')) {
     try {
         $ub = New-Object byte[] 65536; (New-Object Random).NextBytes($ub)
         $rq = [Net.HttpWebRequest]::Create('https://speed.cloudflare.com/__up')
-        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/6.0'
+        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/6.01'
         $rq.SendChunked = $true; $rq.AllowWriteStreamBuffering = $false; $rq.Timeout = 20000; $rq.ReadWriteTimeout = 20000
         $sw = [Diagnostics.Stopwatch]::StartNew(); $sent = 0L; $k = 0
         $rs = $rq.GetRequestStream()
@@ -1922,20 +1922,20 @@ $script:Done = 3; Draw-Total; Park
 $fr = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
 function Fmt-Mbps($v) { if ($null -eq $v) { return 'Non mesuré' }; return ($v.ToString('N1', $fr) + ' Mbit/s') }
 if (-not $Online) {
-    Add-Point $secNet 'Info' 'Pas d''Internet : vitesse non mesurée' '' 'Connecte le PC à Internet puis relance le diagnostic.'
+    Add-Point $secNet 'Info' 'Pas d''Internet : vitesse non mesurée' '' 'Connectez le PC à Internet puis relancez le diagnostic.'
 } elseif ($Metered -and -not (Test-Off 'StepSpeed')) {
     Add-Point $secNet 'Info' 'Vitesse Internet non mesurée' 'Windows indique une connexion limitée (partage de téléphone ou forfait) : la mesure consommerait trop de données.' ''
 } elseif (Test-Off 'StepSpeed') {
     Add-Point $secNet 'Info' 'Vitesse Internet non mesurée' 'Cette mesure est désactivée dans l''onglet Paramètres.' ''
 } elseif ($null -ne $Down) {
     $sdet = "Réception $(Fmt-Mbps $Down) · envoi $(Fmt-Mbps $Up)"
-    if ($Down -lt 3)      { Add-Point $secNet 'Attention' "Internet très lent : $(Fmt-Mbps $Down)" $sdet 'Redémarre la box. Si le PC est en Wi-Fi, rapproche-toi de la box ou essaie un câble. Si rien ne change, contacte ton fournisseur d''accès.' }
-    elseif ($Down -lt 10) { Add-Point $secNet 'Info' "Internet lent : $(Fmt-Mbps $Down)" "$sdet. Les vidéos HD et les gros téléchargements seront difficiles." 'Essaie plus près de la box ou avec un câble pour voir si le Wi-Fi est en cause.' }
+    if ($Down -lt 3)      { Add-Point $secNet 'Attention' "Internet très lent : $(Fmt-Mbps $Down)" $sdet 'Redémarrez la box. Si le PC est en Wi-Fi, rapprochez-vous de la box ou essayez un câble. Si rien ne change, contactez votre fournisseur d''accès.' }
+    elseif ($Down -lt 10) { Add-Point $secNet 'Info' "Internet lent : $(Fmt-Mbps $Down)" "$sdet. Les vidéos HD et les gros téléchargements seront difficiles." 'Essayez plus près de la box ou avec un câble pour voir si le Wi-Fi est en cause.' }
     else                  { Add-Point $secNet 'OK' "Bonne vitesse Internet : $(Fmt-Mbps $Down)" $sdet '' }
-    if ($NetPing -and $NetPing.Moy -ge 100) { Add-Point $secNet 'Attention' "Temps de réponse élevé : $($NetPing.Moy) ms" 'Les jeux en ligne et les appels vidéo peuvent saccader.' 'Évite les gros téléchargements pendant les jeux ou les appels, et préfère un câble au Wi-Fi.' }
+    if ($NetPing -and $NetPing.Moy -ge 100) { Add-Point $secNet 'Attention' "Temps de réponse élevé : $($NetPing.Moy) ms" 'Les jeux en ligne et les appels vidéo peuvent saccader.' 'Évitez les gros téléchargements pendant les jeux ou les appels, et préférez un câble au Wi-Fi.' }
 } else {
     $why = 'Le serveur de test n''a pas répondu.'; if ($NetErr) { $why = $NetErr }
-    Add-Point $secNet 'Info' 'La vitesse Internet n''a pas pu être mesurée' $why 'Réessaie plus tard : les serveurs de test limitent parfois le nombre de mesures.'
+    Add-Point $secNet 'Info' 'La vitesse Internet n''a pas pu être mesurée' $why 'Réessayez plus tard : les serveurs de test limitent parfois le nombre de mesures.'
 }
 Add-Html $secNet (Get-KV @(
     ,@('Connexion', $ConnTxt)
@@ -2042,7 +2042,7 @@ Write-Host ''
 Write-Host '    LOGICIELS' -ForegroundColor White
 Write-Host ''
 if ($UpdState -eq 'ok' -and $Upgrades.Count -eq 0) {
-    Show-ResultBox ($G.Chk + '   Tous tes logiciels sont à jour') 'Green'
+    Show-ResultBox ($G.Chk + '   Tous vos logiciels sont à jour') 'Green'
 } elseif ($UpdState -eq 'ok') {
     Show-ResultBox ('{0} logiciel(s) peuvent être mis à jour' -f $Upgrades.Count) 'Yellow'
     Write-Host ''
@@ -2071,7 +2071,7 @@ elseif ($WuState -eq 'désactivé') { Write-Host '    Recherche désactivée dan
 elseif ($WuState -eq 'hors ligne') { Write-Host '    Pas de connexion Internet : vérification impossible.' -ForegroundColor Yellow }
 else { Write-Host '    La vérification Windows Update n''a pas abouti.' -ForegroundColor Yellow }
 Write-Host ''
-Write-Center 'Tu choisiras quoi installer à la fin, dans le plan d''action.' 'DarkGray'
+Write-Center 'Vous choisirez quoi installer à la fin, dans le plan d''action.' 'DarkGray'
 Wait-Seconds 4
 
 # =====================================================================
@@ -2082,7 +2082,7 @@ $secDup  = New-Section 'dup' 'Fichiers en double' '📑'
 $secOrph = New-Section 'orph' 'Restes de logiciels désinstallés' '🗑️'
 $secRep  = New-Section 'repair' 'Fichiers de Windows' '🛠️'
 $CleanFreed = 0; $CleanState = 'non fait'
-Start-Phase 'PARTIE 4 / 5   ·   FICHIERS INUTILES ET ENTRETIEN' @('Fichiers temporaires (ta session)', 'Fichiers temporaires de Windows', 'Corbeille', 'Cache des mises à jour Windows', 'Fichiers en double', 'Restes de logiciels', 'Santé des fichiers de Windows')
+Start-Phase 'PARTIE 4 / 5   ·   FICHIERS INUTILES ET ENTRETIEN' @('Fichiers temporaires (votre session)', 'Fichiers temporaires de Windows', 'Corbeille', 'Cache des mises à jour Windows', 'Fichiers en double', 'Restes de logiciels', 'Santé des fichiers de Windows')
 $cutoff = (Get-Date).AddDays(-1)
 $mySid  = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 function Get-CleanFiles([string]$kind) {
@@ -2099,7 +2099,7 @@ function Get-CleanSize([string]$kind) {
     return [double]$t
 }
 $kinds  = @('tempU', 'tempW', 'bin', 'wu')
-$kNames = @('Fichiers temporaires (ta session)', 'Fichiers temporaires de Windows', 'Corbeille', 'Cache des mises à jour Windows')
+$kNames = @('Fichiers temporaires (votre session)', 'Fichiers temporaires de Windows', 'Corbeille', 'Cache des mises à jour Windows')
 $sizes  = @{}
 for ($i = 0; $i -lt 4; $i++) {
     $script:Cur = $i; Draw-Step $i 'run' 40; Park
@@ -2329,12 +2329,12 @@ if ($LnkItems.Count) { Write-Found 'Raccourcis cassés et dossiers vides' "$($Ln
 if ($OrphItems.Count) { Write-Found 'Dossiers de logiciels désinstallés' ("$($OrphItems.Count) · " + (Fmt-Size $OrphTotal)) 'Yellow' } else { Write-Found 'Dossiers de logiciels désinstallés' 'Aucun' 'Green' }
 switch ($ImgState) {
     'Healthy'       { Write-Found 'Fichiers de Windows' 'Aucun problème signalé' 'Green' }
-    'Repairable'    { Write-Found 'Fichiers de Windows' 'Fichiers abîmés : réparation conseillée' 'Yellow' }
-    'NonRepairable' { Write-Found 'Fichiers de Windows' 'Fichiers gravement abîmés' 'Red' }
+    'Repairable'    { Write-Found 'Fichiers de Windows' 'Fichiers endommagés : réparation conseillée' 'Yellow' }
+    'NonRepairable' { Write-Found 'Fichiers de Windows' 'Fichiers gravement endommagés' 'Red' }
     default         { Write-Found 'Fichiers de Windows' 'Non vérifiés' 'DarkGray' }
 }
 Write-Host ''
-Write-Center 'Tu choisiras quoi nettoyer à la fin, dans le plan d''action.' 'DarkGray'
+Write-Center 'Vous choisirez quoi nettoyer à la fin, dans le plan d''action.' 'DarkGray'
 Wait-Seconds 4
 
 # --- Outils des actions ---
@@ -2404,7 +2404,7 @@ function Install-WuUpdates($wsel) {
         $ok = 0; for ($i = 0; $i -lt $col.Count; $i++) { if ($ir.GetUpdateResult($i).ResultCode -eq 2) { $ok++ } }
         [pscustomobject]@{ Code = $ir.ResultCode; Reboot = [bool]$ir.RebootRequired; Count = $ok }
     }
-    Write-Host '    Téléchargement et installation (ça peut prendre plusieurs minutes)…' -ForegroundColor DarkGray
+    Write-Host '    Téléchargement et installation (cela peut prendre plusieurs minutes)…' -ForegroundColor DarkGray
     Wait-Spin $instJob 'Installation des mises à jour Windows'
     $ires = Receive-Job $instJob | Select-Object -Last 1
     Remove-Job $instJob -Force
@@ -2428,7 +2428,7 @@ function Install-WuUpdates($wsel) {
                 Write-Host ('      ' + $G.Chk + '  ' + $m.Nom + ' : fonctionne') -ForegroundColor Green
             }
         }
-        foreach ($w in @($fixSel | Where-Object { $script:DrvFixed -notcontains $_.Repare })) { Write-Host ('      …  ' + $w.Repare + ' : pilote installé, redémarre le PC pour finir') -ForegroundColor Yellow }
+        foreach ($w in @($fixSel | Where-Object { $script:DrvFixed -notcontains $_.Repare })) { Write-Host ('      …  ' + $w.Repare + ' : pilote installé, redémarrez le PC pour finir') -ForegroundColor Yellow }
     }
 }
 function Invoke-SafetyScanner {
@@ -2494,7 +2494,7 @@ if ($defOn -and @($activeNow).Count) {
 }
 if ($UpdState -eq 'ok' -and $Upgrades.Count) {
     $ch = @($Upgrades | ForEach-Object { New-Choice ('{0}   {1} → {2}' -f $_.Nom, $_.Version, $_.Nouvelle) $_ $true })
-    New-Act 'upd' ('Mettre à jour les logiciels ({0})' -f $Upgrades.Count) 'Installation silencieuse avec winget. Ferme les logiciels concernés avant.' $true $ch $true {
+    New-Act 'upd' ('Mettre à jour les logiciels ({0})' -f $Upgrades.Count) 'Installation silencieuse avec winget. Fermez les logiciels concernés avant.' $true $ch $true {
         param($sel)
         $i = 0
         foreach ($u in $sel) { $i++; if (Install-Upgrade $u $i $sel.Count) { $script:UpdInstalled++; $script:UpdDone[$u.Id] = $true } }
@@ -2513,7 +2513,7 @@ if ($WuState -eq 'ok' -and $WuList.Count) {
 }
 $ch = @(for ($i = 0; $i -lt 4; $i++) { if ($sizes[$kinds[$i]] -ge 1MB) { New-Choice ('{0}   {1}' -f $kNames[$i], (Fmt-Size $sizes[$kinds[$i]])) $kinds[$i] ($kinds[$i] -ne 'bin') } })
 if ($ch.Count) {
-    New-Act 'clean' ('Supprimer les fichiers temporaires ({0})' -f (Fmt-Size $cleanTotal)) 'Vider la Corbeille n''est pas coché : c''est définitif, coche-le dans le détail si tu veux.' $true $ch $false {
+    New-Act 'clean' ('Supprimer les fichiers temporaires ({0})' -f (Fmt-Size $cleanTotal)) 'Vider la Corbeille n''est pas coché : c''est définitif, cochez-le dans le détail si vous voulez.' $true $ch $false {
         param($sel)
         $before = 0.0; foreach ($k in $sel) { $before += $sizes[$k] }
         foreach ($k in $sel) {
@@ -2530,7 +2530,7 @@ if ($ch.Count) {
 }
 if ($DupItems.Count) {
     $ch = @($DupItems | Sort-Object Taille -Descending | ForEach-Object { New-Choice ('{0}  ({1})' -f (Short $_.Chemin 110), (Fmt-Size $_.Taille)) $_ $true })
-    New-Act 'dup' ('Mettre à la Corbeille les fichiers en double ({0} · {1})' -f $DupItems.Count, (Fmt-Size $DupTotal)) 'Une copie de chaque fichier est toujours gardée. Vérifie la liste avec « Choisir… » avant de cocher.' $false $ch $false {
+    New-Act 'dup' ('Mettre à la Corbeille les fichiers en double ({0} · {1})' -f $DupItems.Count, (Fmt-Size $DupTotal)) 'Une copie de chaque fichier est toujours gardée. Vérifiez la liste avec « Choisir… » avant de cocher.' $false $ch $false {
         param($sel)
         foreach ($d in $sel) {
             Test-StopKey
@@ -2551,7 +2551,7 @@ if ($LnkItems.Count) {
 }
 if ($OrphItems.Count) {
     $ch = @($OrphItems | Sort-Object Taille -Descending | ForEach-Object { New-Choice ('{0}  ({1}, {2})' -f (Short $_.Chemin 90), (Fmt-Size $_.Taille), $_.Detail) $_ $true })
-    New-Act 'orph' ('Mettre à la Corbeille les dossiers de logiciels désinstallés ({0} · {1})' -f $OrphItems.Count, (Fmt-Size $OrphTotal)) 'Aucun logiciel installé ne leur correspond et ils ne servent plus depuis 90 jours. Vérifie la liste avec « Choisir… ».' $false $ch $true {
+    New-Act 'orph' ('Mettre à la Corbeille les dossiers de logiciels désinstallés ({0} · {1})' -f $OrphItems.Count, (Fmt-Size $OrphTotal)) 'Aucun logiciel installé ne leur correspond et ils ne servent plus depuis 90 jours. Vérifiez la liste avec « Choisir… ».' $false $ch $true {
         param($sel)
         foreach ($x in $sel) {
             Test-StopKey
@@ -2562,7 +2562,7 @@ if ($OrphItems.Count) {
     }
 }
 $repOn = ($ImgState -eq 'Repairable' -or $ImgState -eq 'NonRepairable')
-$repHint = '10 à 30 minutes, le PC reste utilisable.'; if ($repOn) { $repHint = 'Conseillé : Windows a repéré des fichiers abîmés. 10 à 30 minutes.' }
+$repHint = '10 à 30 minutes, le PC reste utilisable.'; if ($repOn) { $repHint = 'Conseillé : Windows a repéré des fichiers endommagés. 10 à 30 minutes.' }
 New-Act 'repair' 'Vérifier et réparer les fichiers de Windows (sfc + DISM)' $repHint $repOn @() $true {
     param($sel)
     if ($ImgState -eq 'Repairable' -or $ImgState -eq 'NonRepairable') {
@@ -2578,10 +2578,10 @@ New-Act 'repair' 'Vérifier et réparer les fichiers de Windows (sfc + DISM)' $r
     }
     if ($script:RepState -eq 'réparé') { $script:RepReboot = $true }
     switch ($script:RepState) {
-        'ok'         { Write-Host ('    ' + $G.Chk + '  Aucun fichier abîmé : Windows est en bon état.') -ForegroundColor Green }
-        'réparé'     { Write-Host ('    ' + $G.Chk + '  Des fichiers abîmés ont été réparés. Redémarre le PC pour finir.') -ForegroundColor Green }
+        'ok'         { Write-Host ('    ' + $G.Chk + '  Aucun fichier endommagé : Windows est en bon état.') -ForegroundColor Green }
+        'réparé'     { Write-Host ('    ' + $G.Chk + '  Des fichiers endommagés ont été réparés. Redémarrez le PC pour finir.') -ForegroundColor Green }
         'échec'      { Write-Host '    × Certains fichiers n''ont pas pu être réparés.' -ForegroundColor Red }
-        'impossible' { Write-Host '    × Vérification impossible pour l''instant : redémarre le PC puis relance.' -ForegroundColor Yellow }
+        'impossible' { Write-Host '    × Vérification impossible pour l''instant : redémarrez le PC puis relancez.' -ForegroundColor Yellow }
         default      { Write-Host '    Résultat de la vérification non lisible : voir C:\Windows\Logs\CBS\CBS.log' -ForegroundColor Yellow }
     }
 }
@@ -2614,10 +2614,10 @@ if ($Online) {
     }
 }
 if ($null -ne $BiosAge -and $BiosAge -gt 365) {
-    New-Act 'bios' 'Chercher une mise à jour du BIOS' ('BIOS daté du ' + $BiosDate.ToString('dd/MM/yyyy') + ' : ouvre la page du fabricant de ta carte mère.') $false @() $false {
+    New-Act 'bios' 'Chercher une mise à jour du BIOS' ('BIOS daté du ' + $BiosDate.ToString('dd/MM/yyyy') + ' : ouvrez la page du fabricant de votre carte mère.') $false @() $false {
         param($sel)
         Start-Process $BoardPg.Bios
-        Write-Host '    > Page ouverte dans ton navigateur. Prends le BIOS uniquement sur le site officiel du fabricant,' -ForegroundColor DarkGray
+        Write-Host '    > Page ouverte dans votre navigateur. Prenez le BIOS uniquement sur le site officiel du fabricant,' -ForegroundColor DarkGray
         Write-Host '      et suis sa notice (sans coupure de courant pendant la mise à jour).' -ForegroundColor DarkGray
     }
 }
@@ -2625,12 +2625,12 @@ if ($null -ne $BiosAge -and $BiosAge -gt 365) {
 # --- Plan d'action : la fenêtre affiche les actions à cocher, puis renvoie le choix ---
 function Show-Plan {
     if (-not $Actions.Count) {
-        Show-ResultBox ($G.Chk + '  Rien à faire : ton PC est déjà en ordre') 'Green'
+        Show-ResultBox ($G.Chk + '  Rien à faire : votre PC est déjà en ordre') 'Green'
         return $false
     }
     $Ui.PlanAnswer = $null
     Send-Ui 'plan' $Actions
-    Write-Host 'En attente de ton choix dans le plan d''action…' -ForegroundColor DarkGray
+    Write-Host 'En attente de votre choix dans le plan d''action…' -ForegroundColor DarkGray
     $script:InPlan = $true
     while ($null -eq $Ui.PlanAnswer) { Test-Cancel; Start-Sleep -Milliseconds 200 }
     $script:InPlan = $false
@@ -2680,11 +2680,11 @@ elseif ($null -ne $ThreatLeft) {
 switch ($FullScanState) {
     'propre' { Add-Point $secMal 'OK' 'Analyse complète : aucune menace' 'Tous les fichiers du PC ont été analysés par Windows Defender.' '' }
     'menace' { Add-Point $secMal 'Attention' "Analyse complète : $FullScanFound menace(s) trouvée(s)" 'Windows Defender les a normalement mises en quarantaine.' 'Sécurité Windows → Protection contre les virus → Historique de protection.' }
-    'erreur' { Add-Point $secMal 'Info' 'L''analyse complète n''a pas pu se terminer' '' 'Lance-la à la main : Sécurité Windows → Options d''analyse → Analyse complète.' }
+    'erreur' { Add-Point $secMal 'Info' 'L''analyse complète n''a pas pu se terminer' '' 'Lancez-la manuellement : Sécurité Windows → Options d''analyse → Analyse complète.' }
 }
 if ($SSState -eq 'propre') { Add-Point $secMal 'OK' 'Deuxième avis (Safety Scanner) : rien trouvé' '' '' }
-elseif ($SSState -eq 'menace') { Add-Point $secMal 'Critique' 'Safety Scanner a trouvé des menaces' $SSDetail 'Il les a normalement supprimées. Relance une analyse complète de Windows Defender pour confirmer.' }
-elseif ($SSState -ne 'non demandé') { Add-Point $secMal 'Info' ('Deuxième avis non abouti : ' + $SSState) '' 'Tu peux le relancer plus tard.' }
+elseif ($SSState -eq 'menace') { Add-Point $secMal 'Critique' 'Safety Scanner a trouvé des menaces' $SSDetail 'Il les a normalement supprimées. Relancez une analyse complète de Windows Defender pour confirmer.' }
+elseif ($SSState -ne 'non demandé') { Add-Point $secMal 'Info' ('Deuxième avis non abouti : ' + $SSState) '' 'Vous pouvez le relancer plus tard.' }
 
 }
 
@@ -2702,18 +2702,18 @@ elseif ($UpdState -eq 'ok') {
     Add-Html $secUpd (Get-Table $rows @('Niveau', 'Nom', 'Version actuelle', 'Nouvelle version', 'État', 'Identifiant') 'Mises à jour')
     $left = $Upgrades.Count - $UpdInstalled - $UpdFail.Count
     if ($UpdInstalled) { Add-Point $secUpd 'OK' "$UpdInstalled logiciel(s) mis à jour pendant le diagnostic" '' '' }
-    if ($left) { Add-Point $secUpd 'Attention' "$left logiciel(s) pas encore à jour" (Get-Names @($rows | Where-Object { $_.'État' -eq 'À faire' }) 'Attention') 'Relance le diagnostic et coche-les dans le plan d''action.' }
+    if ($left) { Add-Point $secUpd 'Attention' "$left logiciel(s) pas encore à jour" (Get-Names @($rows | Where-Object { $_.'État' -eq 'À faire' }) 'Attention') 'Relancez le diagnostic et cochez-les dans le plan d''action.' }
     if ($UpdFail.Count) {
         Add-Point $secUpd 'Attention' "$($UpdFail.Count) logiciel(s) n'ont pas pu être mis à jour" (@($UpdFail.Values | ForEach-Object { $_.Nom }) -join ', ') 'La raison est dans le tableau. Chaque bouton ouvre la page où télécharger la mise à jour.' @($UpdFail.Values | ForEach-Object { [pscustomobject]@{ Text = 'Télécharger ' + $_.Nom; Url = $_.Url } })
         Add-Html $secUpd (Get-Links 'Télécharger la mise à jour sur le site de l''éditeur' @($UpdFail.Values | ForEach-Object { [pscustomobject]@{ Text = $_.Nom + ' : ' + $_.Msg; Url = $_.Url } }))
     }
 }
-if ($UpdState -eq 'ok' -and $UpdSkip.Count) { Add-Point $secUpd 'Info' "$($UpdSkip.Count) logiciel(s) que winget ne peut pas mettre à jour" (@($UpdSkip | ForEach-Object { $_.Nom }) -join ', ') 'Rien d''urgent : ouvre-les, beaucoup se mettent à jour tout seuls. La raison est dans l''onglet Mises à jour.' @($UpdSkip | ForEach-Object { [pscustomobject]@{ Text = 'Site de ' + $_.Nom; Url = $_.Url } }) }
+if ($UpdState -eq 'ok' -and $UpdSkip.Count) { Add-Point $secUpd 'Info' "$($UpdSkip.Count) logiciel(s) que winget ne peut pas mettre à jour" (@($UpdSkip | ForEach-Object { $_.Nom }) -join ', ') 'Aucune urgence : ouvrez-les, beaucoup se mettent à jour automatiquement. La raison est dans l''onglet Mises à jour.' @($UpdSkip | ForEach-Object { [pscustomobject]@{ Text = 'Site de ' + $_.Nom; Url = $_.Url } }) }
 if ($UpdState -eq 'ok') { }
 elseif ($UpdState -eq 'désactivé') { Add-Point $secUpd 'Info' 'Mises à jour non recherchées' 'Cette recherche est désactivée dans l''onglet Paramètres.' '' }
-elseif ($UpdState -eq 'hors ligne') { Add-Point $secUpd 'Info' 'Mises à jour non vérifiées : pas de connexion Internet' '' 'Connecte le PC à Internet puis relance le diagnostic.' }
-elseif ($UpdState -eq 'sans winget') { Add-Point $secUpd 'Attention' 'L''outil de mise à jour de Windows (winget) est absent' 'Il sert à vérifier et installer les mises à jour des logiciels.' 'Ouvre le Microsoft Store, cherche « Programme d''installation d''application » et installe-le ou mets-le à jour.' }
-else { Add-Point $secUpd 'Attention' 'La recherche des mises à jour a échoué' '' 'Ouvre le Microsoft Store et mets à jour « Programme d''installation d''application », puis relance.' }
+elseif ($UpdState -eq 'hors ligne') { Add-Point $secUpd 'Info' 'Mises à jour non vérifiées : pas de connexion Internet' '' 'Connectez le PC à Internet puis relancez le diagnostic.' }
+elseif ($UpdState -eq 'sans winget') { Add-Point $secUpd 'Attention' 'L''outil de mise à jour de Windows (winget) est absent' 'Il sert à vérifier et installer les mises à jour des logiciels.' 'Ouvrez le Microsoft Store, cherchez « Programme d''installation d''application » puis installez-le ou mettez-le à jour.' }
+else { Add-Point $secUpd 'Attention' 'La recherche des mises à jour a échoué' '' 'Ouvrez le Microsoft Store et mettez à jour « Programme d''installation d''application », puis relancez le diagnostic.' }
 
 # Windows Update
 if ($WuState -eq 'ok' -and $WuList.Count -eq 0) { Add-Point $secUpd 'OK' 'Windows et les pilotes sont à jour' '' '' }
@@ -2727,9 +2727,9 @@ elseif ($WuState -eq 'ok') {
     Add-Html $secUpd (Get-Table $wrows @('Niveau', 'Nom', 'Type', 'Taille', 'Facultative', 'Appareil réparé', 'État') 'Windows Update (Windows et pilotes)')
     $leftW = $WuImp.Count; if ($WuDone) { $leftW = [math]::Max(0, $WuImp.Count - $WuInstalled) }
     if ($WuInstalled) { Add-Point $secUpd 'OK' "$WuInstalled mise(s) à jour Windows installée(s) pendant le diagnostic" $(if ($WuReboot) { 'Redémarrage nécessaire.' } else { '' }) '' }
-    if ($leftW -gt 0) { Add-Point $secUpd 'Attention' "$leftW mise(s) à jour Windows importante(s) en attente" '' 'Paramètres → Windows Update → Installer, ou relance le diagnostic et coche-les dans le plan d''action.' }
+    if ($leftW -gt 0) { Add-Point $secUpd 'Attention' "$leftW mise(s) à jour Windows importante(s) en attente" '' 'Paramètres → Windows Update → Installer, ou relancez le diagnostic et cochez-les dans le plan d''action.' }
 }
-elseif ($WuState -notin 'hors ligne', 'désactivé') { Add-Point $secUpd 'Attention' 'Impossible de vérifier Windows Update' '' 'Ouvre Paramètres → Windows Update → Rechercher des mises à jour.' }
+elseif ($WuState -notin 'hors ligne', 'désactivé') { Add-Point $secUpd 'Attention' 'Impossible de vérifier Windows Update' '' 'Ouvrez Paramètres → Windows Update → Rechercher des mises à jour.' }
 
 # Appareils sans pilote : bilan après Windows Update
 if ($DrvMissing.Count -and $DrvPoint) {
@@ -2747,11 +2747,11 @@ if ($DrvMissing.Count -and $DrvPoint) {
         $aReb = @($left | Where-Object { $instFor -contains $_.Nom } | ForEach-Object { $_.Nom })
         $aWu  = @($left | Where-Object { $wuFor -contains $_.Nom -and $instFor -notcontains $_.Nom } | ForEach-Object { $_.Nom })
         $aNo  = @($left | Where-Object { $wuFor -notcontains $_.Nom } | ForEach-Object { $_.Nom })
-        if ($aReb.Count) { $adv += "Pilote installé pour $($aReb -join ', ') : redémarre le PC pour finir." }
-        if ($aWu.Count)  { $adv += "Windows Update a un pilote pour $($aWu -join ', ') : relance le diagnostic et coche-le dans le plan d'action." }
+        if ($aReb.Count) { $adv += "Pilote installé pour $($aReb -join ', ') : redémarrez le PC pour finir." }
+        if ($aWu.Count)  { $adv += "Windows Update a un pilote pour $($aWu -join ', ') : relancez le diagnostic et cochez-le dans le plan d'action." }
         if ($aNo.Count) {
-            if ($WuState -eq 'ok') { $adv += "Windows Update n'a pas de pilote pour $($aNo -join ', ') : télécharge-le sur le site du fabricant du PC (page « Assistance » de ton modèle) ou via les liens du catalogue Microsoft ci-dessous." }
-            else { $adv += 'Connecte le PC à Internet et relance le diagnostic : il cherchera les pilotes dans Windows Update. Sinon : site du fabricant du PC (page « Assistance » de ton modèle).' }
+            if ($WuState -eq 'ok') { $adv += "Windows Update n'a pas de pilote pour $($aNo -join ', ') : téléchargez-le sur le site du fabricant du PC (page « Assistance » de votre modèle) ou via les liens du catalogue Microsoft ci-dessous." }
+            else { $adv += 'Connectez le PC à Internet et relancez le diagnostic : il cherchera les pilotes dans Windows Update. Sinon : site du fabricant du PC (page « Assistance » de votre modèle).' }
         }
         $DrvPoint.Conseil = ($adv -join ' ')
     }
@@ -2764,7 +2764,7 @@ if (Done 4) {
 $clRows = for ($i = 0; $i -lt 4; $i++) { [pscustomobject]@{ Nom = $kNames[$i]; Taille = (Fmt-Size $sizes[$kinds[$i]]) } }
 Add-Html $secCl (Get-Table $clRows @('Nom', 'Taille') 'Espace occupé par des fichiers inutiles (avant nettoyage)')
 if ($CleanState -eq 'fait') { Add-Point $secCl 'OK' ((Fmt-Size $CleanFreed) + ' libérés pendant le diagnostic') '' '' }
-elseif ($cleanTotal -ge 1GB) { Add-Point $secCl 'Info' ((Fmt-Size $cleanTotal) + ' pourraient être libérés') '' 'Relance le diagnostic et coche le nettoyage dans le plan d''action.' }
+elseif ($cleanTotal -ge 1GB) { Add-Point $secCl 'Info' ((Fmt-Size $cleanTotal) + ' pourraient être libérés') '' 'Relancez le diagnostic et cochez le nettoyage dans le plan d''action.' }
 if ($RamPlanned) {
     $secHw = $Sections | Where-Object { $_.Id -eq 'hw' } | Select-Object -First 1
     if ($secHw) { Add-Point $secHw 'Info' 'Test de la mémoire programmé' 'Il se lancera au prochain redémarrage.' 'Le résultat apparaîtra dans le prochain diagnostic.' }
@@ -2774,35 +2774,35 @@ if ($RamPlanned) {
 if (-not (Test-Off 'StepDup')) { Add-Html $secDup ("<p class='note'>Dossiers analysés : " + (E ($DupRoots -join ' · ')) + ". Fichiers de plus de $dupMin Mo, comparés octet par octet (empreinte SHA-256). Les fichiers OneDrive non téléchargés ne sont pas lus.</p>") }
 if ($DupPartial) { Add-Html $secDup "<p class='note'>Analyse arrêtée au bout de 8 minutes : il peut rester d'autres doublons.</p>" }
 Add-Html $secDup (Get-Table @($DupRows | Select-Object -First 300) @('Nom', 'Taille', 'Copie gardée') 'Copies en trop (la copie gardée n''est jamais touchée)')
-if ($DupDone) { Add-Point $secDup 'OK' ("$DupDone copie(s) mise(s) à la Corbeille · " + (Fmt-Size $DupFreed)) 'Elles restent récupérables dans la Corbeille tant que tu ne la vides pas.' '' }
+if ($DupDone) { Add-Point $secDup 'OK' ("$DupDone copie(s) mise(s) à la Corbeille · " + (Fmt-Size $DupFreed)) 'Elles restent récupérables dans la Corbeille tant que vous ne la videz pas.' '' }
 $dupLeft = $DupItems.Count - $DupDone
 if (Test-Off 'StepDup') { Add-Point $secDup 'Info' 'Fichiers en double non recherchés' 'Cette recherche est désactivée dans l''onglet Paramètres.' '' }
-elseif (-not $DupItems.Count) { Add-Point $secDup 'OK' 'Aucun fichier en double dans tes dossiers personnels' '' '' }
-elseif ($dupLeft -gt 0) { Add-Point $secDup 'Info' "$dupLeft fichier(s) en double encore présent(s)" ('Environ ' + (Fmt-Size ([math]::Max(0.0, $DupTotal - $DupFreed))) + ' en trop.') 'Relance le diagnostic et coche « fichiers en double » dans le plan d''action, ou trie-les toi-même avec le tableau ci-dessous.' }
+elseif (-not $DupItems.Count) { Add-Point $secDup 'OK' 'Aucun fichier en double dans vos dossiers personnels' '' '' }
+elseif ($dupLeft -gt 0) { Add-Point $secDup 'Info' "$dupLeft fichier(s) en double encore présent(s)" ('Environ ' + (Fmt-Size ([math]::Max(0.0, $DupTotal - $DupFreed))) + ' en trop.') 'Relancez le diagnostic et cochez « fichiers en double » dans le plan d''action, ou triez-les vous-même avec le tableau ci-dessous.' }
 
 # Restes de logiciels désinstallés
 $orRows = @(); $orRows = foreach ($x in @($LnkItems) + @($OrphItems)) { [pscustomobject]@{ Type = $x.Type; Nom = $x.Chemin; Taille = (Fmt-Size $x.Taille); 'Détail' = $x.Detail } }
 Add-Html $secOrph "<p class='note'>Raccourcis du menu Démarrer et du Bureau qui mènent à un programme disparu, dossiers vides du menu Démarrer, et dossiers d'AppData, ProgramData et Program Files qui ne correspondent à aucun logiciel installé et n'ont pas servi depuis 90 jours.</p>"
 Add-Html $secOrph (Get-Table @($orRows | Select-Object -First 300) @('Type', 'Nom', 'Taille', 'Détail') 'Éléments repérés')
 if ($LnkDone) { Add-Point $secOrph 'OK' "$LnkDone raccourci(s) cassé(s) ou dossier(s) vide(s) retiré(s)" 'Mis à la Corbeille.' '' }
-if ($OrphDone) { Add-Point $secOrph 'OK' ("$OrphDone dossier(s) de logiciels désinstallés mis à la Corbeille · " + (Fmt-Size $OrphFreed)) 'Récupérables dans la Corbeille tant que tu ne la vides pas.' '' }
+if ($OrphDone) { Add-Point $secOrph 'OK' ("$OrphDone dossier(s) de logiciels désinstallés mis à la Corbeille · " + (Fmt-Size $OrphFreed)) 'Récupérables dans la Corbeille tant que vous ne la videz pas.' '' }
 $lnkLeft = $LnkItems.Count - $LnkDone; $orphLeft = $OrphItems.Count - $OrphDone
 if (-not $LnkItems.Count -and -not $OrphItems.Count) { Add-Point $secOrph 'OK' 'Aucun reste de logiciel désinstallé' '' '' }
-if ($lnkLeft -gt 0) { Add-Point $secOrph 'Info' "$lnkLeft raccourci(s) cassé(s) ou dossier(s) vide(s)" '' 'Relance le diagnostic et coche-les dans le plan d''action.' }
-if ($orphLeft -gt 0) { Add-Point $secOrph 'Info' "$orphLeft dossier(s) de logiciels désinstallés" ('Environ ' + (Fmt-Size ([math]::Max(0.0, $OrphTotal - $OrphFreed))) + ' au total.') 'Vérifie la liste : si tu ne reconnais pas un logiciel, coche-le dans le plan d''action au prochain diagnostic.' }
+if ($lnkLeft -gt 0) { Add-Point $secOrph 'Info' "$lnkLeft raccourci(s) cassé(s) ou dossier(s) vide(s)" '' 'Relancez le diagnostic et cochez-les dans le plan d''action.' }
+if ($orphLeft -gt 0) { Add-Point $secOrph 'Info' "$orphLeft dossier(s) de logiciels désinstallés" ('Environ ' + (Fmt-Size ([math]::Max(0.0, $OrphTotal - $OrphFreed))) + ' au total.') 'Vérifiez la liste : si vous ne reconnaissez pas un logiciel, cochez-le dans le plan d''action au prochain diagnostic.' }
 
 # Fichiers de Windows
-$fixAdv = 'Paramètres → Système → Récupération → « Résoudre les problèmes à l''aide de Windows Update » : Windows se réinstalle en gardant tes fichiers et tes logiciels.'
+$fixAdv = 'Paramètres → Système → Récupération → « Résoudre les problèmes à l''aide de Windows Update » : Windows se réinstalle en gardant vos fichiers et vos logiciels.'
 switch ($RepState) {
-    'ok'         { Add-Point $secRep 'OK' 'Vérification complète : aucun fichier de Windows abîmé' 'Faite avec sfc pendant le diagnostic.' '' }
-    'réparé'     { Add-Point $secRep 'OK' 'Fichiers de Windows abîmés réparés' 'Réparés par sfc et DISM pendant le diagnostic.' 'Redémarre le PC pour terminer la réparation.' }
-    'échec'      { Add-Point $secRep 'Critique' 'Des fichiers de Windows abîmés n''ont pas pu être réparés' "Détails : C:\Windows\Logs\CBS\CBS.log" $fixAdv }
-    'impossible' { Add-Point $secRep 'Info' 'La réparation n''a pas pu se faire' 'Une installation ou un redémarrage était en attente.' 'Redémarre le PC puis relance le diagnostic.' }
+    'ok'         { Add-Point $secRep 'OK' 'Vérification complète : aucun fichier de Windows endommagé' 'Faite avec sfc pendant le diagnostic.' '' }
+    'réparé'     { Add-Point $secRep 'OK' 'Fichiers de Windows endommagés réparés' 'Réparés par sfc et DISM pendant le diagnostic.' 'Redémarrez le PC pour terminer la réparation.' }
+    'échec'      { Add-Point $secRep 'Critique' 'Des fichiers de Windows endommagés n''ont pas pu être réparés' "Détails : C:\Windows\Logs\CBS\CBS.log" $fixAdv }
+    'impossible' { Add-Point $secRep 'Info' 'La réparation n''a pas pu se faire' 'Une installation ou un redémarrage était en attente.' 'Redémarrez le PC puis relancez le diagnostic.' }
     'inconnu'    { Add-Point $secRep 'Info' 'Résultat de la réparation non lisible' 'Détails : C:\Windows\Logs\CBS\CBS.log' '' }
     default {
-        if ($ImgState -eq 'Repairable')        { Add-Point $secRep 'Attention' 'Des fichiers de Windows sont abîmés' 'Windows les a repérés lui-même.' 'Relance le diagnostic et coche la réparation dans le plan d''action.' }
-        elseif ($ImgState -eq 'NonRepairable') { Add-Point $secRep 'Critique' 'Des fichiers de Windows sont gravement abîmés' 'Windows ne peut pas les réparer seul.' $fixAdv }
-        elseif ($ImgState -eq 'Healthy')       { Add-Point $secRep 'OK' 'Windows n''a pas signalé de fichiers abîmés' 'Vérification rapide. La réparation complète (plan d''action) vérifie tous les fichiers.' '' }
+        if ($ImgState -eq 'Repairable')        { Add-Point $secRep 'Attention' 'Des fichiers de Windows sont endommagés' 'Windows les a repérés lui-même.' 'Relancez le diagnostic et cochez la réparation dans le plan d''action.' }
+        elseif ($ImgState -eq 'NonRepairable') { Add-Point $secRep 'Critique' 'Des fichiers de Windows sont gravement endommagés' 'Windows ne peut pas les réparer seul.' $fixAdv }
+        elseif ($ImgState -eq 'Healthy')       { Add-Point $secRep 'OK' 'Windows n''a pas signalé de fichiers endommagés' 'Vérification rapide. La réparation complète (plan d''action) vérifie tous les fichiers.' '' }
     }
 }
 
@@ -2818,7 +2818,7 @@ if ($Guard) {
     if ($GuardEvents.Count) {
         $why = 'Un programme du PC a écrit sur la clé pendant l''analyse.'
         if ($MalFound.Count) { $why += ' Une partie peut venir de Windows Defender, qui a supprimé des menaces.' }
-        Add-Point $secKey 'Critique' "$($GuardEvents.Count) modification(s) de la clé pendant l'analyse" $why 'Ne lance plus rien depuis cette clé et ne la branche sur aucun autre PC. Fais-la analyser sur un PC sain, puis remets l''outil d''origine. Ce PC est probablement infecté : analyse complète « hors ligne » de Microsoft Defender conseillée.'
+        Add-Point $secKey 'Critique' "$($GuardEvents.Count) modification(s) de la clé pendant l'analyse" $why 'Ne lancez plus rien depuis cette clé et ne la branchez sur aucun autre PC. Faites-la analyser sur un PC sain, puis remettez l''outil d''origine. Ce PC est probablement infecté : analyse complète « hors ligne » de Microsoft Defender conseillée.'
         $gRows = @(); $gRows = foreach ($g in ($GuardEvents | Select-Object -First 100)) { [pscustomobject]@{ Niveau = 'Critique'; Nom = $g } }
         Add-Html $secKey (Get-Table $gRows @('Niveau', 'Nom') 'Modifications de la clé repérées en direct par la sentinelle')
     } else {
@@ -2832,8 +2832,8 @@ if ($script:Cancelled) {
     $secCan = New-Section 'cancel' 'Parties annulées' '⏹'
     for ($n = 1; $n -le 5; $n++) {
         if (Done $n) { continue }
-        if ($n -eq $script:CancelPart) { Add-Point $secCan 'Info' ("Partie $n · " + $PartTitles[$n - 1] + ' : interrompue, annulé') 'Le diagnostic a été arrêté pendant cette partie : seuls les contrôles déjà terminés sont dans les résultats.' 'Relance le diagnostic pour la faire en entier.' }
-        else { Add-Point $secCan 'Info' ("Partie $n · " + $PartTitles[$n - 1] + ' : non effectuée, annulé') 'Le diagnostic a été arrêté avant cette partie.' 'Relance le diagnostic pour la faire.' }
+        if ($n -eq $script:CancelPart) { Add-Point $secCan 'Info' ("Partie $n · " + $PartTitles[$n - 1] + ' : interrompue, annulé') 'Le diagnostic a été arrêté pendant cette partie : seuls les contrôles déjà terminés sont dans les résultats.' 'Relancez le diagnostic pour la faire en entier.' }
+        else { Add-Point $secCan 'Info' ("Partie $n · " + $PartTitles[$n - 1] + ' : non effectuée, annulé') 'Le diagnostic a été arrêté avant cette partie.' 'Relancez le diagnostic pour la faire.' }
     }
     # En tête des résultats, pour qu'on voie tout de suite ce qui manque
     $Sections.Remove($secCan); $Sections.Insert(0, $secCan)
@@ -2843,7 +2843,7 @@ if ($script:Cancelled) {
 if ($script:StepErrors.Count) {
     $secErr = New-Section 'errors' 'Erreurs du diagnostic' '⚠️'
     foreach ($e in $script:StepErrors) {
-        Add-Point $secErr 'Info' ("« $($e.Etape) » : contrôle incomplet") ("Erreur (ligne $($e.Ligne)) : $($e.Message)") 'Le reste du diagnostic a continué. Relance-le ; si l''erreur revient, garde ce rapport pour la corriger.'
+        Add-Point $secErr 'Info' ("« $($e.Etape) » : contrôle incomplet") ("Erreur (ligne $($e.Ligne)) : $($e.Message)") 'Le reste du diagnostic a continué. Relancez-le ; si l''erreur revient, conservez ce rapport pour la corriger.'
     }
 }
 
@@ -2851,7 +2851,7 @@ $all  = @(); $all  = foreach ($s in $Sections) { foreach ($p in $s.Points) { $p 
 $nC   = @($all | Where-Object { $_.Niveau -eq 'Critique' }).Count
 $nA   = @($all | Where-Object { $_.Niveau -eq 'Attention' }).Count
 $nOK  = @($all | Where-Object { $_.Niveau -eq 'OK' }).Count
-if ($nC)     { $verdict = 'Des problèmes importants ont été trouvés'; $vcls = 'crit'; $vsub = 'Commence par les points en rouge ci-dessous.' }
+if ($nC)     { $verdict = 'Des problèmes importants ont été trouvés'; $vcls = 'crit'; $vsub = 'Commencez par les points en rouge ci-dessous.' }
 elseif ($nA) { $verdict = 'Quelques points à vérifier'; $vcls = 'warn'; $vsub = 'Rien de grave à première vue, mais jette un œil aux points en orange.' }
 else         { $verdict = 'Tout semble en ordre'; $vcls = 'ok'; $vsub = 'Aucun problème détecté.' }
 if ($script:Cancelled) { $verdict = 'Diagnostic arrêté avant la fin'; $vsub = 'Les parties non faites sont marquées « annulé ». La note ne compte que ce qui a été vérifié.' }
@@ -2903,14 +2903,14 @@ function Skip([int]$n) {
 $script:SumMode = $true
 Write-Host 'Clé USB' -NoNewline
 if (-not $OnKey) { Write-Host 'Non vérifiée (outil lancé depuis le PC)' -ForegroundColor DarkGray }
-elseif (@($KeyIssues | Where-Object { $_.Niveau -eq 'Critique' }).Count -or $GuardEvents.Count) { Write-Host '× Modifiée : ne lance plus rien depuis la clé' -ForegroundColor Red }
+elseif (@($KeyIssues | Where-Object { $_.Niveau -eq 'Critique' }).Count -or $GuardEvents.Count) { Write-Host '× Modifiée : ne lancez plus rien depuis la clé' -ForegroundColor Red }
 elseif (@($KeyIssues | Where-Object { $_.Niveau -ne 'Info' }).Count) { Write-Host ('Éléments inattendus · empreinte ' + $KeyPrint) -ForegroundColor Yellow }
 elseif ($KeyState -eq 'ok') { Write-Host ($G.Chk + ' Intacte · empreinte ' + $KeyPrint) -ForegroundColor Green }
 else { Write-Host ('Pas encore scellée · empreinte ' + $KeyPrint) -ForegroundColor Yellow }
 Write-Host 'Virus et programmes malveillants' -NoNewline
 if (Skip 1) { }
 elseif ($MalState -eq 'désactivé') { Write-Host ('Non fait : ' + $OffTxt) -ForegroundColor DarkGray }
-elseif ($MalState -eq 'autre antivirus') { Write-Host 'À vérifier avec ton antivirus' -ForegroundColor Yellow }
+elseif ($MalState -eq 'autre antivirus') { Write-Host 'À vérifier avec votre antivirus' -ForegroundColor Yellow }
 elseif (@($MalFound | Where-Object { -not $_.Traitee }).Count + @($activeNow).Count) { Write-Host '× Menaces encore présentes' -ForegroundColor Red }
 elseif ($MalFound.Count) { Write-Host ($G.Chk + " $($MalFound.Count) menace(s) supprimée(s)") -ForegroundColor Yellow }
 elseif ($MalState -eq 'erreur') { Write-Host 'Analyse incomplète' -ForegroundColor Yellow }
@@ -2918,7 +2918,7 @@ else { Write-Host ($G.Chk + ' Aucun trouvé') -ForegroundColor Green }
 Write-Host 'BIOS' -NoNewline
 if (Skip 2) { }
 elseif ($null -eq $BiosAge) { Write-Host 'Date non lisible' -ForegroundColor DarkGray }
-elseif ($BiosAge -gt 730) { Write-Host ('Ancien (' + $BiosDate.ToString('dd/MM/yyyy') + ') : cherche une mise à jour') -ForegroundColor Yellow }
+elseif ($BiosAge -gt 730) { Write-Host ('Ancien (' + $BiosDate.ToString('dd/MM/yyyy') + ') : cherchez une mise à jour') -ForegroundColor Yellow }
 else { Write-Host ($G.Chk + ' ' + $bios.SMBIOSBIOSVersion + ' du ' + $BiosDate.ToString('dd/MM/yyyy')) -ForegroundColor Green }
 Write-Host 'Vitesse du PC' -NoNewline
 $bootPart = ''; if ($null -ne $BootSec) { $bootPart = "démarrage en $BootSec s" }
@@ -2987,14 +2987,14 @@ Write-Host 'Fichiers de Windows' -NoNewline
 if (Skip 4) { }
 else {
     switch ($RepState) {
-        'ok'         { Write-Host ($G.Chk + ' Vérifiés, aucun abîmé') -ForegroundColor Green }
-        'réparé'     { Write-Host ($G.Chk + ' Réparés : redémarre le PC') -ForegroundColor Green }
+        'ok'         { Write-Host ($G.Chk + ' Vérifiés, aucun endommagé') -ForegroundColor Green }
+        'réparé'     { Write-Host ($G.Chk + ' Réparés : redémarrez le PC') -ForegroundColor Green }
         'échec'      { Write-Host '× Certains n''ont pas pu être réparés' -ForegroundColor Red }
-        'impossible' { Write-Host 'Réparation impossible : redémarre, puis relance' -ForegroundColor Yellow }
+        'impossible' { Write-Host 'Réparation impossible : redémarrez, puis relancez' -ForegroundColor Yellow }
         'inconnu'    { Write-Host 'Résultat illisible' -ForegroundColor Yellow }
         default {
-            if ($ImgState -eq 'Repairable') { Write-Host 'Fichiers abîmés : réparation conseillée' -ForegroundColor Yellow }
-            elseif ($ImgState -eq 'NonRepairable') { Write-Host '× Fichiers gravement abîmés' -ForegroundColor Red }
+            if ($ImgState -eq 'Repairable') { Write-Host 'Fichiers endommagés : réparation conseillée' -ForegroundColor Yellow }
+            elseif ($ImgState -eq 'NonRepairable') { Write-Host '× Fichiers gravement endommagés' -ForegroundColor Red }
             elseif ($ImgState -eq 'Healthy') { Write-Host ($G.Chk + ' Aucun problème signalé') -ForegroundColor Green }
             else { Write-Host $(if (Test-Off 'StepWin') { 'Non vérifiés : ' + $OffTxt } else { 'Non vérifiés' }) -ForegroundColor DarkGray }
         }

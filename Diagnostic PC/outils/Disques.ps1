@@ -79,7 +79,7 @@ function Invoke-DiskOptimize([string]$lt, [string]$type, $S) {
     $r = Invoke-DiskExe 'defrag.exe' "$lt /O /U" $S $lib ([Text.Encoding]::Default) $true
     if ($r.Arrete) { return New-DiskRes 'arret' 'Optimisation arrêtée. Rien n''est perdu : elle reprendra où elle en était la prochaine fois.' }
     if ($r.Code -eq 0) { return New-DiskRes 'ok' $(if ($type -eq 'ssd') { 'SSD optimisé.' } else { 'Disque défragmenté et optimisé.' }) }
-    return New-DiskRes 'erreur' "Windows n'a pas pu optimiser ce disque (code $($r.Code)). Un disque presque plein, abîmé ou occupé peut en être la cause."
+    return New-DiskRes 'erreur' "Windows n'a pas pu optimiser ce disque (code $($r.Code)). Un disque presque plein, endommagé ou occupé peut en être la cause."
 }
 
 # --- Vérification (lecture seule) ---
@@ -91,13 +91,13 @@ function Invoke-DiskCheck([string]$lt, [string]$fs, $S) {
         while ($j.State -in 'Running', 'NotStarted') { if ($S.Cancel) { Stop-Job $j; Remove-Job $j -Force -ErrorAction SilentlyContinue; return New-DiskRes 'arret' 'Vérification arrêtée.' }; Start-Sleep -Milliseconds 300 }
         $er = $null; $x = [string](Receive-Job $j -ErrorAction SilentlyContinue -ErrorVariable er | Select-Object -Last 1); Remove-Job $j -Force -ErrorAction SilentlyContinue
         if ($x -eq 'NoErrorsFound') { return New-DiskRes 'ok' 'Aucune erreur sur ce disque.' }
-        if ($x) { return New-DiskRes 'attention' 'Des erreurs ont été trouvées. Copie tes fichiers importants, puis clique sur « Réparer ».' }
+        if ($x) { return New-DiskRes 'attention' 'Des erreurs ont été trouvées. Copiez vos fichiers importants, puis cliquez sur « Réparer ».' }
         return New-DiskRes 'erreur' ('Vérification impossible. ' + $(if ($er) { [string]$er[0].Exception.Message }))
     }
     $r = Invoke-DiskExe 'chkdsk.exe' $lt $S "Vérification de $lt" ([Text.Encoding]::Default) $true "N`r`nN`r`n"
     if ($r.Arrete) { return New-DiskRes 'arret' 'Vérification arrêtée.' }
     if ($r.Code -eq 0) { return New-DiskRes 'ok' 'Aucune erreur sur ce disque.' }
-    if ($r.Code -in 1, 2, 3) { return New-DiskRes 'attention' 'Des erreurs ont été trouvées, ou le disque était occupé. Ferme les fichiers ouverts et réessaie, ou clique sur « Réparer ».' }
+    if ($r.Code -in 1, 2, 3) { return New-DiskRes 'attention' 'Des erreurs ont été trouvées, ou le disque était occupé. Fermez les fichiers ouverts et réessayez, ou cliquez sur « Réparer ».' }
     return New-DiskRes 'erreur' "Vérification impossible (code $($r.Code))."
 }
 
@@ -132,9 +132,9 @@ function Invoke-DiskRepair([string]$lt, [bool]$system, $S) {
     }
     switch (Set-DiskPlanned $lt) {
         'fait'  { return New-DiskRes 'ok' 'Disque vérifié et réparé.' }
-        'prevu' { return New-DiskRes 'info' 'Réparation prévue au prochain redémarrage du PC, avant l''ouverture de Windows. Ne coupe pas le PC pendant ce temps.' }
+        'prevu' { return New-DiskRes 'info' 'Réparation prévue au prochain redémarrage du PC, avant l''ouverture de Windows. Ne coupez pas le PC pendant ce temps.' }
     }
-    return New-DiskRes 'erreur' 'Windows n''a pas pu réparer ce disque, ni prévoir la réparation. S''il fait du bruit ou disparaît par moments, copie tes fichiers importants sans attendre.'
+    return New-DiskRes 'erreur' 'Windows n''a pas pu réparer ce disque, ni prévoir la réparation. S''il fait du bruit ou disparaît par moments, copiez vos fichiers importants sans attendre.'
 }
 
 # --- Fichiers de Windows : DISM remet l'image en état, puis sfc remplace les fichiers abîmés ---
@@ -149,13 +149,13 @@ function Invoke-WinRepair($S) {
     $oem = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
     $d = Invoke-DiskExe 'dism.exe' '/Online /Cleanup-Image /RestoreHealth /NoRestart' $S 'Étape 1 sur 2 : remise en état de l''image de Windows' $oem $false
     $f = Invoke-DiskExe 'sfc.exe' '/scannow' $S 'Étape 2 sur 2 : vérification des fichiers de Windows' ([Text.Encoding]::Unicode) $false
-    $st = Get-SfcState $f.Text; $boot = $(if ($d.Code -eq 3010) { ' Redémarre le PC pour terminer.' } else { '' })
-    $img = $(if ($d.Code -in 0, 3010) { '' } else { ' L''image de Windows n''a pas pu être contrôlée (vérifie Internet, puis réessaie).' })
+    $st = Get-SfcState $f.Text; $boot = $(if ($d.Code -eq 3010) { ' Redémarrez le PC pour terminer.' } else { '' })
+    $img = $(if ($d.Code -in 0, 3010) { '' } else { ' L''image de Windows n''a pas pu être contrôlée (vérifiez Internet, puis réessayez).' })
     switch ($st) {
-        'ok'         { return New-DiskRes $(if ($img) { 'attention' } else { 'ok' }) "Aucun fichier de Windows abîmé.$img$boot" }
-        'réparé'     { return New-DiskRes 'ok' "Des fichiers de Windows étaient abîmés : ils sont réparés. Redémarre le PC.$img" }
-        'échec'      { return New-DiskRes 'attention' "Certains fichiers de Windows n'ont pas pu être réparés.$img Redémarre le PC, puis relance la réparation." }
-        'impossible' { return New-DiskRes 'attention' 'Windows ne peut pas faire cette vérification maintenant. Redémarre le PC, puis réessaie.' }
+        'ok'         { return New-DiskRes $(if ($img) { 'attention' } else { 'ok' }) "Aucun fichier de Windows endommagé.$img$boot" }
+        'réparé'     { return New-DiskRes 'ok' "Des fichiers de Windows étaient endommagés : ils sont réparés. Redémarrez le PC.$img" }
+        'échec'      { return New-DiskRes 'attention' "Certains fichiers de Windows n'ont pas pu être réparés.$img Redémarrez le PC, puis relance la réparation." }
+        'impossible' { return New-DiskRes 'attention' 'Windows ne peut pas faire cette vérification maintenant. Redémarrez le PC, puis réessayez.' }
     }
     return New-DiskRes 'attention' "La réparation est terminée, mais Windows n'a pas donné de résultat clair.$img$boot"
 }
