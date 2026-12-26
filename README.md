@@ -53,8 +53,8 @@ Le logiciel n'envoie aucun rapport et n'a pas de statistiques d'utilisation. Il 
 
 | Quoi | Où |
 |---|---|
-| Vérifier la connexion | Microsoft |
-| Mesurer le débit | OVHcloud, Cloudflare, Tele2 |
+| Vérifier la connexion | Microsoft, puis Cloudflare si besoin |
+| Mesurer le débit (sauf sur une connexion limitée) | OVHcloud, Cloudflare, Tele2 |
 | Chercher et installer les mises à jour | Windows Update, winget |
 | Chercher une nouvelle version du logiciel, à chaque ouverture (désactivable) | GitHub |
 | Deuxième avis antivirus, si tu le demandes | Microsoft Safety Scanner |
@@ -72,7 +72,7 @@ La surveillance des clés USB a ses limites : Windows rend une clé accessible d
 
 `Diagnostic PC\outils\sceau.json` contient l'empreinte SHA-256 de chaque fichier. L'empreinte de cette version est affichée dans **Paramètres → À propos**, où le bouton « Vérifier les fichiers » les contrôle.
 
-Empreinte de la version v5.02 : **8ED9-7E05**
+Empreinte de la version v6.0 : **11B2-4D99**
 
 ## Droits
 
