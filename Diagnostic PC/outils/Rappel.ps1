@@ -52,33 +52,32 @@ $x = @'
     <Style x:Key="Btn" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="16,0"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+        <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.86"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
   </Window.Resources>
-  <Border CornerRadius="8" Margin="14" BorderBrush="#3F7DF6" BorderThickness="1" Padding="18,16">
-    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#30333A" Offset="0"/><GradientStop Color="#20232B" Offset="1"/></LinearGradientBrush></Border.Background>
+  <Border CornerRadius="22" Margin="14" BorderBrush="#3F8F78" BorderThickness="1" Padding="18,16">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2D2D30" Offset="0"/><GradientStop Color="#202022" Offset="1"/></LinearGradientBrush></Border.Background>
     <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
     <StackPanel>
       <DockPanel>
-        <Border CornerRadius="8" Width="46" Height="46" BorderBrush="#3F7DF6" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
-          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2A3350" Offset="0"/><GradientStop Color="#1D4296" Offset="1"/></LinearGradientBrush></Border.Background>
-          <Image x:Name="Ico" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Border Width="56" Height="56" Margin="0,0,14,0" VerticalAlignment="Center">
+          <Image x:Name="Ico" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality"/>
         </Border>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="C'est l'heure du diagnostic" FontSize="17" FontWeight="SemiBold" Foreground="#E8EBEF"/>
-          <TextBlock x:Name="Sub" FontSize="13" Foreground="#AAB3BF" Margin="0,3,0,0" TextWrapping="Wrap"/>
+          <TextBlock Text="C'est l'heure du diagnostic" FontSize="17" FontWeight="SemiBold" Foreground="#EBEBEC"/>
+          <TextBlock x:Name="Sub" FontSize="13" Foreground="#B2B2B7" Margin="0,3,0,0" TextWrapping="Wrap"/>
         </StackPanel>
       </DockPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-        <Button x:Name="No" Style="{StaticResource Btn}" Content="Plus tard" Foreground="#DDE2E8" BorderBrush="#5B606B" Margin="0,0,10,0">
-          <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#393D45" Offset="0"/><GradientStop Color="#2A2C34" Offset="1"/></LinearGradientBrush></Button.Background>
+        <Button x:Name="No" Style="{StaticResource Btn}" Content="Plus tard" Foreground="#E1E1E5" BorderBrush="#616165" Margin="0,0,10,0">
+          <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#363639" Offset="0"/><GradientStop Color="#28282E" Offset="1"/></LinearGradientBrush></Button.Background>
         </Button>
-        <Button x:Name="Go" Style="{StaticResource Btn}" Content="Lancer le diagnostic" FontWeight="SemiBold" Foreground="#F2F6FF" BorderBrush="#3F7DF6">
-          <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3D78F7" Offset="0"/><GradientStop Color="#2256E2" Offset="1"/></LinearGradientBrush></Button.Background>
+        <Button x:Name="Go" Style="{StaticResource Btn}" Content="Lancer le diagnostic" FontWeight="SemiBold" Foreground="#06231A" BorderBrush="#7BF7C3">
+          <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#58EEAE" Offset="0"/><GradientStop Color="#22CBA1" Offset="1"/></LinearGradientBrush></Button.Background>
         </Button>
       </StackPanel>
     </StackPanel>
@@ -86,7 +85,7 @@ $x = @'
 </Window>
 '@
 if ($light) {
-    foreach ($p in @(@('#30333A', '#F3F6F7'), @('#20232B', '#E1E5EC'), @('#E8EBEF', '#15232B'), @('#AAB3BF', '#4B505B'), @('#DDE2E8', '#272B35'), @('#5B606B', '#8A95A7'), @('#393D45', '#DADEE6'), @('#2A2C34', '#C0C8D8'), @('#3F7DF6', '#3B74E0'))) { $x = $x.Replace($p[0], $p[1]) }
+    foreach ($p in @(@('#2D2D30', '#F5F5F6'), @('#202022', '#E5E5E8'), @('#EBEBEC', '#16211D'), @('#B2B2B7', '#515155'), @('#E1E1E5', '#27272A'), @('#616165', '#95959C'), @('#363639', '#DFDFE2'), @('#28282E', '#C9C9CF'), @('#3F8F78', '#5FA893'))) { $x = $x.Replace($p[0], $p[1]) }
 }
 $Win = [Windows.Markup.XamlReader]::Load([System.Xml.XmlReader]::Create((New-Object System.IO.StringReader $x)))
 $Win.FindName('Sub').Text = $txt

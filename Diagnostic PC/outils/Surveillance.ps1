@@ -55,7 +55,7 @@ try {
         $light = $(if ($a -lt $b) { $m -ge $a -and $m -lt $b } else { $m -ge $a -or $m -lt $b })
     }
 } catch {}
-$Day = @{ '#30333A' = '#F3F6F7'; '#20232B' = '#E1E5EC'; '#E8EBEF' = '#15232B'; '#AAB3BF' = '#4B505B'; '#DDE2E8' = '#272B35'; '#5B606B' = '#8A95A7'; '#393D45' = '#DADEE6'; '#2A2C34' = '#C0C8D8'; '#3F7DF6' = '#3B74E0'; '#34D399' = '#04714F'; '#FBBF24' = '#8A4B08'; '#F87171' = '#B3201F'; '#5B9BFF' = '#1B4FC4'; '#22252A' = '#C9CFD8' }
+$Day = @{ '#2D2D30' = '#F5F5F6'; '#202022' = '#E5E5E8'; '#EBEBEC' = '#16211D'; '#B2B2B7' = '#515155'; '#E1E1E5' = '#27272A'; '#616165' = '#95959C'; '#363639' = '#DFDFE2'; '#28282E' = '#C9C9CF'; '#3F8F78' = '#5FA893'; '#CDEFE2' = '#0B6B53'; '#FBBF24' = '#8A4B08'; '#F87171' = '#B3201F'; '#F0F4F2' = '#0B6B52'; '#202023' = '#CFCFD2' }
 function Get-Brush([string]$h) { if ($light -and $Day[$h]) { $h = $Day[$h] }; return (New-Object System.Windows.Media.BrushConverter).ConvertFromString($h) }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
@@ -66,36 +66,36 @@ $x = @'
   <Window.Resources>
     <Style x:Key="Btn" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="16,0"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Margin" Value="10,0,0,0"/>
-      <Setter Property="Foreground" Value="#DDE2E8"/><Setter Property="BorderBrush" Value="#5B606B"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#393D45" Offset="0"/><GradientStop Color="#2A2C34" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Foreground" Value="#E1E1E5"/><Setter Property="BorderBrush" Value="#616165"/>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#363639" Offset="0"/><GradientStop Color="#28282E" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+        <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.86"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Foreground" Value="#F2F6FF"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderBrush" Value="#3F7DF6"/>
-      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3D78F7" Offset="0"/><GradientStop Color="#2256E2" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+      <Setter Property="Foreground" Value="#06231A"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderBrush" Value="#7BF7C3"/>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#58EEAE" Offset="0"/><GradientStop Color="#22CBA1" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
     </Style>
   </Window.Resources>
-  <Border x:Name="Card" CornerRadius="8" Margin="14" BorderBrush="#3F7DF6" BorderThickness="1" Padding="18,16">
-    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#30333A" Offset="0"/><GradientStop Color="#20232B" Offset="1"/></LinearGradientBrush></Border.Background>
+  <Border x:Name="Card" CornerRadius="22" Margin="14" BorderBrush="#3F8F78" BorderThickness="1" Padding="18,16">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2D2D30" Offset="0"/><GradientStop Color="#202022" Offset="1"/></LinearGradientBrush></Border.Background>
     <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
     <StackPanel>
       <DockPanel>
-        <Border CornerRadius="8" Width="46" Height="46" BorderBrush="#3F7DF6" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
-          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2A3350" Offset="0"/><GradientStop Color="#1D4296" Offset="1"/></LinearGradientBrush></Border.Background>
-          <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="#F2F6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Border CornerRadius="14" Width="46" Height="46" BorderBrush="#3F8F78" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Center">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2B302E" Offset="0"/><GradientStop Color="#1A6650" Offset="1"/></LinearGradientBrush></Border.Background>
+          <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="#F4FBF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock x:Name="Ttl" FontSize="17" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap"/>
-          <TextBlock x:Name="Sub" FontSize="13" Foreground="#AAB3BF" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Ttl" FontSize="17" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Sub" FontSize="13" Foreground="#B2B2B7" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </DockPanel>
-      <Grid x:Name="BarBox" Height="6" Margin="0,16,0,0" Background="#22252A"><Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="#3F7DF6"/></Grid>
-      <TextBlock x:Name="Txt" FontSize="13" Foreground="#AAB3BF" Margin="0,12,0,0" TextWrapping="Wrap" MaxHeight="230"/>
+      <Grid x:Name="BarBox" Height="6" Margin="0,16,0,0" Background="#202023"><Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="#3F8F78"/></Grid>
+      <TextBlock x:Name="Txt" FontSize="13" Foreground="#B2B2B7" Margin="0,12,0,0" TextWrapping="Wrap" MaxHeight="230"/>
       <StackPanel x:Name="Btns" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0"/>
     </StackPanel>
   </Border>
@@ -119,7 +119,7 @@ function Open-Tool { $closeTimer.Stop(); Start-Process conhost.exe -ArgumentList
 function Invoke-Eject {
     $closeTimer.Stop()
     try { (New-Object -ComObject Shell.Application).Namespace(17).ParseName("$($script:Letter)\").InvokeVerb('Eject') } catch {}
-    $V.Ttl.Text = 'Éjection demandée à Windows'; $V.Ttl.Foreground = Get-Brush '#E8EBEF'; $V.Btns.Children.Clear()
+    $V.Ttl.Text = 'Éjection demandée à Windows'; $V.Ttl.Foreground = Get-Brush '#EBEBEC'; $V.Btns.Children.Clear()
     $V.Txt.Text = 'Retire la clé quand Windows le confirme. Si elle apparaît toujours, débranche-la sans rien ouvrir.'
     Add-Button 'Fermer' { Close-Result }
 }
@@ -148,7 +148,7 @@ function Show-Result($r, [string]$err) {
         Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } }; Add-Button 'Voir le détail' { Open-Tool } 'Main'
     }
     else {
-        $t = 'Aucun risque trouvé'; $c = '#34D399'; $d = "$($r.Fichiers) fichier$(if ($r.Fichiers -gt 1) { 's' }) vérifié$(if ($r.Fichiers -gt 1) { 's' }), dont $($r.Caches) caché$(if ($r.Caches -gt 1) { 's' }). L'antivirus de Windows n'a rien trouvé."
+        $t = 'Aucun risque trouvé'; $c = '#CDEFE2'; $d = "$($r.Fichiers) fichier$(if ($r.Fichiers -gt 1) { 's' }) vérifié$(if ($r.Fichiers -gt 1) { 's' }), dont $($r.Caches) caché$(if ($r.Caches -gt 1) { 's' }). L'antivirus de Windows n'a rien trouvé."
         Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } 'Main' }
         $script:Left = 15; $closeTimer.Start()
     }
@@ -169,7 +169,7 @@ $timer.Add_Tick({
 function Start-Next {
     $script:Index++; if ($script:Index -ge $Keys.Count) { $Win.Close(); return }
     $k = $Keys[$script:Index]; $script:Letter = [string]@($k.Parts | Where-Object { $_.Lettre } | ForEach-Object { $_.Lettre })[0]
-    $V.Ttl.Text = $(if ($k.Externe) { 'Disque USB détecté : vérification…' } else { 'Clé USB détectée : vérification…' }); $V.Ttl.Foreground = Get-Brush '#E8EBEF'; $V.Card.BorderBrush = Get-Brush '#3F7DF6'
+    $V.Ttl.Text = $(if ($k.Externe) { 'Disque USB détecté : vérification…' } else { 'Clé USB détectée : vérification…' }); $V.Ttl.Foreground = Get-Brush '#EBEBEC'; $V.Card.BorderBrush = Get-Brush '#3F8F78'
     $V.Sub.Text = Get-KeyText $k; $V.BarBox.Visibility = 'Visible'; $V.Bar.Width = 0; $V.Txt.Text = 'N''ouvre rien sur cette clé avant la fin.'; $V.Btns.Children.Clear()
     if ($Apercu) { Show-Result ([pscustomobject]@{ Items = @(); Arrete = $false; Defender = 'sain'; Fichiers = 128; Caches = 2 }) ''; $V.Sub.Text = 'Ceci est un exemple : aucune clé n''a été analysée.'; $V.Btns.Children.Clear(); Add-Button 'Fermer' { Close-Result } 'Main'; return }
     Add-Button 'Arrêter l''analyse' { param($btn, $e) $S.Cancel = $true; $btn.IsEnabled = $false; $btn.Content = 'Arrêt en cours…' }

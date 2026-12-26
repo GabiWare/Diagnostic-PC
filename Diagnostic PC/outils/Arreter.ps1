@@ -20,11 +20,11 @@ function Get-Diag {
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Topmost="True"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
   <Window.Resources>
-    <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#2A3350" Offset="0"/>
-      <GradientStop Color="#1D4296" Offset="1"/>
+    <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#2B302E" Offset="0"/>
+      <GradientStop Color="#1A6650" Offset="1"/>
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="DangerGrad" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="DangerGrad" StartPoint="0,0" EndPoint="0,1">
       <GradientStop Color="#4A2A31" Offset="0"/>
       <GradientStop Color="#8F1D1D" Offset="1"/>
     </LinearGradientBrush>
@@ -36,7 +36,7 @@ function Get-Diag {
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+            <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -49,27 +49,27 @@ function Get-Diag {
   </Window.Resources>
   <Grid>
     <Grid.Background>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#1C1D21" Offset="0"/>
-        <GradientStop Color="#1D1F24" Offset="0.55"/>
-        <GradientStop Color="#12337F" Offset="1"/>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1A1A1C" Offset="0"/>
+        <GradientStop Color="#1C1C1E" Offset="0.55"/>
+        <GradientStop Color="#2A2A2D" Offset="1"/>
       </LinearGradientBrush>
     </Grid.Background>
     <StackPanel Margin="24,18,24,14">
       <TextBlock Text="Diagnostic PC" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
-      <TextBlock Text="Arrêt de secours" Foreground="#8DB8FF" FontSize="13"/>
-      <Border BorderBrush="#4F535D" BorderThickness="1" CornerRadius="6" Padding="26,24" Margin="0,14,0,0">
-      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#30333A" Offset="0"/><GradientStop Color="#20232B" Offset="1"/></LinearGradientBrush></Border.Background>
+      <TextBlock Text="Arrêt de secours" Foreground="#B5CEC5" FontSize="13"/>
+      <Border BorderBrush="#545458" BorderThickness="1" CornerRadius="20" Padding="26,24" Margin="0,14,0,0">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2D2D30" Offset="0"/><GradientStop Color="#202022" Offset="1"/></LinearGradientBrush></Border.Background>
         <StackPanel>
           <StackPanel Orientation="Horizontal">
-            <Border x:Name="IcoBg" Width="44" Height="44" CornerRadius="6" Background="#3A3020" VerticalAlignment="Top">
+            <Border x:Name="IcoBg" Width="44" Height="44" CornerRadius="12" Background="#3A3020" VerticalAlignment="Top">
               <TextBlock x:Name="Ico" Text="!" FontSize="21" FontWeight="Bold" Foreground="#FBBF24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
-            <TextBlock x:Name="Title" FontSize="19" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap" MaxWidth="380" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <TextBlock x:Name="Title" FontSize="19" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap" MaxWidth="380" VerticalAlignment="Center" Margin="16,0,0,0"/>
           </StackPanel>
-          <TextBlock x:Name="Body" FontSize="14" Foreground="#C5CCD6" TextWrapping="Wrap" LineHeight="21" Margin="60,12,0,0"/>
+          <TextBlock x:Name="Body" FontSize="14" Foreground="#CBCBD0" TextWrapping="Wrap" LineHeight="21" Margin="60,12,0,0"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-            <Button x:Name="BtnNo" Style="{StaticResource Btn}" Content="Continuer" Background="{StaticResource Accent}" BorderBrush="#3F7DF6" BorderThickness="1" Foreground="#F2F6FF"/>
+            <Button x:Name="BtnNo" Style="{StaticResource Btn}" Content="Continuer" Background="{StaticResource Accent}" BorderBrush="#3F8F78" BorderThickness="1" Foreground="#F4FBF8"/>
             <Button x:Name="BtnYes" Style="{StaticResource Btn}" Content="Arrêter le diagnostic" Background="{StaticResource DangerGrad}" BorderBrush="#F87171" BorderThickness="1.5" Foreground="White" FontWeight="SemiBold"/>
           </StackPanel>
         </StackPanel>
@@ -87,10 +87,10 @@ $U.Foot.Text = "© $((Get-Date).Year) GabiWare  ·  Tous droits réservés"
 
 function Set-Done([string]$title, [string]$body, [bool]$ok) {
     $U.Title.Text = $title; $U.Body.Text = $body
-    if ($ok) { $U.IcoBg.Background = $bc.ConvertFromString('#1A3D36'); $U.Ico.Text = '✓'; $U.Ico.Foreground = $bc.ConvertFromString('#34D399') }
+    if ($ok) { $U.IcoBg.Background = $bc.ConvertFromString('#273C35'); $U.Ico.Text = '✓'; $U.Ico.Foreground = $bc.ConvertFromString('#CDEFE2') }
     else { $U.IcoBg.Background = $bc.ConvertFromString('#3A2327'); $U.Ico.Text = '×'; $U.Ico.Foreground = $bc.ConvertFromString('#F87171') }
     $U.BtnNo.Visibility = 'Collapsed'
-    $U.BtnYes.Content = 'Fermer'; $U.BtnYes.Background = $Win.FindResource('Accent'); $U.BtnYes.BorderBrush = $bc.ConvertFromString('#3F7DF6'); $U.BtnYes.Tag = 'close'
+    $U.BtnYes.Content = 'Fermer'; $U.BtnYes.Background = $Win.FindResource('Accent'); $U.BtnYes.BorderBrush = $bc.ConvertFromString('#3F8F78'); $U.BtnYes.Tag = 'close'
 }
 
 $diag = Get-Diag

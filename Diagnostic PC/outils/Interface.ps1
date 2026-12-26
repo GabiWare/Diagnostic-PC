@@ -18,7 +18,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
 $Engine    = Join-Path $ScriptDir 'Diagnostic.ps1'
 $Author    = 'GabiWare'
-$Version = 'v5.02'
+$Version = 'v6.0'
 
 function Show-Message([string]$text, [string]$icon = 'Information', [string]$buttons = 'OK') {
     return [System.Windows.MessageBox]::Show($text, 'Diagnostic PC', $buttons, $icon)
@@ -53,37 +53,37 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
   <Window.Resources>
-    <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#4C8DFF" Offset="0"/>
-      <GradientStop Color="#1F55E0" Offset="1"/>
+    <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#7BF7C4" Offset="0"/>
+      <GradientStop Color="#3ADDA8" Offset="1"/>
     </LinearGradientBrush>
     <!-- Fonds des boutons : dégradés anthracite et bleu ; rouge profond pour les boutons d'arrêt -->
-    <LinearGradientBrush x:Key="BtnTeal" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#2A3350" Offset="0"/>
-      <GradientStop Color="#1D4296" Offset="1"/>
+    <LinearGradientBrush x:Key="BtnTeal" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#2B302E" Offset="0"/>
+      <GradientStop Color="#1A6650" Offset="1"/>
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnFill" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3D78F7" Offset="0"/><GradientStop Color="#2256E2" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnGraphite" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#393D45" Offset="0"/>
-      <GradientStop Color="#2A2C34" Offset="1"/>
+    <LinearGradientBrush x:Key="BtnFill" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#58EEAE" Offset="0"/><GradientStop Color="#22CBA1" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="BtnGraphite" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#363639" Offset="0"/>
+      <GradientStop Color="#28282E" Offset="1"/>
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnHelp" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2F55B5" Offset="0"/><GradientStop Color="#C2408F" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnHelpOver" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3F6BE0" Offset="0"/><GradientStop Color="#E254AC" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnRed" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="BtnHelp" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#14785F" Offset="0"/><GradientStop Color="#C2408F" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="BtnHelpOver" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1FA380" Offset="0"/><GradientStop Color="#E254AC" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="BtnRed" StartPoint="0,0" EndPoint="0,1">
       <GradientStop Color="#4A2A31" Offset="0"/>
       <GradientStop Color="#8F1D1D" Offset="1"/>
     </LinearGradientBrush>
     <!-- Fonds des cartes : mêmes dégradés que les boutons, en plus sombre ; LineFill : traits de séparation -->
-    <LinearGradientBrush x:Key="FCard" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#30333A" Offset="0"/><GradientStop Color="#20232B" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="FPanel" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#292C32" Offset="0"/><GradientStop Color="#1C1F27" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="FInfo" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2A2D35" Offset="0"/><GradientStop Color="#1B2F4E" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="FTeal" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#282C36" Offset="0"/><GradientStop Color="#1A2B4C" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="FIcon" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#292E38" Offset="0"/><GradientStop Color="#1A315E" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="FBad" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#33292F" Offset="0"/><GradientStop Color="#552429" Offset="1"/></LinearGradientBrush>
-    <LinearGradientBrush x:Key="LineFill" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#3F7DF6" Offset="0"/><GradientStop Color="#4F535D" Offset="0.45"/><GradientStop Color="#333740" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FCard" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2D2D30" Offset="0"/><GradientStop Color="#202022" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FPanel" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#272729" Offset="0"/><GradientStop Color="#1C1C1F" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FInfo" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#28282F" Offset="0"/><GradientStop Color="#273631" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FTeal" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#28282B" Offset="0"/><GradientStop Color="#263430" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FIcon" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#29292D" Offset="0"/><GradientStop Color="#2C4039" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="FBad" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33292F" Offset="0"/><GradientStop Color="#552429" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="LineFill" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#3F8F78" Offset="0"/><GradientStop Color="#545458" Offset="0.45"/><GradientStop Color="#313134" Offset="1"/></LinearGradientBrush>
     <!-- Boutons : fond en dégradé, fin liseré, coins arrondis, plus lumineux au survol -->
     <Style x:Key="Primary" TargetType="Button">
-      <Setter Property="Foreground" Value="#F2F6FF"/>
+      <Setter Property="Foreground" Value="#06231A"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Padding" Value="22,0"/>
@@ -93,18 +93,18 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid x:Name="root">
-              <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnFill}" BorderBrush="#5B92FF" BorderThickness="1"/>
-              <Border x:Name="fill" CornerRadius="6" Background="{StaticResource Accent}" Opacity="0"/>
+              <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnFill}" BorderBrush="#7BF7C3" BorderThickness="1"/>
+              <Border x:Name="fill" CornerRadius="12" Background="{StaticResource Accent}" Opacity="0"/>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="fill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
                 <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="fill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
-                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Foreground" Value="#06231A"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="root" Property="Opacity" Value="0.86"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#5B9BFF"/><Setter TargetName="b" Property="BorderThickness" Value="1.5"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#7BF7C3"/><Setter TargetName="b" Property="BorderThickness" Value="1.5"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="root" Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -112,7 +112,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       </Setter>
     </Style>
     <Style x:Key="Ghost" TargetType="Button">
-      <Setter Property="Foreground" Value="#DDE2E8"/>
+      <Setter Property="Foreground" Value="#E1E1E5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Padding" Value="16,0"/>
       <Setter Property="MinHeight" Value="38"/>
@@ -120,20 +120,20 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnGraphite}" BorderBrush="#5B606B" BorderThickness="1">
+            <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnGraphite}" BorderBrush="#616165" BorderThickness="1">
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#F2F6FF"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#1F293B"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3B7BFF"/><Setter TargetName="b" Property="BorderThickness" Value="1.5"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#F4FBF8"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#28282D"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3ADDA7"/><Setter TargetName="b" Property="BorderThickness" Value="1.5"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
-    <LinearGradientBrush x:Key="DangerGrad" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="DangerGrad" StartPoint="0,0" EndPoint="0,1">
       <GradientStop Color="#EF4444" Offset="0"/>
       <GradientStop Color="#DC2626" Offset="1"/>
     </LinearGradientBrush>
@@ -148,8 +148,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid x:Name="root">
-              <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnRed}" BorderBrush="#F87171" BorderThickness="1.5"/>
-              <Border x:Name="fill" CornerRadius="6" Background="#DC2626" Opacity="0"/>
+              <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnRed}" BorderBrush="#F87171" BorderThickness="1.5"/>
+              <Border x:Name="fill" CornerRadius="12" Background="#DC2626" Opacity="0"/>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -177,7 +177,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnRed}" BorderBrush="#F87171" BorderThickness="1.5">
+            <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnRed}" BorderBrush="#F87171" BorderThickness="1.5">
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -201,7 +201,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnHelp}" BorderBrush="#F9A8D4" BorderThickness="1.5">
+            <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnHelp}" BorderBrush="#F9A8D4" BorderThickness="1.5">
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -216,7 +216,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     </Style>
     <!-- Grand bouton de la page d'accueil, sur fond sombre : contour lumineux fin, se remplit au survol -->
     <Style x:Key="Hero" TargetType="Button">
-      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Foreground" Value="#06231A"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -224,10 +224,10 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid x:Name="root">
-              <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnFill}" BorderBrush="#5B92FF" BorderThickness="1">
-                <Border.Effect><DropShadowEffect x:Name="glow" BlurRadius="18" ShadowDepth="0" Opacity="0.35" Color="#5B9BFF"/></Border.Effect>
+              <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnFill}" BorderBrush="#7BF7C3" BorderThickness="1">
+                <Border.Effect><DropShadowEffect x:Name="glow" BlurRadius="18" ShadowDepth="0" Opacity="0.35" Color="#3ADDA7"/></Border.Effect>
               </Border>
-              <Border x:Name="fill" CornerRadius="6" Background="{StaticResource Accent}" Opacity="0"/>
+              <Border x:Name="fill" CornerRadius="12" Background="{StaticResource Accent}" Opacity="0"/>
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -255,7 +255,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     <!-- Onglets : colonne à gauche, texte clair sur le fond sombre, l'onglet ouvert est en bleu.
          Les icônes ont toutes la même largeur : les noms des onglets sont alignés les uns sous les autres. -->
     <Style x:Key="Tab" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#B3FFFFFF"/>
+      <Setter Property="Foreground" Value="#E0FFFFFF"/>
       <Setter Property="FontSize" Value="14.5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="GroupName" Value="Onglets"/>
@@ -265,12 +265,12 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Grid x:Name="g" Background="Transparent" Margin="0,0,0,2" MinHeight="{DynamicResource TabH}">
-              <Border x:Name="bg" Background="{StaticResource BtnGraphite}" BorderBrush="#5B606B" BorderThickness="1" CornerRadius="6" Opacity="0"/>
+              <Border x:Name="bg" Background="{StaticResource BtnGraphite}" BorderBrush="#616165" BorderThickness="1" CornerRadius="12" Opacity="0"/>
               <ContentPresenter Margin="16,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/><Setter Property="Foreground" Value="#F8FAFC"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/><Setter TargetName="bg" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="bg" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#F2F6FF"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/><Setter Property="Foreground" Value="#F9FBFA"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/><Setter TargetName="bg" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="bg" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#F4FBF8"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bg" Property="Opacity" Value="1"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="g" Property="Opacity" Value="0.35"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
             </ControlTemplate.Triggers>
@@ -286,12 +286,12 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" CornerRadius="6" Background="{StaticResource FPanel}" BorderBrush="#4F535D" BorderThickness="1" Padding="14,0">
+            <Border x:Name="b" CornerRadius="20" Background="{StaticResource FPanel}" BorderBrush="#545458" BorderThickness="1" Padding="10,0">
               <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#5B9BFF"/><Setter TargetName="b" Property="Background" Value="{StaticResource FTeal}"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#5B9BFF"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#7BF7C3"/><Setter TargetName="b" Property="Background" Value="{StaticResource FTeal}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#7BF7C3"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.85"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -302,25 +302,25 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     <Style x:Key="TabGroup" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="#73FFFFFF"/>
+      <Setter Property="Foreground" Value="#99FFFFFF"/>
       <Setter Property="Margin" Value="12,9,0,4"/>
     </Style>
     <!-- Paramètres : engrenage dans l'encart du PC -->
     <Style x:Key="TabGear" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Foreground" Value="#CBCBD0"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="GroupName" Value="Onglets"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="b" CornerRadius="6" Width="38" Height="38" Background="Transparent" BorderBrush="#5B606B" BorderThickness="1">
+            <Border x:Name="b" CornerRadius="12" Width="38" Height="38" Background="Transparent" BorderBrush="#616165" BorderThickness="1">
               <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#8DB8FF"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#F2F6FF"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#B5CEC5"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#F4FBF8"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -329,19 +329,19 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     </Style>
     <!-- Sélecteur à deux positions (ex. : Désinstaller | Tâches planifiées) -->
     <Style x:Key="Seg" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Foreground" Value="#CBCBD0"/>
       <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="b" CornerRadius="6" Background="{StaticResource BtnGraphite}" BorderBrush="#5B606B" BorderThickness="1" Padding="16,0" MinHeight="38">
+            <Border x:Name="b" CornerRadius="12" Background="{StaticResource BtnGraphite}" BorderBrush="#616165" BorderThickness="1" Padding="16,0" MinHeight="38">
               <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#F1F5FF"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F7DF6"/><Setter Property="Foreground" Value="#F2F6FF"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#F3FAF7"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="b" Property="BorderBrush" Value="#3F8F78"/><Setter Property="Foreground" Value="#F4FBF8"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.5"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -356,18 +356,18 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
         <Setter.Value>
           <ControlTemplate TargetType="ToggleButton">
             <StackPanel Orientation="Horizontal" Background="Transparent">
-              <Border x:Name="track" Width="42" Height="22" CornerRadius="11" Background="{StaticResource BtnGraphite}" BorderBrush="#5B606B" BorderThickness="1" VerticalAlignment="Center">
-                <Border x:Name="knob" Width="14" Height="14" CornerRadius="7" Background="#9AA4B1" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+              <Border x:Name="track" Width="42" Height="22" CornerRadius="11" Background="{StaticResource BtnGraphite}" BorderBrush="#616165" BorderThickness="1" VerticalAlignment="Center">
+                <Border x:Name="knob" Width="14" Height="14" CornerRadius="7" Background="#A3A3A8" HorizontalAlignment="Left" Margin="3,0,0,0"/>
               </Border>
-              <TextBlock x:Name="lbl" Text="Non" FontSize="12.5" Foreground="#9AA4B1" VerticalAlignment="Center" Margin="10,0,0,0" Width="66"/>
+              <TextBlock x:Name="lbl" Text="Non" FontSize="12.5" Foreground="#A3A3A8" VerticalAlignment="Center" Margin="10,0,0,0" Width="66"/>
             </StackPanel>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="track" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="track" Property="BorderBrush" Value="#3F7DF6"/><Setter TargetName="knob" Property="Background" Value="#FFFFFF"/>
+                <Setter TargetName="track" Property="Background" Value="{StaticResource BtnTeal}"/><Setter TargetName="track" Property="BorderBrush" Value="#3F8F78"/><Setter TargetName="knob" Property="Background" Value="#FFFFFF"/>
                 <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
                 <Setter TargetName="knob" Property="Margin" Value="0,0,3,0"/>
                 <Setter TargetName="lbl" Property="Text" Value="Oui"/>
-                <Setter TargetName="lbl" Property="Foreground" Value="#34D399"/>
+                <Setter TargetName="lbl" Property="Foreground" Value="#CDEFE2"/>
               </Trigger>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value="0.85"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="track" Property="Opacity" Value="0.45"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
@@ -379,12 +379,12 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     <!-- Barres de progression : piste douce, remplissage en dégradé du thème, reflet animé pendant l'étape en cours -->
     <Style TargetType="ProgressBar">
       <Setter Property="Height" Value="8"/>
-      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="#3ADDA7"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ProgressBar">
             <Grid>
-              <Border x:Name="PART_Track" CornerRadius="4" Background="#383B41"/>
+              <Border x:Name="PART_Track" CornerRadius="4" Background="#343436"/>
               <Border x:Name="PART_Indicator" CornerRadius="4" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" ClipToBounds="True">
                 <Grid>
                   <Border CornerRadius="2" Margin="3,1,3,0" Height="3" VerticalAlignment="Top" Background="#55FFFFFF"/>
@@ -426,10 +426,10 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Thumb">
-            <Border x:Name="t" CornerRadius="4" Background="#535862"/>
+            <Border x:Name="t" CornerRadius="4" Background="#59595C"/>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="#3B7BFF"/></Trigger>
-              <Trigger Property="IsDragging" Value="True"><Setter TargetName="t" Property="Background" Value="#5B9BFF"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="#3ADDA7"/></Trigger>
+              <Trigger Property="IsDragging" Value="True"><Setter TargetName="t" Property="Background" Value="#7BF7C3"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -483,60 +483,60 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     </Style>
     <!-- Thème sombre : champs de saisie, cases à cocher, sections dépliables, tableaux, infobulles -->
     <Style TargetType="TextBox">
-      <Setter Property="Background" Value="#202125"/>
-      <Setter Property="Foreground" Value="#E8EBEF"/>
-      <Setter Property="BorderBrush" Value="#454951"/>
-      <Setter Property="CaretBrush" Value="#E8EBEF"/>
-      <Setter Property="SelectionBrush" Value="#3B7BFF"/>
+      <Setter Property="Background" Value="#1E1E1F"/>
+      <Setter Property="Foreground" Value="#EBEBEC"/>
+      <Setter Property="BorderBrush" Value="#404044"/>
+      <Setter Property="CaretBrush" Value="#EBEBEC"/>
+      <Setter Property="SelectionBrush" Value="#3ADDA7"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
-            <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+            <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
               <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#5F646E"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3B7BFF"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#656568"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3ADDA7"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
     <Style TargetType="PasswordBox">
-      <Setter Property="Background" Value="#202125"/>
-      <Setter Property="Foreground" Value="#E8EBEF"/>
-      <Setter Property="CaretBrush" Value="#E8EBEF"/>
-      <Setter Property="SelectionBrush" Value="#3B7BFF"/>
+      <Setter Property="Background" Value="#1E1E1F"/>
+      <Setter Property="Foreground" Value="#EBEBEC"/>
+      <Setter Property="CaretBrush" Value="#EBEBEC"/>
+      <Setter Property="SelectionBrush" Value="#3ADDA7"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="PasswordBox">
-            <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="#454951" BorderThickness="1">
+            <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="#404044" BorderThickness="1">
               <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3B7BFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#3ADDA7"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
     <Style TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Foreground" Value="#CBCBD0"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
             <StackPanel Orientation="Horizontal" Background="Transparent">
-              <Border x:Name="box" Width="17" Height="17" CornerRadius="4" Background="#202125" BorderBrush="#5F646E" BorderThickness="1.2" VerticalAlignment="Center">
-                <Path x:Name="tick" Data="M 3.5,8.5 L 7,12 L 13.5,4.5" Stroke="#0F1114" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
+              <Border x:Name="box" Width="18" Height="18" CornerRadius="6" Background="#1E1E1F" BorderBrush="#656568" BorderThickness="1.2" VerticalAlignment="Center">
+                <Path x:Name="tick" Data="M 3.5,8.5 L 7,12 L 13.5,4.5" Stroke="#06231A" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
               </Border>
               <ContentPresenter x:Name="cp" Margin="9,0,0,0" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </StackPanel>
             <ControlTemplate.Triggers>
               <Trigger Property="Content" Value="{x:Null}"><Setter TargetName="cp" Property="Margin" Value="0"/></Trigger>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#5B9BFF"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="box" Property="BorderBrush" Value="#3B7BFF"/><Setter TargetName="tick" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#7BF7C3"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="box" Property="BorderBrush" Value="#3ADDA7"/><Setter TargetName="tick" Property="Visibility" Value="Visible"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -544,18 +544,18 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       </Setter>
     </Style>
     <Style TargetType="Expander">
-      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Foreground" Value="#CBCBD0"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Expander">
-            <Border CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Border CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
               <DockPanel>
                 <ToggleButton DockPanel.Dock="Top" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand" Focusable="False">
                   <ToggleButton.Template>
                     <ControlTemplate TargetType="ToggleButton">
-                      <Border x:Name="hb" CornerRadius="6" Background="Transparent" Padding="{Binding Padding, RelativeSource={RelativeSource AncestorType=Expander}}">
+                      <Border x:Name="hb" CornerRadius="12" Background="Transparent" Padding="{Binding Padding, RelativeSource={RelativeSource AncestorType=Expander}}">
                         <DockPanel>
-                          <TextBlock x:Name="chev" DockPanel.Dock="Left" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="#5B9BFF" VerticalAlignment="Center" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+                          <TextBlock x:Name="chev" DockPanel.Dock="Left" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="#F0F4F2" VerticalAlignment="Center" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
                             <TextBlock.RenderTransform><RotateTransform x:Name="rot" Angle="0"/></TextBlock.RenderTransform>
                           </TextBlock>
                           <ContentPresenter ContentSource="Content" VerticalAlignment="Center"/>
@@ -594,28 +594,28 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       </Setter>
     </Style>
     <Style TargetType="DataGridColumnHeader">
-      <Setter Property="Background" Value="#353840"/>
-      <Setter Property="Foreground" Value="#C5CCD6"/>
+      <Setter Property="Background" Value="#323235"/>
+      <Setter Property="Foreground" Value="#CBCBD0"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Padding" Value="8,5"/>
-      <Setter Property="BorderBrush" Value="#3D4047"/>
+      <Setter Property="BorderBrush" Value="#39393B"/>
       <Setter Property="BorderThickness" Value="0,0,1,1"/>
     </Style>
     <Style TargetType="DataGridCell">
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="6,3"/>
       <Style.Triggers>
-        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#233353"/><Setter Property="Foreground" Value="#E8EBEF"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#2C3834"/><Setter Property="Foreground" Value="#EBEBEC"/></Trigger>
       </Style.Triggers>
     </Style>
     <Style TargetType="ToolTip">
-      <Setter Property="Background" Value="#202125"/>
-      <Setter Property="Foreground" Value="#E8EBEF"/>
-      <Setter Property="BorderBrush" Value="#454951"/>
+      <Setter Property="Background" Value="#1E1E1F"/>
+      <Setter Property="Foreground" Value="#EBEBEC"/>
+      <Setter Property="BorderBrush" Value="#404044"/>
     </Style>
   </Window.Resources>
   <Window.Background>
-    <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="0.95" RadiusY="0.95"><GradientStop Color="#15306F" Offset="0"/><GradientStop Color="#17191E" Offset="0.62"/><GradientStop Color="#17191E" Offset="1"/></RadialGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#222225" Offset="0"/><GradientStop Color="#0D0D0F" Offset="1"/></LinearGradientBrush>
   </Window.Background>
 
   <Grid>
@@ -635,28 +635,28 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     <!-- Logo : une carte à part, un clic ramène à la page d'accueil -->
     <Button x:Name="HdrLeft" DockPanel.Dock="Top" Style="{StaticResource LogoCard}" ToolTip="Revenir à la page d'accueil" AutomationProperties.Name="Page d'accueil" Margin="0,0,0,16">
       <StackPanel Orientation="Horizontal">
-        <Image x:Name="HdrIcon" Width="36" Height="36" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Image x:Name="HdrIcon" Width="46" Height="46" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="Diagnostic PC" Foreground="#F8FAFC" FontSize="17" FontWeight="SemiBold"/>
-          <TextBlock Text="État de santé du PC" Foreground="#8DB8FF" FontSize="12" Margin="0,1,0,0"/>
+          <TextBlock Text="Diagnostic PC" Foreground="#F9FBFA" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="État de santé du PC" Foreground="#B5CEC5" FontSize="12" Margin="0,1,0,0"/>
         </StackPanel>
       </StackPanel>
     </Button>
-    <Border CornerRadius="6" BorderBrush="#4F535D" BorderThickness="1">
+    <Border CornerRadius="20" BorderBrush="#545458" BorderThickness="1">
       <Border.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
-          <GradientStop Color="#1C1D21" Offset="0"/>
-          <GradientStop Color="#171B26" Offset="1"/>
+          <GradientStop Color="#1A1A1C" Offset="0"/>
+          <GradientStop Color="#1C1C20" Offset="1"/>
         </LinearGradientBrush>
       </Border.Background>
       <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="4" Direction="270" Opacity="0.16" Color="#000000"/></Border.Effect>
       <DockPanel Margin="14,10,14,14">
-        <Border DockPanel.Dock="Bottom" CornerRadius="6" Background="{StaticResource BtnGraphite}" BorderBrush="#5B606B" BorderThickness="1" Padding="14,10,10,10" Margin="0,8,0,0">
+        <Border DockPanel.Dock="Bottom" CornerRadius="12" Background="{StaticResource BtnGraphite}" BorderBrush="#616165" BorderThickness="1" Padding="14,10,10,10" Margin="0,8,0,0">
           <DockPanel>
             <RadioButton x:Name="TabSet" DockPanel.Dock="Right" Style="{StaticResource TabGear}" Tag="set" ToolTip="Paramètres" AutomationProperties.Name="Paramètres" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="Ce PC" FontSize="12" FontWeight="SemiBold" Foreground="#73FFFFFF"/>
-              <TextBlock x:Name="SideMachine" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="Ce PC" FontSize="12" FontWeight="SemiBold" Foreground="#99FFFFFF"/>
+              <TextBlock x:Name="SideMachine" FontSize="13.5" FontWeight="SemiBold" Foreground="#F9FBFA" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
           </DockPanel>
         </Border>
@@ -684,26 +684,26 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     </DockPanel>
 
     <!-- En-tête : barre avec le titre de la page, l'état à droite -->
-    <Border Grid.Row="0" Grid.Column="1" Margin="16,16,16,0" CornerRadius="6" BorderBrush="#4F535D" BorderThickness="1" Height="60" Padding="24,0,14,0">
-      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#31343A" Offset="0"/><GradientStop Color="#222B42" Offset="1"/></LinearGradientBrush></Border.Background>
+    <Border Grid.Row="0" Grid.Column="1" Margin="16,16,16,0" CornerRadius="20" BorderBrush="#545458" BorderThickness="1" Height="60" Padding="24,0,14,0">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#2E2E30" Offset="0"/><GradientStop Color="#232326" Offset="1"/></LinearGradientBrush></Border.Background>
       <Grid>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Width="3" Height="18" CornerRadius="1.5" Background="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-          <TextBlock x:Name="PageTitle" Text="Diagnostic" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF" VerticalAlignment="Center"/>
+          <Border Width="3" Height="18" CornerRadius="1.5" Background="#F0F4F2" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <TextBlock x:Name="PageTitle" Text="Diagnostic" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC" VerticalAlignment="Center"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
           <!-- Date et heure du PC, toujours visibles -->
           <StackPanel x:Name="ClockBox" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
-            <TextBlock Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#3B7BFF" VerticalAlignment="Center" Margin="0,0,10,0"/>
-            <TextBlock x:Name="ClockDate" FontSize="13" Foreground="#AAB3BF" VerticalAlignment="Center"/>
-            <Border Width="1" Height="16" Background="#41454D" Margin="12,0" VerticalAlignment="Center"/>
-            <TextBlock x:Name="ClockTime" FontSize="15" FontWeight="SemiBold" Foreground="#E8EBEF" VerticalAlignment="Center"/>
+            <TextBlock Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#F0F4F2" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock x:Name="ClockDate" FontSize="13" Foreground="#B2B2B7" VerticalAlignment="Center"/>
+            <Border Width="1" Height="16" Background="#3D3D40" Margin="12,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ClockTime" FontSize="15" FontWeight="SemiBold" Foreground="#EBEBEC" VerticalAlignment="Center"/>
           </StackPanel>
           <Button x:Name="BtnNewVer" Style="{StaticResource Primary}" Content="Nouvelle version" FontSize="12.5" MinHeight="31" Padding="12,0" Margin="0,0,14,0" VerticalAlignment="Center" Visibility="Collapsed"/>
-          <Border x:Name="HdrRight" VerticalAlignment="Center" CornerRadius="6" BorderBrush="#4F535D" BorderThickness="1" Padding="12,6" Margin="0,0,0,0">
+          <Border x:Name="HdrRight" VerticalAlignment="Center" CornerRadius="12" BorderBrush="#545458" BorderThickness="1" Padding="12,6" Margin="0,0,0,0">
             <StackPanel Orientation="Horizontal">
-              <Border Width="7" Height="7" CornerRadius="4" Background="#3B7BFF" VerticalAlignment="Center" Margin="0,0,9,0"/>
-              <TextBlock x:Name="HdrRightText" Foreground="#AAB3BF" FontSize="12.5" VerticalAlignment="Center"/>
+              <Border Width="7" Height="7" CornerRadius="4" Background="#3ADDA7" VerticalAlignment="Center" Margin="0,0,9,0"/>
+              <TextBlock x:Name="HdrRightText" Foreground="#B2B2B7" FontSize="12.5" VerticalAlignment="Center"/>
             </StackPanel>
           </Border>
           <StackPanel x:Name="StopPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
@@ -716,29 +716,29 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
 
     <!-- Corps : la carte de la page ouverte (caché sur la page d'accueil) -->
     <Grid x:Name="Body" Grid.Row="1" Grid.Column="1" Margin="16,16,16,4" Visibility="Collapsed">
-    <Border x:Name="MainCard" CornerRadius="6" BorderBrush="#4F535D" BorderThickness="1">
-      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#282B31" Offset="0"/><GradientStop Color="#191C24" Offset="1"/></LinearGradientBrush></Border.Background>
+    <Border x:Name="MainCard" CornerRadius="22" BorderBrush="#545458" BorderThickness="1">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#262628" Offset="0"/><GradientStop Color="#131315" Offset="1"/></LinearGradientBrush></Border.Background>
       <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="3" Direction="270" Opacity="0.35" Color="#000000"/></Border.Effect>
       <Grid>
 
         <!-- ACCUEIL -->
         <Grid x:Name="vHome">
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="840">
-            <TextBlock Text="Diagnostic PC" FontSize="30" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="HomeSub" Text="Que veux-tu faire ?" FontSize="15" Foreground="#AAB3BF" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+            <TextBlock Text="Diagnostic PC" FontSize="30" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="HomeSub" Text="Que veux-tu faire ?" FontSize="15" Foreground="#B2B2B7" HorizontalAlignment="Center" Margin="0,6,0,0"/>
             <!-- Le bouton « Diagnostic » se déplie : les 5 étapes, puis le bouton « Démarrer » -->
-            <Border x:Name="HomeDiag" Width="780" Margin="0,26,0,0" CornerRadius="6" BorderThickness="1" BorderBrush="#3F7DF6" Background="{StaticResource FPanel}" Padding="26,18" Visibility="Collapsed" RenderTransformOrigin="0.5,0">
+            <Border x:Name="HomeDiag" Width="780" Margin="0,26,0,0" CornerRadius="12" BorderThickness="1" BorderBrush="#3F8F78" Background="{StaticResource FPanel}" Padding="26,18" Visibility="Collapsed" RenderTransformOrigin="0.5,0">
               <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
               <StackPanel>
-                <TextBlock Text="Le diagnostic se déroule en 5 étapes :" FontSize="14" Foreground="#AAB3BF" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                <TextBlock Text="Le diagnostic se déroule en 5 étapes :" FontSize="14" Foreground="#B2B2B7" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                 <UniformGrid x:Name="HomeParts" Rows="1" Margin="0,6,0,0"/>
                 <Grid Margin="0,22,0,4">
                   <Button x:Name="BtnStart" Style="{StaticResource Primary}" Content="Démarrer" FontSize="20" Width="260" Height="56" HorizontalAlignment="Center" Opacity="0"/>
                 </Grid>
               </StackPanel>
             </Border>
-            <TextBlock Text="Rien ne change sur ton PC sans ton accord : tu choisis les actions à la fin." FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,16,0,0"/>
-            <TextBlock x:Name="HomeInfo" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,22,0,0"/>
+            <TextBlock Text="Rien ne change sur ton PC sans ton accord : tu choisis les actions à la fin." FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,16,0,0"/>
+            <TextBlock x:Name="HomeInfo" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,22,0,0"/>
             <TextBlock x:Name="HomeMsg" FontSize="13.5" FontWeight="SemiBold" Foreground="#FBBF24" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
           </StackPanel>
         </Grid>
@@ -750,11 +750,11 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
           <!-- Frise des 5 parties, à l'horizontale -->
-          <Border Grid.Row="0" Background="{StaticResource FPanel}" BorderBrush="#4F535D" BorderThickness="1" CornerRadius="6" Padding="18,12,18,10" Margin="0,0,0,18">
+          <Border Grid.Row="0" Background="{StaticResource FPanel}" BorderBrush="#545458" BorderThickness="1" CornerRadius="12" Padding="18,12,18,10" Margin="0,0,0,18">
             <DockPanel>
               <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <TextBlock x:Name="RunTime" DockPanel.Dock="Right" FontSize="12.5" Foreground="#AAB3BF"/>
-                <TextBlock Text="Étapes du diagnostic" FontSize="12" FontWeight="SemiBold" Foreground="#AAB3BF"/>
+                <TextBlock x:Name="RunTime" DockPanel.Dock="Right" FontSize="12.5" Foreground="#B2B2B7"/>
+                <TextBlock Text="Étapes du diagnostic" FontSize="12" FontWeight="SemiBold" Foreground="#B2B2B7"/>
               </DockPanel>
               <UniformGrid x:Name="PartsPanel" Rows="1"/>
             </DockPanel>
@@ -769,31 +769,31 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock x:Name="PhaseTitle" Grid.Row="0" FontSize="21" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap"/>
-            <Border x:Name="AlertBar" Grid.Row="1" Background="{StaticResource FBad}" BorderBrush="#F87171" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="PhaseTitle" Grid.Row="0" FontSize="21" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap"/>
+            <Border x:Name="AlertBar" Grid.Row="1" Background="{StaticResource FBad}" BorderBrush="#F87171" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
               <TextBlock x:Name="AlertText" Foreground="#F87171" FontWeight="SemiBold" TextWrapping="Wrap"/>
             </Border>
             <Grid Grid.Row="2" Margin="0,14,0,10">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ProgressBar x:Name="TotalBar" Height="12" Maximum="100" VerticalAlignment="Center" Tag="run"/>
-              <TextBlock x:Name="TotalPct" Grid.Column="1" Text="0 %" FontWeight="SemiBold" Foreground="#5B9BFF" Margin="12,0,0,0" Width="44" TextAlignment="Right"/>
+              <TextBlock x:Name="TotalPct" Grid.Column="1" Text="0 %" FontWeight="SemiBold" Foreground="#F0F4F2" Margin="12,0,0,0" Width="44" TextAlignment="Right"/>
             </Grid>
             <ScrollViewer Grid.Row="3" Style="{StaticResource Page}">
               <StackPanel x:Name="StepsPanel"/>
             </ScrollViewer>
             <StackPanel Grid.Row="4" x:Name="ActPanel" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
-              <Border Width="96" Height="8" CornerRadius="6" Background="#383B41" ClipToBounds="True" VerticalAlignment="Center">
-                <Border Width="36" CornerRadius="6" HorizontalAlignment="Left" Background="{StaticResource Accent}">
+              <Border Width="96" Height="8" CornerRadius="12" Background="#343436" ClipToBounds="True" VerticalAlignment="Center">
+                <Border Width="36" CornerRadius="12" HorizontalAlignment="Left" Background="#3ADDA7">
                   <Border.RenderTransform><TranslateTransform x:Name="ActMove" X="0"/></Border.RenderTransform>
                 </Border>
               </Border>
-              <TextBlock x:Name="ActText" Foreground="#5B9BFF" FontWeight="SemiBold" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              <TextBlock x:Name="ActText" Foreground="#F0F4F2" FontWeight="SemiBold" Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Grid.Row="5" x:Name="ResultsPanel" Margin="0,8,0,0"/>
             <Grid Grid.Row="6" Margin="0,10,0,0">
-              <Expander x:Name="LogExp" Header="Journal détaillé" Foreground="#AAB3BF">
+              <Expander x:Name="LogExp" Header="Journal détaillé" Foreground="#B2B2B7">
                 <TextBox x:Name="LogBox" IsReadOnly="True" Height="150" FontFamily="Consolas" FontSize="12" Margin="0,6,0,0"
-                         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" BorderBrush="#4F535D" Background="{StaticResource FPanel}"/>
+                         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" BorderBrush="#545458" Background="{StaticResource FPanel}"/>
               </Expander>
 
             </Grid>
@@ -808,8 +808,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="Plan d'action" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-          <TextBlock Grid.Row="1" Text="Coche ce que tu veux faire. Rien ne change sur ton PC avant que tu cliques sur « Lancer les actions cochées »." Foreground="#AAB3BF" TextWrapping="Wrap" Margin="0,6,0,16"/>
+          <TextBlock Grid.Row="0" Text="Plan d'action" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+          <TextBlock Grid.Row="1" Text="Coche ce que tu veux faire. Rien ne change sur ton PC avant que tu cliques sur « Lancer les actions cochées »." Foreground="#B2B2B7" TextWrapping="Wrap" Margin="0,6,0,16"/>
           <ScrollViewer Grid.Row="2" Style="{StaticResource Page}">
             <StackPanel x:Name="PlanPanel"/>
           </ScrollViewer>
@@ -829,9 +829,9 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <TextBlock x:Name="DetTitle" Grid.Row="0" FontSize="21" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap"/>
-          <TextBlock x:Name="DetSub" Grid.Row="1" Foreground="#AAB3BF" TextWrapping="Wrap" Margin="0,6,0,14"/>
-          <Border Grid.Row="2" BorderBrush="#4F535D" BorderThickness="1" CornerRadius="6" Padding="6">
+          <TextBlock x:Name="DetTitle" Grid.Row="0" FontSize="21" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap"/>
+          <TextBlock x:Name="DetSub" Grid.Row="1" Foreground="#B2B2B7" TextWrapping="Wrap" Margin="0,6,0,14"/>
+          <Border Grid.Row="2" BorderBrush="#545458" BorderThickness="1" CornerRadius="12" Padding="6">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel x:Name="DetPanel" Margin="8,4"/>
             </ScrollViewer>
@@ -839,7 +839,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="False">
             <Button x:Name="BtnDetAll" Style="{StaticResource Ghost}" Content="Tout cocher" DockPanel.Dock="Left"/>
             <Button x:Name="BtnDetNone" Style="{StaticResource Ghost}" Content="Tout décocher" DockPanel.Dock="Left" Margin="10,0,0,0"/>
-            <TextBlock x:Name="DetCount" DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#9AA4B1" Margin="16,0,0,0"/>
+            <TextBlock x:Name="DetCount" DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#A3A3A8" Margin="16,0,0,0"/>
             <Button x:Name="BtnDetBack" Style="{StaticResource Primary}" Content="Retour au plan d'action" DockPanel.Dock="Right"/>
           </DockPanel>
         </Grid>
@@ -852,9 +852,9 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="Comptes utilisateurs de ce PC" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-          <Border Grid.Row="1" Background="{StaticResource FInfo}" BorderBrush="#4D7FC4" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,10,0,14">
-            <TextBlock Foreground="#BFDBFE" FontSize="13" TextWrapping="Wrap" Text="Windows ne garde jamais les mots de passe en clair : personne ne peut les afficher, ni cet outil, ni la commande « net user », même en administrateur. Tu peux par contre en définir un nouveau pour un compte local."/>
+          <TextBlock Grid.Row="0" Text="Comptes utilisateurs de ce PC" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+          <Border Grid.Row="1" Background="{StaticResource FInfo}" BorderBrush="#3F8F79" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,10,0,14">
+            <TextBlock Foreground="#DCEBE5" FontSize="13" TextWrapping="Wrap" Text="Windows ne garde jamais les mots de passe en clair : personne ne peut les afficher, ni cet outil, ni la commande « net user », même en administrateur. Tu peux par contre en définir un nouveau pour un compte local."/>
           </Border>
           <ScrollViewer Grid.Row="2" Style="{StaticResource Page}">
             <StackPanel x:Name="UsersPanel"/>
@@ -865,13 +865,13 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           </DockPanel>
           <!-- Fenêtre de changement de mot de passe -->
           <Grid x:Name="PwdOverlay" Grid.RowSpan="4" Background="#B3000000" Visibility="Collapsed" Margin="-30,-24,-30,-22">
-            <Border Background="{StaticResource FCard}" CornerRadius="6" Padding="26,22" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Background="{StaticResource FCard}" CornerRadius="12" Padding="26,22" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
               <StackPanel>
-                <TextBlock x:Name="PwdTitle" FontSize="19" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap"/>
+                <TextBlock x:Name="PwdTitle" FontSize="19" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap"/>
                 <TextBlock x:Name="PwdWarn" FontSize="12.5" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,8,0,14"/>
-                <TextBlock Text="Nouveau mot de passe" Foreground="#AAB3BF" FontSize="13"/>
+                <TextBlock Text="Nouveau mot de passe" Foreground="#B2B2B7" FontSize="13"/>
                 <PasswordBox x:Name="Pwd1" FontSize="15" Padding="6,5" Margin="0,4,0,10"/>
-                <TextBlock Text="Confirme le mot de passe" Foreground="#AAB3BF" FontSize="13"/>
+                <TextBlock Text="Confirme le mot de passe" Foreground="#B2B2B7" FontSize="13"/>
                 <PasswordBox x:Name="Pwd2" FontSize="15" Padding="6,5" Margin="0,4,0,6"/>
                 <TextBlock x:Name="PwdErr" Foreground="#F87171" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
@@ -891,8 +891,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="Rapports" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-          <TextBlock Grid.Row="1" x:Name="RepSub" Foreground="#AAB3BF" TextWrapping="Wrap" Margin="0,6,0,14"/>
+          <TextBlock Grid.Row="0" Text="Rapports" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+          <TextBlock Grid.Row="1" x:Name="RepSub" Foreground="#B2B2B7" TextWrapping="Wrap" Margin="0,6,0,14"/>
           <ScrollViewer Grid.Row="2" Style="{StaticResource Page}">
             <StackPanel x:Name="ReportsPanel"/>
           </ScrollViewer>
@@ -912,26 +912,26 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnPcPhone" Style="{StaticResource Primary}" Content="QR code téléphone" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" IsEnabled="False"/>
             <Grid DockPanel.Dock="Right" Width="236" VerticalAlignment="Center">
-              <TextBox x:Name="PcSearch" Height="38" FontSize="13.5" Padding="8,0" BorderBrush="#4F535E" BorderThickness="1" VerticalContentAlignment="Center"/>
-              <TextBlock x:Name="PcSearchHint" Text="Rechercher (ex. : nvidia, usb, ram)" FontSize="13" Foreground="#838D9A" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <TextBox x:Name="PcSearch" Height="38" FontSize="13.5" Padding="8,0" BorderBrush="#555558" BorderThickness="1" VerticalContentAlignment="Center"/>
+              <TextBlock x:Name="PcSearchHint" Text="Rechercher (ex. : nvidia, usb, ram)" FontSize="13" Foreground="#8C8C91" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
             </Grid>
             <StackPanel>
-              <TextBlock Text="Fiche du PC" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="PcSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,12,0" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="Fiche du PC" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="PcSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,12,0" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
           </DockPanel>
           <StackPanel Grid.Row="1">
             <Border Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
-            <Border x:Name="PcPhone" Background="{StaticResource FTeal}" BorderBrush="#3F7DF6" BorderThickness="1" CornerRadius="6" Padding="18,14" Margin="0,0,0,14" Visibility="Collapsed"/>
+            <Border x:Name="PcPhone" Background="{StaticResource FTeal}" BorderBrush="#3F8F78" BorderThickness="1" CornerRadius="12" Padding="18,14" Margin="0,0,0,14" Visibility="Collapsed"/>
           </StackPanel>
           <Grid Grid.Row="2">
             <ScrollViewer x:Name="PcScroll" Style="{StaticResource Page}">
               <StackPanel x:Name="PcPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="PcLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="360" Visibility="Collapsed">
-              <TextBlock Text="Lecture du matériel et des pilotes…" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
+              <TextBlock Text="Lecture du matériel et des pilotes…" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center"/>
               <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,0,0"/>
-              <TextBlock Text="Ça prend en général 5 à 20 secondes." FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+              <TextBlock Text="Ça prend en général 5 à 20 secondes." FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
             </StackPanel>
           </Grid>
           <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="False">
@@ -951,8 +951,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnUpdScan" Style="{StaticResource Ghost}" Content="Rechercher les mises à jour" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Mises à jour" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="UpdSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Mises à jour" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="UpdSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -961,18 +961,18 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="UpdPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="UpdLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="420" Visibility="Collapsed">
-              <TextBlock x:Name="UpdLoadTitle" Text="Recherche des mises à jour…" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="UpdLoadTitle" Text="Recherche des mises à jour…" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center"/>
               <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,0,0"/>
-              <TextBlock x:Name="UpdLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
+              <TextBlock x:Name="UpdLoadText" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
             </StackPanel>
           </Grid>
           <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="True">
             <Button x:Name="BtnUpdInstall" Style="{StaticResource Primary}" Content="Installer la sélection" DockPanel.Dock="Right" IsEnabled="False"/>
             <Button x:Name="BtnUpdCancel" Style="{StaticResource Danger}" Content="Arrêter après celle en cours" DockPanel.Dock="Right" Margin="0,0,10,0" Visibility="Collapsed"/>
             <CheckBox x:Name="UpdRestore" DockPanel.Dock="Left" IsChecked="True" VerticalAlignment="Center" Margin="0,0,16,0">
-              <TextBlock Text="Créer un point de restauration avant" FontSize="13" Foreground="#C5CCD6"/>
+              <TextBlock Text="Créer un point de restauration avant" FontSize="13" Foreground="#CBCBD0"/>
             </CheckBox>
-            <TextBlock x:Name="UpdStatus" FontSize="13" Foreground="#5B9BFF" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="UpdStatus" FontSize="13" Foreground="#F0F4F2" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
         </Grid>
 
@@ -991,18 +991,18 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <RadioButton x:Name="AppsModeTasks" Style="{StaticResource Seg}" GroupName="AppsMode" Content="Tâches planifiées"/>
             </StackPanel>
             <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-              <TextBlock x:Name="AppsTitle" Text="Applications" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="AppsSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock x:Name="AppsTitle" Text="Applications" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="AppsSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <DockPanel Grid.Row="1" Margin="0,14,0,0">
             <Button x:Name="BtnAppsRefresh" Style="{StaticResource Ghost}" Content="Actualiser" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <CheckBox x:Name="AppsShowSys" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed">
-              <TextBlock Text="Afficher aussi les tâches de Windows" FontSize="13" Foreground="#C5CCD6" VerticalAlignment="Center"/>
+              <TextBlock Text="Afficher aussi les tâches de Windows" FontSize="13" Foreground="#CBCBD0" VerticalAlignment="Center"/>
             </CheckBox>
             <Grid VerticalAlignment="Center">
-              <TextBox x:Name="AppsSearch" Height="38" FontSize="13.5" Padding="8,0" BorderBrush="#4F535E" BorderThickness="1" VerticalContentAlignment="Center"/>
-              <TextBlock x:Name="AppsSearchHint" Text="Rechercher" FontSize="13" Foreground="#838D9A" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <TextBox x:Name="AppsSearch" Height="38" FontSize="13.5" Padding="8,0" BorderBrush="#555558" BorderThickness="1" VerticalContentAlignment="Center"/>
+              <TextBlock x:Name="AppsSearchHint" Text="Rechercher" FontSize="13" Foreground="#8C8C91" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
             </Grid>
           </DockPanel>
           <Border Grid.Row="2" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1013,12 +1013,12 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="AppsPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="AppsLoading" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Width="440" Visibility="Collapsed">
-              <TextBlock x:Name="AppsLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+              <TextBlock x:Name="AppsLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
               <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,0,0"/>
-              <TextBlock x:Name="AppsLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
+              <TextBlock x:Name="AppsLoadText" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
             </StackPanel>
           </Grid>
-          <TextBlock x:Name="AppsStatus" Grid.Row="4" FontSize="13" Foreground="#5B9BFF" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          <TextBlock x:Name="AppsStatus" Grid.Row="4" FontSize="13" Foreground="#F0F4F2" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0"/>
         </Grid>
 
         <!-- DOUBLONS : fichiers inutilisés, restes de logiciels, doublons, logiciels en double (tout le PC) -->
@@ -1032,8 +1032,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnDupScan" Style="{StaticResource Ghost}" Content="Relancer l'analyse" DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="Collapsed"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Doublons et fichiers inutiles" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="DupSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Doublons et fichiers inutiles" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="DupSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1042,16 +1042,16 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="DupPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="DupLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="460" Visibility="Collapsed">
-              <TextBlock x:Name="DupLoadTitle" Text="Analyse du PC en cours…" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="DupLoadTitle" Text="Analyse du PC en cours…" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center"/>
               <ProgressBar x:Name="DupBar" Height="6" Margin="0,14,0,0" Maximum="100"/>
-              <TextBlock x:Name="DupLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="36"/>
+              <TextBlock x:Name="DupLoadText" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="36"/>
               <Button x:Name="BtnDupStop" Style="{StaticResource Danger}" Content="Arrêter l'analyse" HorizontalAlignment="Center" Margin="0,14,0,0"/>
             </StackPanel>
           </Grid>
           <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="True">
             <Button x:Name="BtnDupClean" Style="{StaticResource Primary}" Content="Mettre à la Corbeille" DockPanel.Dock="Right" IsEnabled="False" Visibility="Collapsed"/>
             <Button x:Name="BtnDupKill" Style="{StaticResource Danger}" Content="Supprimer définitivement" DockPanel.Dock="Right" Margin="0,0,10,0" IsEnabled="False" Visibility="Collapsed"/>
-            <TextBlock x:Name="DupStatus" FontSize="13" Foreground="#5B9BFF" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+            <TextBlock x:Name="DupStatus" FontSize="13" Foreground="#F0F4F2" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
           </DockPanel>
         </Grid>
 
@@ -1065,9 +1065,9 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnStartRefresh" Style="{StaticResource Ghost}" Content="Actualiser" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Démarrage" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="StartSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
-              <TextBlock x:Name="StartNote" Text="Changement enregistré : il comptera au prochain démarrage du PC." Foreground="#5B9BFF" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+              <TextBlock Text="Démarrage" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="StartSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock x:Name="StartNote" Text="Changement enregistré : il comptera au prochain démarrage du PC." Foreground="#F0F4F2" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1076,7 +1076,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="StartPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="StartLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="480" Visibility="Collapsed">
-              <TextBlock Text="Lecture des programmes au démarrage…" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center"/>
+              <TextBlock Text="Lecture des programmes au démarrage…" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center"/>
               <ProgressBar x:Name="StartBar" Height="6" Margin="0,14,0,0" Maximum="100"/>
             </StackPanel>
           </Grid>
@@ -1092,8 +1092,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnDiskRefresh" Style="{StaticResource Ghost}" Content="Actualiser" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Disques" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="DiskSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Disques" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="DiskSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1102,9 +1102,9 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="DiskPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="DiskLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="480" Visibility="Collapsed">
-              <TextBlock x:Name="DiskLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DiskLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
               <ProgressBar x:Name="DiskBar" Height="6" Margin="0,14,0,0" Maximum="100"/>
-              <TextBlock x:Name="DiskLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="40"/>
+              <TextBlock x:Name="DiskLoadText" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="40"/>
               <TextBlock x:Name="DiskWarn" Text="N'éteins pas le PC avant la fin." FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"/>
               <Button x:Name="BtnDiskStop" Style="{StaticResource Danger}" Content="Arrêter" HorizontalAlignment="Center" Margin="0,14,0,0"/>
             </StackPanel>
@@ -1121,8 +1121,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnUsbRefresh" Style="{StaticResource Ghost}" Content="Actualiser" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Clé USB" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="UsbSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Clé USB" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="UsbSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1131,9 +1131,9 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
               <StackPanel x:Name="UsbPanel"/>
             </ScrollViewer>
             <StackPanel x:Name="UsbLoading" VerticalAlignment="Center" HorizontalAlignment="Center" Width="480" Visibility="Collapsed">
-              <TextBlock x:Name="UsbLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#E8EBEF" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+              <TextBlock x:Name="UsbLoadTitle" FontSize="16" FontWeight="SemiBold" Foreground="#EBEBEC" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
               <ProgressBar x:Name="UsbBar" Height="6" Margin="0,14,0,0" Maximum="100"/>
-              <TextBlock x:Name="UsbLoadText" FontSize="13" Foreground="#9AA4B1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="54"/>
+              <TextBlock x:Name="UsbLoadText" FontSize="13" Foreground="#A3A3A8" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="54"/>
               <Button x:Name="BtnUsbStop" Style="{StaticResource Danger}" Content="Arrêter l'analyse" HorizontalAlignment="Center" Margin="0,14,0,0"/>
             </StackPanel>
           </Grid>
@@ -1149,8 +1149,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnSetReset" Style="{StaticResource Ghost}" Content="Réglages par défaut" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Paramètres" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="SetSub" Text="Chaque changement est enregistré tout de suite, à côté de tes rapports." Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Paramètres" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="SetSub" Text="Chaque changement est enregistré tout de suite, à côté de tes rapports." Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1169,8 +1169,8 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
           <DockPanel Grid.Row="0">
             <Button x:Name="BtnNewsOk" Style="{StaticResource Primary}" Content="C'est noté" DockPanel.Dock="Right" VerticalAlignment="Center"/>
             <StackPanel Margin="0,0,24,0">
-              <TextBlock Text="Quoi de neuf ?" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#E8EBEF"/>
-              <TextBlock x:Name="NewsSub" Foreground="#AAB3BF" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Quoi de neuf ?" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#EBEBEC"/>
+              <TextBlock x:Name="NewsSub" Foreground="#B2B2B7" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
           <Border Grid.Row="1" Height="1" Background="{StaticResource LineFill}" Margin="0,14,0,14"/>
@@ -1202,7 +1202,7 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
     <!-- PAGE D'ACCUEIL : présentation brève, sans les onglets ; le bouton « Diagnostic » ouvre le logiciel -->
     <Grid x:Name="vWelcome" Grid.RowSpan="3" Grid.ColumnSpan="2" Panel.ZIndex="5">
       <Grid.Background>
-        <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="0.95" RadiusY="0.95"><GradientStop Color="#12337F" Offset="0"/><GradientStop Color="#17191E" Offset="0.72"/><GradientStop Color="#17191E" Offset="1"/></RadialGradientBrush>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2A2A2D" Offset="0"/><GradientStop Color="#0D0D0F" Offset="1"/></LinearGradientBrush>
       </Grid.Background>
       <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
@@ -1213,11 +1213,11 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       <!-- Grand électrocardiogramme en arrière-plan (tracé par le code) -->
       <Grid x:Name="WelEcg" Grid.RowSpan="4" Height="150" VerticalAlignment="Bottom" Margin="-4,0,-4,24" IsHitTestVisible="False"/>
       <StackPanel x:Name="WelTop" Grid.Row="1" HorizontalAlignment="Center" MaxWidth="760">
-        <Border Width="84" Height="84" CornerRadius="12" Background="{StaticResource FIcon}" BorderBrush="#3F7DF6" BorderThickness="1" HorizontalAlignment="Center">
-          <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.3" Color="#3B7BFF"/></Border.Effect>
-          <Image x:Name="WelIcon" Width="54" Height="54" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Border Width="116" Height="116" HorizontalAlignment="Center">
+          <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.3" Color="#3ADDA7"/></Border.Effect>
+          <Image x:Name="WelIcon" Width="116" Height="116" RenderOptions.BitmapScalingMode="HighQuality"/>
         </Border>
-        <TextBlock Text="Diagnostic PC" FontSize="38" FontWeight="Light" FontFamily="Segoe UI Light" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+        <TextBlock Text="Diagnostic PC" FontSize="38" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="#F9FBFA" HorizontalAlignment="Center" Margin="0,18,0,0"/>
         <TextBlock Text="Vérifie la santé de ton PC et de tes clés USB, entretient tes disques, enlève ce qui ne sert plus et garde tout à jour. Rien ne change sans ton accord." FontSize="14.5" Foreground="#CCFFFFFF" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="23" MaxWidth="560" Margin="0,10,0,0"/>
       </StackPanel>
       <StackPanel x:Name="WelBottom" Grid.Row="2" HorizontalAlignment="Center" Margin="0,28,0,0">
@@ -1230,21 +1230,21 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
       </StackPanel>
     </Grid>
 
-    <TextBlock x:Name="Footer" Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Center" Margin="0,4,0,12" Foreground="#838D9A" FontSize="12.5"/>
+    <TextBlock x:Name="Footer" Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Center" Margin="0,4,0,12" Foreground="#8C8C91" FontSize="12.5"/>
 
     <!-- Boîte de dialogue du logiciel (confirmations, messages), par-dessus toute la fenêtre -->
-    <Grid x:Name="DlgOverlay" Grid.RowSpan="3" Grid.ColumnSpan="2" Panel.ZIndex="10" Background="#B3090A0C" Visibility="Collapsed">
-      <Border x:Name="DlgCard" BorderBrush="#3F7DF6" BorderThickness="1" Background="{StaticResource FCard}" CornerRadius="6" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,26,28,24">
+    <Grid x:Name="DlgOverlay" Grid.RowSpan="3" Grid.ColumnSpan="2" Panel.ZIndex="10" Background="#B309090A" Visibility="Collapsed">
+      <Border x:Name="DlgCard" BorderBrush="#3F8F78" BorderThickness="1" Background="{StaticResource FCard}" CornerRadius="24" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,26,28,24">
         <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.45"/></Border.Effect>
         <Border.RenderTransform><ScaleTransform x:Name="DlgScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
         <StackPanel>
           <StackPanel Orientation="Horizontal">
-            <Border x:Name="DlgIconBg" Width="44" Height="44" CornerRadius="6" Background="{StaticResource FIcon}" VerticalAlignment="Center">
-              <TextBlock x:Name="DlgIcon" Text="i" FontSize="21" FontWeight="SemiBold" Foreground="#5B9BFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border x:Name="DlgIconBg" Width="44" Height="44" CornerRadius="12" Background="{StaticResource FIcon}" VerticalAlignment="Center">
+              <TextBlock x:Name="DlgIcon" Text="i" FontSize="21" FontWeight="SemiBold" Foreground="#F0F4F2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
-            <TextBlock x:Name="DlgTitle" FontSize="19" FontWeight="SemiBold" Foreground="#E8EBEF" TextWrapping="Wrap" MaxWidth="360" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <TextBlock x:Name="DlgTitle" FontSize="19" FontWeight="SemiBold" Foreground="#EBEBEC" TextWrapping="Wrap" MaxWidth="360" VerticalAlignment="Center" Margin="16,0,0,0"/>
           </StackPanel>
-          <TextBlock x:Name="DlgText" FontSize="14" Foreground="#C5CCD6" TextWrapping="Wrap" LineHeight="21" Margin="60,12,0,0"/>
+          <TextBlock x:Name="DlgText" FontSize="14" Foreground="#CBCBD0" TextWrapping="Wrap" LineHeight="21" Margin="60,12,0,0"/>
           <StackPanel x:Name="DlgButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0"/>
         </StackPanel>
       </Border>
@@ -1258,31 +1258,31 @@ $PageEvents = @{}; foreach ($n in $PageNames) { $PageEvents[$n] = New-Object Thr
 #  par sa version claire (couleur absente de la liste = identique dans les deux modes).
 # =====================================================================
 $LightMap = @{
-    '#2A3350' = '#3D78F7'; '#1D4296' = '#2256E2'
+    '#2B302E' = '#17936E'; '#1A6650' = '#0F7558'
     # Textes
-    '#E8EBEF' = '#15232B'; '#DDE2E8' = '#272B35'; '#C5CCD6' = '#343843'; '#AAB3BF' = '#4B505B'; '#9AA4B1' = '#575B66'; '#838D9A' = '#646873'
-    '#F8FAFC' = '#13242B'; '#E6E9EE' = '#272B35'; '#F1F5FF' = '#123C9C'
-    '#B3FFFFFF' = '#383D49'; '#CCFFFFFF' = '#343843'; '#99FFFFFF' = '#505560'; '#73FFFFFF' = '#5B606C'; '#0DFFFFFF' = '#12000000'
+    '#EBEBEC' = '#16211D'; '#E1E1E5' = '#27272A'; '#CBCBD0' = '#323236'; '#B2B2B7' = '#515155'; '#A3A3A8' = '#5D5D60'; '#8C8C91' = '#6A6A6D'
+    '#F9FBFA' = '#15201D'; '#E9E9EB' = '#27272A'; '#F3FAF7' = '#0B6B4F'
+    '#E0FFFFFF' = '#37373B'; '#CCFFFFFF' = '#323236'; '#99FFFFFF' = '#56565A'; '#0DFFFFFF' = '#12000000'
     # Fenêtre, menu, en-tête, accueil
-    '#17191E' = '#D5D9E1'; '#15306F' = '#BCD0FA'; '#1C1D21' = '#E3E6EC'; '#171B26' = '#CDD3E0'; '#31343A' = '#E8EBF0'; '#222B42' = '#D0D6E3'
-    '#282B31' = '#EBEEF2'; '#191C24' = '#DADEE7'; '#121317' = '#E3E6EC'; '#16181F' = '#D6DBE3'; '#12337F' = '#A9C4FA'; '#24262A' = '#D3D7DF'
+    '#0D0D0F' = '#DADADD'; '#222225' = '#D1D1D7'; '#1A1A1C' = '#E6E6E9'; '#1C1C20' = '#D4D4D9'; '#2E2E30' = '#EBEBED'; '#232326' = '#D7D7DC'
+    '#262628' = '#EEEEEF'; '#131315' = '#DFDFE3'; '#111113' = '#E6E6E9'; '#121214' = '#DBDBDE'; '#2A2A2D' = '#C1C1C9'; '#222223' = '#D8D8DB'
     # Cartes et fonds (dégradés)
-    '#30333A' = '#F3F6F7'; '#20232B' = '#E1E5EC'; '#292C32' = '#EFF1F5'; '#1C1F27' = '#DFE3EA'; '#393D45' = '#DADEE6'; '#2A2C34' = '#C0C8D8'
-    '#282C36' = '#E2E6EF'; '#1A2B4C' = '#C2CDE3'; '#292E38' = '#DCE2ED'; '#1A315E' = '#B2C0DD'; '#25333A' = '#E3F0EC'; '#15463E' = '#C6E8DC'; '#1A5446' = '#B4E2D0'
+    '#2D2D30' = '#F5F5F6'; '#202022' = '#E5E5E8'; '#272729' = '#F1F1F4'; '#1C1C1F' = '#E3E3E7'; '#363639' = '#DFDFE2'; '#28282E' = '#C9C9CF'
+    '#28282B' = '#E7E7EA'; '#263430' = '#CFCFD6'; '#29292D' = '#E3E3E6'; '#2C4039' = '#C3C3CC'; '#26322E' = '#E8F2EE'; '#2C473E' = '#D1E4DD'; '#325247' = '#C3DCD2'
     '#302A33' = '#F6EBEC'; '#4A2329' = '#F4D3D5'; '#33292F' = '#F5E6E7'; '#552429' = '#F1C6C9'; '#2F2D2C' = '#F6F0E2'; '#453717' = '#F3E1B8'; '#35302B' = '#F5EDDC'; '#54401A' = '#F0D89F'
-    '#2A2D35' = '#E9EFF7'; '#1B2F4E' = '#CADCF4'; '#2B2F39' = '#E4ECF7'; '#1D3A63' = '#BBD3F3'; '#2F2D3D' = '#EEEAF7'; '#3F2F66' = '#DACDF3'
+    '#28282F' = '#EDF3F1'; '#273631' = '#D6E8E1'; '#2A2A2E' = '#E9F2EE'; '#2C3F38' = '#CBE3DA'; '#2F2D3D' = '#EEEAF7'; '#3F2F66' = '#DACDF3'
     # Fonds unis
-    '#2C2F35' = '#EAEDF1'; '#25272C' = '#E9ECF0'; '#353840' = '#D3D8E1'; '#303339' = '#DDE1E8'; '#202125' = '#F4F7F8'; '#383B41' = '#C3C9D3'; '#233353' = '#B5C2DD'
-    '#1F2736' = '#D5DCEA'; '#1A2742' = '#CDD6E7'; '#16302C' = '#D6EDE4'; '#1A3D36' = '#C9E8DB'; '#33232A' = '#F5DFE1'; '#3A2327' = '#F2D5D7'; '#2F2A1E' = '#F5E9CD'; '#3A3020' = '#F2E2BC'
-    '#22262F' = '#DAE6F6'; '#1E2A40' = '#CFDFF5'; '#2D2640' = '#E4DBF5'
+    '#29292C' = '#EDEDEE'; '#232325' = '#ECECED'; '#323235' = '#D8D8DC'; '#2D2D2F' = '#E1E1E4'; '#1E1E1F' = '#F6F6F7'; '#343436' = '#C9C9CD'; '#2C3834' = '#C5C5CD'
+    '#252D2B' = '#DDDDE2'; '#26302D' = '#D8D8DD'; '#21312B' = '#DEEBE6'; '#273C35' = '#D3E5DE'; '#33232A' = '#F5DFE1'; '#3A2327' = '#F2D5D7'; '#2F2A1E' = '#F5E9CD'; '#3A3020' = '#F2E2BC'
+    '#28282C' = '#E2EEE9'; '#27312E' = '#DAEAE4'; '#2D2640' = '#E4DBF5'
     # Traits et contours
-    '#4F535D' = '#9DA7B7'; '#5B606B' = '#8A95A7'; '#4F535E' = '#939DAD'; '#5F646E' = '#7C8698'; '#454951' = '#A3ACBB'; '#41454D' = '#A6AEBD'; '#3D4047' = '#B4BBC8'; '#3E424C' = '#BCC3CF'
-    '#383B42' = '#B4BBC8'; '#494C54' = '#494C54'; '#535862' = '#939DAD'; '#333740' = '#C2C8D3'; '#3F7DF6' = '#3B74E0'; '#2A8F6B' = '#5FB795'; '#2F4267' = '#8C9FC5'; '#4D7FC4' = '#6E97D0'
+    '#545458' = '#A7A7AD'; '#616165' = '#95959C'; '#555558' = '#9D9DA3'; '#656568' = '#87878E'; '#404044' = '#ACACB2'; '#3D3D40' = '#AFAFB4'; '#39393B' = '#BCBCC1'; '#3B3B3F' = '#C3C3C8'
+    '#343437' = '#BCBCC1'; '#4D4D50' = '#4D4D50'; '#59595C' = '#9D9DA3'; '#313134' = '#C8C8CD'; '#3F8F78' = '#5FA893'; '#2E8F72' = '#8CCDB8'; '#4B5F58' = '#9DB0A9'; '#3F8F79' = '#5FA894'
     # Couleurs d'état (textes)
-    '#5B9BFF' = '#1B4FC4'; '#8DB8FF' = '#1B4FC4'; '#A9CAFF' = '#2560DD'; '#34D399' = '#04714F'; '#F87171' = '#B3201F'; '#FCA5A5' = '#B3201F'; '#FBBF24' = '#8A4B08'; '#FCD34D' = '#7C4305'
-    '#93BAFD' = '#1D4FC4'; '#BFDBFE' = '#1E3A8A'; '#C4B5FD' = '#5B2BBF'; '#8A3B3B' = '#D08A8C'
+    '#F0F4F2' = '#0B6B52'; '#B5CEC5' = '#0B6B52'; '#E9F3EF' = '#17936E'; '#CDEFE2' = '#0B6B53'; '#F87171' = '#B3201F'; '#FCA5A5' = '#B3201F'; '#FBBF24' = '#8A4B08'; '#FCD34D' = '#7C4305'
+    '#CFE3DB' = '#0B6B50'; '#DCEBE5' = '#0F3A30'; '#C4B5FD' = '#5B2BBF'; '#8A3B3B' = '#D08A8C'
     # Électrocardiogramme de l'accueil
-    '#2E3F7DF6' = '#55113B8F'; '#008DB8FF' = '#000C3689'; '#668DB8FF' = '#770C3689'; '#D98DB8FF' = '#F00C3689'
+    '#2E3ADDA6' = '#550F7A5E'; '#005AF1AE' = '#000B6B51'; '#665AF1AE' = '#770B6B51'; '#D95AF1AE' = '#F00B6B51'
 }
 $script:Light = $false
 function Get-ThemeHex([string]$hex) { if ($script:Light -and $LightMap.ContainsKey($hex)) { return $LightMap[$hex] }; return $hex }
@@ -1416,17 +1416,17 @@ function Test-LightWanted {
 function Update-Theme { $w = Test-LightWanted; if ($w -ne $script:Light) { Set-Theme $w } }
 # Fond en dégradé d'une couleur du thème (anthracite, ou vers la couleur du niveau). Chaque dégradé n'est créé qu'une fois.
 $FillMap = @{
-    '#2C2F35' = '#30333A', '#20232B'; '#25272C' = '#292C32', '#1C1F27'; '#353840' = '#393D45', '#2A2C34'
-    '#1F2736' = '#282C36', '#1A2B4C'; '#1A2742' = '#292E38', '#1A315E'; '#16302C' = '#25333A', '#15463E'; '#1A3D36' = '#292E38', '#1A5446'
+    '#29292C' = '#2D2D30', '#202022'; '#232325' = '#272729', '#1C1C1F'; '#323235' = '#363639', '#28282E'
+    '#252D2B' = '#28282B', '#263430'; '#26302D' = '#29292D', '#2C4039'; '#21312B' = '#26322E', '#2C473E'; '#273C35' = '#29292D', '#325247'
     '#33232A' = '#302A33', '#4A2329'; '#3A2327' = '#33292F', '#552429'; '#2F2A1E' = '#2F2D2C', '#453717'; '#3A3020' = '#35302B', '#54401A'
-    '#22262F' = '#2A2D35', '#1B2F4E'; '#1E2A40' = '#2B2F39', '#1D3A63'; '#2D2640' = '#2F2D3D', '#3F2F66'
-    '#3B7BFF' = '#2A63EA', '#1A3FA8'; '#F59E0B' = '#D97706', '#92400E'; '#EF4444' = '#DC2626', '#8F1D1D'; '#9AA4B1' = '#6F737C', '#494C54'
+    '#28282C' = '#28282F', '#273631'; '#27312E' = '#2A2A2E', '#2C3F38'; '#2D2640' = '#2F2D3D', '#3F2F66'
+    '#3ADDA7' = '#1FA37F', '#14785E'; '#F59E0B' = '#D97706', '#92400E'; '#EF4444' = '#DC2626', '#8F1D1D'; '#A3A3A8' = '#747477', '#4D4D50'
 }
 $FillCache = @{}
 function Fill([string]$hex) {
     if ($FillCache.ContainsKey($hex)) { return $FillCache[$hex] }
     $m = $FillMap[$hex]; if (-not $m) { return (Brush $hex) }
-    $g = New-Object System.Windows.Media.LinearGradientBrush; $g.StartPoint = '0,0'; $g.EndPoint = '1,1'
+    $g = New-Object System.Windows.Media.LinearGradientBrush; $g.StartPoint = '0,0'; $g.EndPoint = '0,1'
     [void]$g.GradientStops.Add((New-ThemeStop $m[0] 0)); [void]$g.GradientStops.Add((New-ThemeStop $m[1] 1))
     $FillCache[$hex] = $g
     return $g
@@ -1435,24 +1435,24 @@ function Fill([string]$hex) {
 function SideEdge([string]$hex) {
     $k = "edge$hex"; if ($FillCache.ContainsKey($k)) { return $FillCache[$k] }
     $g = New-Object System.Windows.Media.LinearGradientBrush; $g.MappingMode = 'Absolute'; $g.StartPoint = '0,0'; $g.EndPoint = '4,0'
-    foreach ($s in @(@($hex, 0), @($hex, 0.8), @('#4F535D', 0.8), @('#4F535D', 1))) { [void]$g.GradientStops.Add((New-ThemeStop $s[0] $s[1])) }
+    foreach ($s in @(@($hex, 0), @($hex, 0.8), @('#545458', 0.8), @('#545458', 1))) { [void]$g.GradientStops.Add((New-ThemeStop $s[0] $s[1])) }
     $FillCache[$k] = $g
     return $g
 }
 $LvlInfo = @{
     'Critique'  = @{ Label = 'Problème';   Fg = '#F87171'; Bg = '#33232A'; Bar = '#EF4444'; Rank = 0 }
     'Attention' = @{ Label = 'À vérifier'; Fg = '#FBBF24'; Bg = '#2F2A1E'; Bar = '#F59E0B'; Rank = 1 }
-    'Info'      = @{ Label = 'Info';       Fg = '#93BAFD'; Bg = '#22262F'; Bar = '#3B82F6'; Rank = 2 }
-    'OK'        = @{ Label = 'OK';         Fg = '#34D399'; Bg = '#16302C'; Bar = '#3B7BFF'; Rank = 3 }
+    'Info'      = @{ Label = 'Info';       Fg = '#CFE3DB'; Bg = '#28282C'; Bar = '#2FCF9C'; Rank = 2 }
+    'OK'        = @{ Label = 'OK';         Fg = '#CDEFE2'; Bg = '#21312B'; Bar = '#3ADDA7'; Rank = 3 }
 }
-$ColorHex = @{ Green = '#34D399'; Yellow = '#FBBF24'; Red = '#F87171'; DarkGray = '#9AA4B1'; Gray = '#AAB3BF'; White = '#E8EBEF'; DarkGreen = '#34D399'; Cyan = '#5B9BFF' }
+$ColorHex = @{ Green = '#CDEFE2'; Yellow = '#FBBF24'; Red = '#F87171'; DarkGray = '#A3A3A8'; Gray = '#B2B2B7'; White = '#EBEBEC'; DarkGreen = '#CDEFE2'; Cyan = '#F0F4F2' }
 # « 3 élément(s) » s'affiche « 3 éléments », et « 1 élément(s) » s'affiche « 1 élément »
 $PluralEval = [System.Text.RegularExpressions.MatchEvaluator] { param($m) $x = $(if ([double]($m.Groups[1].Value -replace '\s', '') -ge 2) { 's' } else { '' }); return $m.Value.Replace('(s)', $x).Replace('brutal(aux)', $(if ($x) { 'brutaux' } else { 'brutal' })) }
 function Format-Plural([string]$t) {
     if ($t.IndexOf('(s)') -lt 0) { return $t }
     return [regex]::Replace($t, '(\d+)([^\d\r\n.:;!?]*)', $PluralEval)
 }
-function Text([string]$t, [double]$size = 14, [string]$color = '#E8EBEF', [string]$weight = 'Normal') {
+function Text([string]$t, [double]$size = 14, [string]$color = '#EBEBEC', [string]$weight = 'Normal') {
     $tb = New-Object System.Windows.Controls.TextBlock
     $tb.Text = (Format-Plural $t); $tb.FontSize = $size; $tb.Foreground = (Brush $color); $tb.FontWeight = $weight
     $tb.TextWrapping = 'Wrap'
@@ -1483,8 +1483,8 @@ function Set-Bar($pb, [double]$v) {
 #  Show-Message garde le même usage : renvoie 'Yes', 'No' ou 'OK'.
 # =====================================================================
 $DlgKinds = @{
-    'Information' = @{ Icon = 'i'; Bg = '#1A2742'; Fg = '#5B9BFF'; Title = 'Diagnostic PC' }
-    'Question'    = @{ Icon = '?'; Bg = '#1A2742'; Fg = '#5B9BFF'; Title = 'Diagnostic PC' }
+    'Information' = @{ Icon = 'i'; Bg = '#26302D'; Fg = '#F0F4F2'; Title = 'Diagnostic PC' }
+    'Question'    = @{ Icon = '?'; Bg = '#26302D'; Fg = '#F0F4F2'; Title = 'Diagnostic PC' }
     'Warning'     = @{ Icon = '!'; Bg = '#3A3020'; Fg = '#FBBF24'; Title = 'Attention' }
     'Error'       = @{ Icon = '×'; Bg = '#3A2327'; Fg = '#F87171'; Title = 'Un problème est survenu' }
 }
@@ -1586,8 +1586,8 @@ function Set-TitleBar {
     try {
         $h = (New-Object System.Windows.Interop.WindowInteropHelper($Win)).Handle
         if ($h -eq [IntPtr]::Zero) { return }   # fenêtre pas encore créée
-        # Couleurs au format 0x00BBGGRR : fond, texte, bordure (sombre : #17191E, #C5CCD6, #383B42 ; jour : #D5D9E1, #343843, #9DA7B7)
-        $tc = $(if ($script:Light) { @(0, 0x00E1D9D5, 0x00433834, 0x00B7A79D) } else { @(1, 0x001E1917, 0x00D6CCC5, 0x00423B38) })
+        # Couleurs au format 0x00BBGGRR : fond, texte, bordure (sombre : #0D0D0F, #CBCBD0, #343437 ; jour : #DADADD, #323236, #A7A7AD)
+        $tc = $(if ($script:Light) { @(0, 0x00DDDADA, 0x00363232, 0x00ADA7A7) } else { @(1, 0x000F0D0D, 0x00D0CBCB, 0x00373434) })
         foreach ($a in @(@(20, $tc[0]), @(35, $tc[1]), @(36, $tc[2]), @(34, $tc[3]), @(33, 1))) { $v = [int]$a[1]; [void][DiagPC.Dwm]::DwmSetWindowAttribute($h, [int]$a[0], [ref]$v, 4) }
     } catch {}
 }
@@ -1632,8 +1632,8 @@ function New-EcgTrace {
         $p.StrokeLineJoin = 'Round'; $p.StrokeStartLineCap = 'Round'; $p.StrokeEndLineCap = 'Round'; $p.SnapsToDevicePixels = $false
         $p
     }
-    $base = & $mk '#41454D' 1.4
-    $glow = & $mk '#A9CAFF' 2.1
+    $base = & $mk '#3D3D40' 1.4
+    $glow = & $mk '#E9F3EF' 2.1
     $mask = New-Object System.Windows.Media.LinearGradientBrush; $mask.StartPoint = '0,0.5'; $mask.EndPoint = '1,0.5'
     foreach ($s in @(@(0, '#00FFFFFF'), @(0.05, '#00FFFFFF'), @(0.38, '#88FFFFFF'), @(0.5, '#FFFFFFFF'), @(0.515, '#00FFFFFF'), @(1, '#00FFFFFF'))) {
         [void]$mask.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($s[1]), $s[0])))
@@ -1671,13 +1671,13 @@ function New-TimelineCell([int]$i, [int]$total, [double]$labSize) {
     if ($i -eq 0) { $lineL.Root.Visibility = 'Hidden' }; if ($i -eq $total - 1) { $lineR.Root.Visibility = 'Hidden' }
     [void]$line.Children.Add($lineL.Root); [void]$line.Children.Add($lineR.Root)
     $dot = New-Object System.Windows.Controls.Border
-    $dot.Width = 30; $dot.Height = 30; $dot.CornerRadius = 6; $dot.BorderThickness = 1.5; $dot.HorizontalAlignment = 'Center'
+    $dot.Width = 30; $dot.Height = 30; $dot.CornerRadius = 10; $dot.BorderThickness = 1.5; $dot.HorizontalAlignment = 'Center'
     [System.Windows.Controls.Grid]::SetColumnSpan($dot, 2)
-    $num = Text ([string]($i + 1)) 13 '#5B9BFF' 'SemiBold'; $num.HorizontalAlignment = 'Center'; $num.TextAlignment = 'Center'
+    $num = Text ([string]($i + 1)) 13 '#F0F4F2' 'SemiBold'; $num.HorizontalAlignment = 'Center'; $num.TextAlignment = 'Center'
     $dot.Child = $num
     [void]$line.Children.Add($dot)
     [void]$g.Children.Add($line)
-    $lab = Text $PartNames[$i] $labSize '#C5CCD6'; $lab.TextAlignment = 'Center'; $lab.HorizontalAlignment = 'Center'; $lab.VerticalAlignment = 'Top'; $lab.Margin = '6,8,6,0'
+    $lab = Text $PartNames[$i] $labSize '#CBCBD0'; $lab.TextAlignment = 'Center'; $lab.HorizontalAlignment = 'Center'; $lab.VerticalAlignment = 'Top'; $lab.Margin = '6,8,6,0'
     [System.Windows.Controls.Grid]::SetRow($lab, 1)
     [void]$g.Children.Add($lab)
     return @{ Root = $g; Dot = $dot; Num = $num; Lab = $lab; L = $lineL.Base; R = $lineR.Base; EL = $lineL; ER = $lineR }
@@ -1686,8 +1686,8 @@ function New-TimelineCell([int]$i, [int]$total, [double]$labSize) {
 $script:HomeCells = @()
 for ($i = 0; $i -lt $PartNames.Count; $i++) {
     $c = New-TimelineCell $i $PartNames.Count 13.5; $script:HomeCells += , $c
-    $c.Dot.Background = (Fill '#2C2F35'); $c.Dot.BorderBrush = (Brush '#3B7BFF')
-    $c.L.Stroke = (Brush '#2F4267'); $c.R.Stroke = (Brush '#2F4267')
+    $c.Dot.Background = (Fill '#29292C'); $c.Dot.BorderBrush = (Brush '#3ADDA7')
+    $c.L.Stroke = (Brush '#4B5F58'); $c.R.Stroke = (Brush '#4B5F58')
     [void]$U.HomeParts.Children.Add($c.Root)
 }
 function Update-HomeInfo {
@@ -1717,20 +1717,20 @@ function Set-Part([int]$no) {
         $r = $script:PartRows[$i]
         Stop-Ecg $r.EL; Stop-Ecg $r.ER
         if ($i + 1 -lt $no) {
-            $r.Dot.Background = (Fill '#3B7BFF'); $r.Dot.BorderBrush = (Brush '#3B7BFF'); $r.Num.Text = '✓'; $r.Num.Foreground = (Brush '#FFFFFF')
-            $r.Lab.Foreground = (Brush '#34D399'); $r.Lab.FontWeight = 'Normal'
-            $r.L.Stroke = (Brush '#3B7BFF'); $r.R.Stroke = (Brush '#3B7BFF')
+            $r.Dot.Background = (Fill '#3ADDA7'); $r.Dot.BorderBrush = (Brush '#3ADDA7'); $r.Num.Text = '✓'; $r.Num.Foreground = (Brush '#FFFFFF')
+            $r.Lab.Foreground = (Brush '#CDEFE2'); $r.Lab.FontWeight = 'Normal'
+            $r.L.Stroke = (Brush '#3ADDA7'); $r.R.Stroke = (Brush '#3ADDA7')
         } elseif ($i + 1 -eq $no) {
-            $r.Dot.Background = (Fill '#2C2F35'); $r.Dot.BorderBrush = (Brush '#3B7BFF'); $r.Num.Text = [string]($i + 1); $r.Num.Foreground = (Brush '#34D399')
-            $r.Lab.Foreground = (Brush '#E8EBEF'); $r.Lab.FontWeight = 'SemiBold'
-            $r.L.Stroke = (Brush '#3B7BFF'); $r.R.Stroke = (Brush '#2F4267')
+            $r.Dot.Background = (Fill '#29292C'); $r.Dot.BorderBrush = (Brush '#3ADDA7'); $r.Num.Text = [string]($i + 1); $r.Num.Foreground = (Brush '#CDEFE2')
+            $r.Lab.Foreground = (Brush '#EBEBEC'); $r.Lab.FontWeight = 'SemiBold'
+            $r.L.Stroke = (Brush '#3ADDA7'); $r.R.Stroke = (Brush '#4B5F58')
             Start-Ecg $r.EL 0 0.55 1.5 ([System.Windows.Media.Animation.RepeatBehavior]::Forever)
             Start-Ecg $r.ER 0.55 1.1 1.5 ([System.Windows.Media.Animation.RepeatBehavior]::Forever)
             continue
         } else {
-            $r.Dot.Background = (Fill '#2C2F35'); $r.Dot.BorderBrush = (Brush '#4F535E'); $r.Num.Text = [string]($i + 1); $r.Num.Foreground = (Brush '#9AA4B1')
-            $r.Lab.Foreground = (Brush '#9AA4B1'); $r.Lab.FontWeight = 'Normal'
-            $r.L.Stroke = (Brush '#41454D'); $r.R.Stroke = (Brush '#41454D')
+            $r.Dot.Background = (Fill '#29292C'); $r.Dot.BorderBrush = (Brush '#555558'); $r.Num.Text = [string]($i + 1); $r.Num.Foreground = (Brush '#A3A3A8')
+            $r.Lab.Foreground = (Brush '#A3A3A8'); $r.Lab.FontWeight = 'Normal'
+            $r.L.Stroke = (Brush '#3D3D40'); $r.R.Stroke = (Brush '#3D3D40')
         }
     }
 }
@@ -1741,7 +1741,7 @@ $script:StepRows = @()
 function Build-Steps([string[]]$names) {
     $U.StepsPanel.Children.Clear()
     $script:StepRows = @()
-    $script:StepCount = Text '' 13 '#5B9BFF' 'SemiBold'; $script:StepCount.Margin = '0,0,0,8'; $script:StepCount.Visibility = 'Collapsed'; [void]$U.StepsPanel.Children.Add($script:StepCount)
+    $script:StepCount = Text '' 13 '#F0F4F2' 'SemiBold'; $script:StepCount.Margin = '0,0,0,8'; $script:StepCount.Visibility = 'Collapsed'; [void]$U.StepsPanel.Children.Add($script:StepCount)
     foreach ($n in $names) {
         $g = New-Object System.Windows.Controls.Grid
         $g.Margin = '0,0,0,2'; $g.MinHeight = 38
@@ -1750,12 +1750,12 @@ function Build-Steps([string[]]$names) {
             if ($w -gt 0) { $cd.Width = $w }
             $g.ColumnDefinitions.Add($cd)
         }
-        $gl = Text '○' 15 '#838D9A' 'SemiBold'; $gl.VerticalAlignment = 'Center'
-        $nm = Text $n 14 '#9AA4B1'; $nm.VerticalAlignment = 'Center'; $nm.Margin = '0,0,12,0'
+        $gl = Text '○' 15 '#8C8C91' 'SemiBold'; $gl.VerticalAlignment = 'Center'
+        $nm = Text $n 14 '#A3A3A8'; $nm.VerticalAlignment = 'Center'; $nm.Margin = '0,0,12,0'
         $pb = New-Object System.Windows.Controls.ProgressBar
         $pb.Maximum = 100; $pb.Value = 0; $pb.VerticalAlignment = 'Center'
         $pb.Height = 10
-        $pc = Text '' 12.5 '#9AA4B1' 'SemiBold'; $pc.VerticalAlignment = 'Center'; $pc.TextAlignment = 'Right'
+        $pc = Text '' 12.5 '#A3A3A8' 'SemiBold'; $pc.VerticalAlignment = 'Center'; $pc.TextAlignment = 'Right'
         [System.Windows.Controls.Grid]::SetColumn($nm, 1)
         [System.Windows.Controls.Grid]::SetColumn($pb, 2)
         [System.Windows.Controls.Grid]::SetColumn($pc, 3)
@@ -1781,10 +1781,10 @@ function Set-Step($d) {
     if ($d.I -lt 0 -or $d.I -ge $script:StepRows.Count) { return }
     $r = $script:StepRows[$d.I]
     switch ($d.State) {
-        'run'  { $r.Glyph.Text = '●'; $r.Glyph.Foreground = (Brush '#3B7BFF'); $r.Name.Foreground = (Brush '#E8EBEF'); $r.Name.FontWeight = 'SemiBold'; $r.Bar.Tag = $(if ($Cfg.Anim) { 'run' } else { '' }); $r.Bar.Foreground = $Win.FindResource('Accent'); Set-Bar $r.Bar $d.Pct; $r.Pct.Text = "$($d.Pct) %" }
-        'done' { $r.Glyph.Text = '✓'; $r.Glyph.Foreground = (Brush '#3B7BFF'); $r.Name.Foreground = (Brush '#E8EBEF'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; $r.Bar.Foreground = $Win.FindResource('Accent'); Set-Bar $r.Bar 100; $r.Pct.Text = '100 %' }
+        'run'  { $r.Glyph.Text = '●'; $r.Glyph.Foreground = (Brush '#F0F4F2'); $r.Name.Foreground = (Brush '#EBEBEC'); $r.Name.FontWeight = 'SemiBold'; $r.Bar.Tag = $(if ($Cfg.Anim) { 'run' } else { '' }); $r.Bar.Foreground = $Win.FindResource('Accent'); Set-Bar $r.Bar $d.Pct; $r.Pct.Text = "$($d.Pct) %" }
+        'done' { $r.Glyph.Text = '✓'; $r.Glyph.Foreground = (Brush '#F0F4F2'); $r.Name.Foreground = (Brush '#EBEBEC'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; $r.Bar.Foreground = $Win.FindResource('Accent'); Set-Bar $r.Bar 100; $r.Pct.Text = '100 %' }
         'fail' { $r.Glyph.Text = '✕'; $r.Glyph.Foreground = (Brush '#EF4444'); $r.Name.Foreground = (Brush '#F87171'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; $r.Bar.Foreground = $Win.FindResource('DangerGrad'); Set-Bar $r.Bar 100; $r.Pct.Text = 'échec' }
-        'skip' { $r.Glyph.Text = '–'; $r.Glyph.Foreground = (Brush '#838D9A'); $r.Name.Foreground = (Brush '#838D9A'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; Set-Bar $r.Bar 0; $r.Pct.Text = 'ignorée' }
+        'skip' { $r.Glyph.Text = '–'; $r.Glyph.Foreground = (Brush '#8C8C91'); $r.Name.Foreground = (Brush '#8C8C91'); $r.Name.FontWeight = 'Normal'; $r.Bar.Tag = $null; Set-Bar $r.Bar 0; $r.Pct.Text = 'ignorée' }
         default { $r.Glyph.Text = '○'; $r.Bar.Tag = $null; Set-Bar $r.Bar 0; $r.Pct.Text = '' }
     }
     if ($d.State -in 'done', 'skip') { Hide-DoneStep $r }
@@ -1802,11 +1802,11 @@ $U.LogExp.Add_Expanded({
     $U.LogBox.ScrollToEnd()
 })
 function Add-Result($d) {
-    $col = $ColorHex[[string]$d.Color]; if (-not $col) { $col = '#E8EBEF' }
-    $bg = '#353840'
-    switch ([string]$d.Color) { 'Green' { $bg = '#16302C' } 'Yellow' { $bg = '#2F2A1E' } 'Red' { $bg = '#33232A' } }
+    $col = $ColorHex[[string]$d.Color]; if (-not $col) { $col = '#EBEBEC' }
+    $bg = '#323235'
+    switch ([string]$d.Color) { 'Green' { $bg = '#21312B' } 'Yellow' { $bg = '#2F2A1E' } 'Red' { $bg = '#33232A' } }
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill $bg); $b.Padding = '12,7'; $b.Margin = '0,0,0,6'
+    $b.CornerRadius = 14; $b.Background = (Fill $bg); $b.Padding = '12,7'; $b.Margin = '0,0,0,6'
     $b.Child = (Text $d.Text 13.5 $col 'SemiBold')
     [void]$U.ResultsPanel.Children.Add($b)
     while ($U.ResultsPanel.Children.Count -gt 2) { $U.ResultsPanel.Children.RemoveAt(0) }
@@ -1830,8 +1830,8 @@ function Build-Plan {
     $script:PlanRows = @()
     foreach ($a in $script:Actions) {
         $card = New-Object System.Windows.Controls.Border
-        $card.CornerRadius = 6; $card.BorderBrush = (Brush '#4F535D'); $card.BorderThickness = 1
-        $card.Padding = '16,12'; $card.Margin = '0,0,0,10'; $card.Background = (Fill '#2C2F35')
+        $card.CornerRadius = 14; $card.BorderBrush = (Brush '#545458'); $card.BorderThickness = 1
+        $card.Padding = '16,12'; $card.Margin = '0,0,0,10'; $card.Background = (Fill '#29292C')
         $g = New-Object System.Windows.Controls.Grid
         foreach ($w in 'Auto', '*', 'Auto') {
             $cd = New-Object System.Windows.Controls.ColumnDefinition
@@ -1842,8 +1842,8 @@ function Build-Plan {
         $cb.VerticalAlignment = 'Center'; $cb.Margin = '0,0,14,0'; $cb.Tag = $a
         $cb.LayoutTransform = New-Object System.Windows.Media.ScaleTransform(1.3, 1.3)
         $sp = New-Object System.Windows.Controls.StackPanel
-        [void]$sp.Children.Add((Text $a.Title 15 '#E8EBEF' 'SemiBold'))
-        $hint = Text $a.Hint 13 '#9AA4B1'; $hint.Margin = '0,3,0,0'
+        [void]$sp.Children.Add((Text $a.Title 15 '#EBEBEC' 'SemiBold'))
+        $hint = Text $a.Hint 13 '#A3A3A8'; $hint.Margin = '0,3,0,0'
         [void]$sp.Children.Add($hint)
         [System.Windows.Controls.Grid]::SetColumn($sp, 1)
         [void]$g.Children.Add($cb); [void]$g.Children.Add($sp)
@@ -1854,7 +1854,7 @@ function Build-Plan {
             $bt = New-Object System.Windows.Controls.Button
             $bt.Style = $Win.FindResource('Ghost'); $bt.Content = 'Choisir…'; $bt.Tag = $a
             $bt.Add_Click({ param($s, $e) Show-Detail $s.Tag })
-            $cnt = Text '' 12 '#9AA4B1'; $cnt.HorizontalAlignment = 'Center'; $cnt.Margin = '0,4,0,0'
+            $cnt = Text '' 12 '#A3A3A8'; $cnt.HorizontalAlignment = 'Center'; $cnt.Margin = '0,4,0,0'
             [void]$rp.Children.Add($bt); [void]$rp.Children.Add($cnt)
             [System.Windows.Controls.Grid]::SetColumn($rp, 2)
             [void]$g.Children.Add($rp)
@@ -1881,7 +1881,7 @@ function Show-Detail($a) {
     $U.DetPanel.Children.Clear()
     foreach ($it in $a.Items) {
         $cb = New-Object System.Windows.Controls.CheckBox
-        $tb = Text $it.Label 13.5 '#DDE2E8'
+        $tb = Text $it.Label 13.5 '#E1E1E5'
         $cb.Content = $tb; $cb.IsChecked = [bool]$it.On; $cb.Tag = $it; $cb.Margin = '0,5'
         $cb.Add_Click({ param($s, $e) $s.Tag.On = [bool]$s.IsChecked; Update-DetCount })
         [void]$U.DetPanel.Children.Add($cb)
@@ -2036,40 +2036,40 @@ function New-QuickBar($p) {
 # =====================================================================
 #  Résultats
 # =====================================================================
-function New-Card([string]$bg = '#2C2F35', [string]$border = '#4F535D') {
+function New-Card([string]$bg = '#29292C', [string]$border = '#545458') {
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill $bg); $b.BorderBrush = (Brush $border); $b.BorderThickness = 1
+    $b.CornerRadius = 14; $b.Background = (Fill $bg); $b.BorderBrush = (Brush $border); $b.BorderThickness = 1
     $b.Padding = '16,12'; $b.Margin = '0,0,0,10'
     return $b
 }
 function New-Point($p, [switch]$WithSection) {
     $li = $LvlInfo[[string]$p.Niveau]; if (-not $li) { $li = $LvlInfo['Info'] }
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill $li.Bg); $b.BorderBrush = (SideEdge $li.Bar); $b.BorderThickness = '3,1,1,1'
+    $b.CornerRadius = 14; $b.Background = (Fill $li.Bg); $b.BorderBrush = (SideEdge $li.Bar); $b.BorderThickness = '3,1,1,1'
     $b.Padding = '14,9'; $b.Margin = '0,0,0,8'
     $sp = New-Object System.Windows.Controls.StackPanel
     $hd = New-Object System.Windows.Controls.WrapPanel
     $badge = New-Object System.Windows.Controls.Border
-    $badge.CornerRadius = 6; $badge.Background = (Fill '#2C2F35'); $badge.BorderBrush = (Brush ($li.Fg -replace '#', '#80')); $badge.BorderThickness = 1; $badge.Padding = '8,1'; $badge.Margin = '0,0,10,0'; $badge.VerticalAlignment = 'Center'
+    $badge.CornerRadius = 8; $badge.Background = (Fill '#29292C'); $badge.BorderBrush = (Brush ($li.Fg -replace '#', '#80')); $badge.BorderThickness = 1; $badge.Padding = '8,1'; $badge.Margin = '0,0,10,0'; $badge.VerticalAlignment = 'Center'
     $badge.Child = (Text $li.Label.ToUpper() 11 $li.Fg 'SemiBold')
     [void]$hd.Children.Add($badge)
-    $tt = Text ([string]$p.Titre) 14.5 '#E8EBEF' 'SemiBold'; $tt.MaxWidth = 700
+    $tt = Text ([string]$p.Titre) 14.5 '#EBEBEC' 'SemiBold'; $tt.MaxWidth = 700
     [void]$hd.Children.Add($tt)
-    if ($WithSection) { $sx = Text ('   ' + $p.Section) 12.5 '#9AA4B1'; $sx.VerticalAlignment = 'Bottom'; [void]$hd.Children.Add($sx) }
+    if ($WithSection) { $sx = Text ('   ' + $p.Section) 12.5 '#A3A3A8'; $sx.VerticalAlignment = 'Bottom'; [void]$hd.Children.Add($sx) }
     [void]$sp.Children.Add($hd)
-    if ($p.Detail) { $d = Text ([string]$p.Detail) 13.5 '#C5CCD6'; $d.Margin = '0,5,0,0'; [void]$sp.Children.Add($d) }
-    if ($p.Conseil) { $c = Text ('→ ' + $p.Conseil) 13.5 '#BFDBFE'; $c.Margin = '0,5,0,0'; [void]$sp.Children.Add($c) }
+    if ($p.Detail) { $d = Text ([string]$p.Detail) 13.5 '#CBCBD0'; $d.Margin = '0,5,0,0'; [void]$sp.Children.Add($d) }
+    if ($p.Conseil) { $c = Text ('→ ' + $p.Conseil) 13.5 '#DCEBE5'; $c.Margin = '0,5,0,0'; [void]$sp.Children.Add($c) }
     $qb = New-QuickBar $p; if ($qb) { [void]$sp.Children.Add($qb) }
     $b.Child = $sp
     return $b
 }
 function New-Heading([string]$t) {
-    $h = Text $t 17 '#E8EBEF' 'SemiBold'; $h.Margin = '0,18,0,10'
+    $h = Text $t 17 '#EBEBEC' 'SemiBold'; $h.Margin = '0,18,0,10'
     return $h
 }
 function New-ItemView($it) {
     switch ($it.Kind) {
-        'note' { $t = Text $it.Text 13 '#9AA4B1'; $t.FontStyle = 'Italic'; $t.Margin = '0,4,0,8'; return $t }
+        'note' { $t = Text $it.Text 13 '#A3A3A8'; $t.FontStyle = 'Italic'; $t.Margin = '0,4,0,8'; return $t }
         'kv' {
             $g = New-Object System.Windows.Controls.Grid
             $g.Margin = '0,4,0,10'
@@ -2079,7 +2079,7 @@ function New-ItemView($it) {
             $r = 0
             foreach ($p in $it.Pairs) {
                 $g.RowDefinitions.Add((New-Object System.Windows.Controls.RowDefinition))
-                $k = Text $p[0] 13 '#9AA4B1'; $v = Text $p[1] 13.5 '#E8EBEF' 'SemiBold'
+                $k = Text $p[0] 13 '#A3A3A8'; $v = Text $p[1] 13.5 '#EBEBEC' 'SemiBold'
                 $k.Margin = '0,3'; $v.Margin = '0,3'
                 [System.Windows.Controls.Grid]::SetRow($k, $r); [System.Windows.Controls.Grid]::SetRow($v, $r)
                 [System.Windows.Controls.Grid]::SetColumn($v, 1)
@@ -2091,7 +2091,7 @@ function New-ItemView($it) {
         'links' {
             $sp = New-Object System.Windows.Controls.StackPanel
             $sp.Margin = '0,4,0,10'
-            if ($it.Title) { [void]$sp.Children.Add((Text $it.Title 13 '#5B9BFF' 'SemiBold')) }
+            if ($it.Title) { [void]$sp.Children.Add((Text $it.Title 13 '#F0F4F2' 'SemiBold')) }
             foreach ($l in $it.Links) {
                 $tb = New-Object System.Windows.Controls.TextBlock
                 $tb.Margin = '0,3'; $tb.TextWrapping = 'Wrap'
@@ -2107,8 +2107,8 @@ function New-ItemView($it) {
         'table' {
             $sp = New-Object System.Windows.Controls.StackPanel
             $sp.Margin = '0,6,0,12'
-            if ($it.Title) { $tt = Text $it.Title.ToUpper() 11.5 '#5B9BFF' 'SemiBold'; $tt.Margin = '0,0,0,6'; [void]$sp.Children.Add($tt) }
-            if (-not $it.Rows.Count) { [void]$sp.Children.Add((Text 'Rien à signaler.' 13 '#9AA4B1')); return $sp }
+            if ($it.Title) { $tt = Text $it.Title.ToUpper() 11.5 '#F0F4F2' 'SemiBold'; $tt.Margin = '0,0,0,6'; [void]$sp.Children.Add($tt) }
+            if (-not $it.Rows.Count) { [void]$sp.Children.Add((Text 'Rien à signaler.' 13 '#A3A3A8')); return $sp }
             $dt = New-Object System.Data.DataTable
             $names = @()
             foreach ($c in $it.Cols) {
@@ -2124,8 +2124,8 @@ function New-ItemView($it) {
             $dg.ItemsSource = $dt.DefaultView
             $dg.IsReadOnly = $true; $dg.AutoGenerateColumns = $true; $dg.CanUserAddRows = $false
             $dg.HeadersVisibility = 'Column'; $dg.GridLinesVisibility = 'Horizontal'
-            $dg.HorizontalGridLinesBrush = (Brush '#3D4047'); $dg.BorderBrush = (Brush '#4F535D')
-            $dg.Background = (Brush '#2C2F35'); $dg.Foreground = (Brush '#E8EBEF'); $dg.RowBackground = (Brush '#2C2F35'); $dg.AlternatingRowBackground = (Brush '#25272C')
+            $dg.HorizontalGridLinesBrush = (Brush '#39393B'); $dg.BorderBrush = (Brush '#545458')
+            $dg.Background = (Brush '#29292C'); $dg.Foreground = (Brush '#EBEBEC'); $dg.RowBackground = (Brush '#29292C'); $dg.AlternatingRowBackground = (Brush '#232325')
             $dg.MaxHeight = 320; $dg.FontSize = 12.5
             $dg.Add_PreviewMouseWheel({
                 param($s, $e)
@@ -2190,10 +2190,10 @@ function Build-Results($r) {
     $ResP = $U.ResPanel
     $ResP.Children.Clear()
     # Note globale
-    $grad = @{ Green = @('#1A3FA8', '#1444A3'); Yellow = @('#92400E', '#D97706'); Red = @('#8F1D1D', '#DC2626'); Gray = @('#42454D', '#707580') }[[string]$r.Color]
-    if (-not $grad) { $grad = @('#1A3FA8', '#1444A3') }
+    $grad = @{ Green = @('#14785E', '#0F3A2F'); Yellow = @('#92400E', '#D97706'); Red = @('#8F1D1D', '#DC2626'); Gray = @('#3D3D41', '#76767A') }[[string]$r.Color]
+    if (-not $grad) { $grad = @('#14785E', '#0F3A2F') }
     $hero = New-Object System.Windows.Controls.Border
-    $hero.CornerRadius = 6; $hero.Padding = '24,20'; $hero.Margin = '0,0,0,14'
+    $hero.CornerRadius = 20; $hero.Padding = '24,20'; $hero.Margin = '0,0,0,14'
     $lg = New-Object System.Windows.Media.LinearGradientBrush((Brush $grad[0]).Color, (Brush $grad[1]).Color, 0)
     $hero.Background = $lg
     $hg = New-Object System.Windows.Controls.Grid
@@ -2245,8 +2245,8 @@ function Build-Results($r) {
     $i = 0
     foreach ($row in $r.Summary) {
         $g.RowDefinitions.Add((New-Object System.Windows.Controls.RowDefinition))
-        $l = Text $row.Label 13.5 '#9AA4B1'; $l.Margin = '0,4'
-        $col = $ColorHex[[string]$row.Color]; if (-not $col) { $col = '#E8EBEF' }
+        $l = Text $row.Label 13.5 '#A3A3A8'; $l.Margin = '0,4'
+        $col = $ColorHex[[string]$row.Color]; if (-not $col) { $col = '#EBEBEC' }
         $v = Text $row.Value 13.5 $col 'SemiBold'; $v.Margin = '0,4'
         [System.Windows.Controls.Grid]::SetRow($l, $i); [System.Windows.Controls.Grid]::SetRow($v, $i); [System.Windows.Controls.Grid]::SetColumn($v, 1)
         [void]$g.Children.Add($l); [void]$g.Children.Add($v)
@@ -2262,13 +2262,13 @@ function Build-Results($r) {
         $li = $LvlInfo[$worst]
         $ex = New-Object System.Windows.Controls.Expander
         $ex.Margin = '0,0,0,8'; $ex.Padding = '10,6'
-        $ex.Background = (Fill '#25272C'); $ex.BorderBrush = (Brush '#4F535D'); $ex.BorderThickness = 1
+        $ex.Background = (Fill '#232325'); $ex.BorderBrush = (Brush '#545458'); $ex.BorderThickness = 1
         $hp = New-Object System.Windows.Controls.StackPanel
         $hp.Orientation = 'Horizontal'
-        $ic = Text ([string]$s.Icon) 16 '#E8EBEF'; $ic.Width = 30
-        $tt = Text $s.Title 15 '#E8EBEF' 'SemiBold'; $tt.VerticalAlignment = 'Center'
+        $ic = Text ([string]$s.Icon) 16 '#EBEBEC'; $ic.Width = 30
+        $tt = Text $s.Title 15 '#EBEBEC' 'SemiBold'; $tt.VerticalAlignment = 'Center'
         $bd = New-Object System.Windows.Controls.Border
-        $bd.CornerRadius = 6; $bd.Background = (Fill $li.Bg); $bd.BorderBrush = (Brush ($li.Fg -replace '#', '#80')); $bd.BorderThickness = 1; $bd.Padding = '8,1'; $bd.Margin = '12,0,0,0'; $bd.VerticalAlignment = 'Center'
+        $bd.CornerRadius = 8; $bd.Background = (Fill $li.Bg); $bd.BorderBrush = (Brush ($li.Fg -replace '#', '#80')); $bd.BorderThickness = 1; $bd.Padding = '8,1'; $bd.Margin = '12,0,0,0'; $bd.VerticalAlignment = 'Center'
         $bd.Child = (Text $li.Label.ToUpper() 11 $li.Fg 'SemiBold')
         [void]$hp.Children.Add($ic); [void]$hp.Children.Add($tt); [void]$hp.Children.Add($bd)
         $ex.Header = $hp
@@ -2285,7 +2285,7 @@ function Build-Results($r) {
         })
         [void]$ResP.Children.Add($ex)
     }
-    $ft = Text "Seules les actions cochées dans le plan d'action ont modifié le PC ; les fichiers supprimés sont dans la Corbeille. Cet outil repère les signes habituels de problèmes, mais il ne remplace pas un antivirus : « à vérifier » ne veut pas dire « dangereux »." 12 '#9AA4B1'
+    $ft = Text "Seules les actions cochées dans le plan d'action ont modifié le PC ; les fichiers supprimés sont dans la Corbeille. Cet outil repère les signes habituels de problèmes, mais il ne remplace pas un antivirus : « à vérifier » ne veut pas dire « dangereux »." 12 '#A3A3A8'
     $ft.Margin = '0,16,0,4'
     [void]$ResP.Children.Add($ft)
 
@@ -2473,10 +2473,10 @@ function New-QrImage([string]$text, [int]$scale = 6, [switch]$Low) {
 # --- Style des pages pour téléphone (rapport et fiche du PC)
 function Get-MobileCss([string]$grad, [int]$score) {
     return @"
-:root{--bg:#f1f5f9;--card:linear-gradient(135deg,#fff,#EDF0F7);--tx:#0f172a;--mu:#5B616E;--bd:#e2e8f0;--crit:#b91c1c;--warn:#b45309;--info:#1D4ED9;--ok:#1D4ED8;
---critbg:#fef2f2;--warnbg:#fffbeb;--infobg:#eff6ff;--okbg:#F0F4FD;--gap:12px;--r:0}
-@media (prefers-color-scheme:dark){:root{--bg:#17191E;--card:linear-gradient(135deg,#30333A,#20232B);--tx:#E8EBEF;--mu:#9AA4B1;--bd:#4F535D;--crit:#f87171;--warn:#fbbf24;--info:#93BAFD;--ok:#5B9BFF;
---critbg:linear-gradient(135deg,#302A33,#4A2329);--warnbg:linear-gradient(135deg,#2F2D2C,#453717);--infobg:linear-gradient(135deg,#2A2D35,#1B2F4E);--okbg:linear-gradient(135deg,#25333A,#15463E)}}
+:root{--bg:#F3F7F6;--card:linear-gradient(135deg,#fff,#F1F1F3);--tx:#121F1B;--mu:#626267;--bd:#E7E7EB;--crit:#b91c1c;--warn:#b45309;--info:#0F7557;--ok:#0F7558;
+--critbg:#fef2f2;--warnbg:#fffbeb;--infobg:#F4FAF8;--okbg:#F3FAF8;--gap:12px;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#0D0D0F;--card:linear-gradient(135deg,#2D2D30,#202022);--tx:#EBEBEC;--mu:#A3A3A8;--bd:#545458;--crit:#f87171;--warn:#fbbf24;--info:#CFE3DB;--ok:#F0F4F2;
+--critbg:linear-gradient(135deg,#302A33,#4A2329);--warnbg:linear-gradient(135deg,#2F2D2C,#453717);--infobg:linear-gradient(135deg,#28282F,#273631);--okbg:linear-gradient(135deg,#26322E,#2C473E)}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:clamp(15px,1.2vw + 11px,17px)/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
@@ -2485,7 +2485,7 @@ padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 
 .col{display:flex;flex-direction:column;gap:var(--gap);min-width:0;container-type:inline-size}
 .hero{background:linear-gradient(135deg,$grad);color:#fff;border-radius:var(--r);padding:18px;display:flex;gap:16px;align-items:center}
 .ring{--s:$score;flex:none;width:96px;height:96px;border-radius:50%;background:conic-gradient(#fff calc(var(--s)*1%),rgba(255,255,255,.28) 0);display:grid;place-items:center}
-.ring div{width:76px;height:76px;border-radius:50%;background:#17191E;display:grid;place-items:center;text-align:center;line-height:1.05}
+.ring div{width:76px;height:76px;border-radius:50%;background:#0D0D0F;display:grid;place-items:center;text-align:center;line-height:1.05}
 .ring b{font-size:30px}.ring small{display:block;font-size:11px;opacity:.85}
 .cap{font-size:11.5px;font-weight:700;letter-spacing:.04em;opacity:.9;text-transform:uppercase}
 .grade{font-size:clamp(22px,6vw,28px);font-weight:700;margin:2px 0}
@@ -2497,12 +2497,12 @@ h2{font-size:17px;margin:8px 2px 0}
 .pt{border-left:4px solid;border-radius:var(--r);padding:10px 12px}
 .pt p{margin:6px 0 0;font-size:14.5px;overflow-wrap:anywhere}.pt .adv{color:var(--info)}
 .ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ph b{font-size:15.5px}
-.bd{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border:1px solid;background:var(--card)}
+.bd{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border:1px solid;border-radius:8px;background:var(--card)}
 .sec{font-size:12.5px;color:var(--mu);margin-top:2px}
 .crit{background:var(--critbg);border-color:#ef4444}.crit .bd{color:var(--crit)}
 .warn{background:var(--warnbg);border-color:#f59e0b}.warn .bd{color:var(--warn)}
-.info{background:var(--infobg);border-color:#3b82f6}.info .bd{color:var(--info)}
-.ok{background:var(--okbg);border-color:#3B7BFF}.ok .bd{color:var(--ok)}
+.info{background:var(--infobg);border-color:#2FCF9C}.info .bd{color:var(--info)}
+.ok{background:var(--okbg);border-color:#3ADDA7}.ok .bd{color:var(--ok)}
 details{background:var(--card);border:1px solid var(--bd);border-radius:var(--r)}
 summary{list-style:none;cursor:pointer;min-height:52px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:600}
 summary::-webkit-details-marker{display:none}
@@ -2547,8 +2547,8 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:16px}
 function ConvertTo-MobileHtml($r) {
     $E = { param($s) [Net.WebUtility]::HtmlEncode((Format-Plural ([string]$s))) }
     $lv = @{ Critique = @('Problème', 'crit'); Attention = @('À vérifier', 'warn'); Info = @('Info', 'info'); OK = @('OK', 'ok') }
-    $grad = @{ Green = '#1D4ED8,#3B7BFF'; Yellow = '#D97706,#F59E0B'; Red = '#DC2626,#F87171'; Gray = '#4D5463,#5B616E' }[[string]$r.Color]
-    if (-not $grad) { $grad = '#1D4ED8,#3B7BFF' }
+    $grad = @{ Green = '#0F3A2E,#14785D'; Yellow = '#D97706,#F59E0B'; Red = '#DC2626,#F87171'; Gray = '#55555B,#626267' }[[string]$r.Color]
+    if (-not $grad) { $grad = '#0F3A2E,#14785D' }
     $colHex = @{ Green = 'var(--ok)'; Yellow = 'var(--warn)'; Red = 'var(--crit)' }
     $point = {
         param($p, [bool]$withSec)
@@ -2741,11 +2741,11 @@ function Show-OfflineQr($t) {
     foreach ($w in 'Auto', '*') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
     $img.Margin = '0,0,20,0'; $img.VerticalAlignment = 'Center'
     $sp = New-Object System.Windows.Controls.StackPanel; $sp.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add((Text 'QR code sans Wi-Fi : le résumé est dans le code' 16 '#E8EBEF' 'SemiBold'))
-    $s1 = Text '1.  Aucun réseau nécessaire : le téléphone peut être en 4G, en mode avion ou sur un autre Wi-Fi.' 13.5 '#C5CCD6'; $s1.Margin = '0,8,0,0'; [void]$sp.Children.Add($s1)
-    [void]$sp.Children.Add((Text '2.  Ouvre l''appareil photo, vise le code, puis touche la bulle « E-mail » qui apparaît.' 13.5 '#C5CCD6'))
-    [void]$sp.Children.Add((Text '3.  Le résumé s''ouvre comme un brouillon d''e-mail : lis-le, ou envoie-le-toi pour le garder. Rien ne part tout seul.' 13.5 '#C5CCD6'))
-    $n = Text 'C''est un résumé : la version complète demande le même Wi-Fi.' 12.5 '#9AA4B1'; $n.Margin = '0,10,0,0'; [void]$sp.Children.Add($n)
+    [void]$sp.Children.Add((Text 'QR code sans Wi-Fi : le résumé est dans le code' 16 '#EBEBEC' 'SemiBold'))
+    $s1 = Text '1.  Aucun réseau nécessaire : le téléphone peut être en 4G, en mode avion ou sur un autre Wi-Fi.' 13.5 '#CBCBD0'; $s1.Margin = '0,8,0,0'; [void]$sp.Children.Add($s1)
+    [void]$sp.Children.Add((Text '2.  Ouvre l''appareil photo, vise le code, puis touche la bulle « E-mail » qui apparaît.' 13.5 '#CBCBD0'))
+    [void]$sp.Children.Add((Text '3.  Le résumé s''ouvre comme un brouillon d''e-mail : lis-le, ou envoie-le-toi pour le garder. Rien ne part tout seul.' 13.5 '#CBCBD0'))
+    $n = Text 'C''est un résumé : la version complète demande le même Wi-Fi.' 12.5 '#A3A3A8'; $n.Margin = '0,10,0,0'; [void]$sp.Children.Add($n)
     $bp = New-Object System.Windows.Controls.WrapPanel; $bp.Margin = '0,12,0,0'
     $bs = New-Object System.Windows.Controls.Button; $bs.Style = $Win.FindResource('Danger'); $bs.Content = 'Fermer le QR code'; $bs.Margin = '0,0,10,0'; $bs.Add_Click({ Stop-PhoneShare })
     $bw = New-Object System.Windows.Controls.Button; $bw.Style = $Win.FindResource('Ghost'); $bw.Content = 'Version complète par Wi-Fi'; $bw.Tag = $t
@@ -2787,15 +2787,15 @@ function Start-PhoneShare([string]$html, $card, $idle, [string]$what, [string]$o
     # Affichage : QR code, adresse, état, bouton d'arrêt
     $g = New-Object System.Windows.Controls.Grid
     foreach ($w in 'Auto', '*') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
-    $qb = New-Object System.Windows.Controls.Border; $qb.Background = (Fill '#FFFFFF'); $qb.BorderBrush = (Brush '#4F535D'); $qb.BorderThickness = 1; $qb.CornerRadius = 6; $qb.Margin = '0,0,20,0'; $qb.VerticalAlignment = 'Center'
+    $qb = New-Object System.Windows.Controls.Border; $qb.Background = (Fill '#FFFFFF'); $qb.BorderBrush = (Brush '#545458'); $qb.BorderThickness = 1; $qb.CornerRadius = 14; $qb.Margin = '0,0,20,0'; $qb.VerticalAlignment = 'Center'
     $qb.Child = (New-QrImage $url 5)
     $sp = New-Object System.Windows.Controls.StackPanel; $sp.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add((Text 'Scanne ce QR code avec l''appareil photo du téléphone' 16 '#E8EBEF' 'SemiBold'))
-    $st = Text '1.  Le téléphone doit être connecté au même Wi-Fi que ce PC.' 13.5 '#C5CCD6'; $st.Margin = '0,8,0,0'; [void]$sp.Children.Add($st)
-    [void]$sp.Children.Add((Text '2.  Ouvre l''appareil photo, vise le code, puis touche le lien qui apparaît.' 13.5 '#C5CCD6'))
-    [void]$sp.Children.Add((Text ('3.  ' + $what + ' à l''écran (même sur les pliables). Tu peux l''enregistrer depuis le navigateur du téléphone.') 13.5 '#C5CCD6'))
-    $ut = Text ('Adresse : ' + $url) 12 '#9AA4B1'; $ut.Margin = '0,10,0,0'; [void]$sp.Children.Add($ut)
-    $live = Text 'En attente du téléphone…' 13 '#5B9BFF' 'SemiBold'; $live.Margin = '0,10,0,0'; [void]$sp.Children.Add($live)
+    [void]$sp.Children.Add((Text 'Scanne ce QR code avec l''appareil photo du téléphone' 16 '#EBEBEC' 'SemiBold'))
+    $st = Text '1.  Le téléphone doit être connecté au même Wi-Fi que ce PC.' 13.5 '#CBCBD0'; $st.Margin = '0,8,0,0'; [void]$sp.Children.Add($st)
+    [void]$sp.Children.Add((Text '2.  Ouvre l''appareil photo, vise le code, puis touche le lien qui apparaît.' 13.5 '#CBCBD0'))
+    [void]$sp.Children.Add((Text ('3.  ' + $what + ' à l''écran (même sur les pliables). Tu peux l''enregistrer depuis le navigateur du téléphone.') 13.5 '#CBCBD0'))
+    $ut = Text ('Adresse : ' + $url) 12 '#A3A3A8'; $ut.Margin = '0,10,0,0'; [void]$sp.Children.Add($ut)
+    $live = Text 'En attente du téléphone…' 13 '#F0F4F2' 'SemiBold'; $live.Margin = '0,10,0,0'; [void]$sp.Children.Add($live)
     $bs = New-Object System.Windows.Controls.Button; $bs.Style = $Win.FindResource('Danger'); $bs.Content = '■   Arrêter le partage'; $bs.Margin = '0,0,10,0'
     $bs.Add_Click({ Stop-PhoneShare })
     $bp = New-Object System.Windows.Controls.WrapPanel; $bp.Margin = '0,12,0,0'; [void]$bp.Children.Add($bs)
@@ -2819,15 +2819,15 @@ function Start-PhoneShare([string]$html, $card, $idle, [string]$what, [string]$o
     $tm.Start()
 }
 function New-PhoneCard($r) {
-    $card = New-Card '#1F2736' '#3F7DF6'; $card.Padding = '18,14'; $card.Margin = '0,0,0,14'
+    $card = New-Card '#252D2B' '#3F8F78'; $card.Padding = '18,14'; $card.Margin = '0,0,0,14'
     $g = New-Object System.Windows.Controls.Grid
     foreach ($w in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
     $sp = New-Object System.Windows.Controls.StackPanel
     $hd = New-Object System.Windows.Controls.StackPanel; $hd.Orientation = 'Horizontal'
-    $ic = Text ([string][char]0xE8EA) 18 '#5B9BFF'; $ic.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $ic.Margin = '0,0,10,0'; $ic.VerticalAlignment = 'Center'; $ic.LineHeight = [double]::NaN
-    [void]$hd.Children.Add($ic); [void]$hd.Children.Add((Text 'Voir ce rapport sur ton téléphone' 16 '#5B9BFF' 'SemiBold'))
+    $ic = Text ([string][char]0xE8EA) 18 '#F0F4F2'; $ic.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $ic.Margin = '0,0,10,0'; $ic.VerticalAlignment = 'Center'; $ic.LineHeight = [double]::NaN
+    [void]$hd.Children.Add($ic); [void]$hd.Children.Add((Text 'Voir ce rapport sur ton téléphone' 16 '#F0F4F2' 'SemiBold'))
     [void]$sp.Children.Add($hd)
-    $d = Text "Un QR code à scanner : le rapport s'ouvre sur le téléphone, par ton Wi-Fi seulement, pendant $($Cfg.ShareMin) minutes. Pas sur le même Wi-Fi ? Un second QR code donne le résumé sans aucun réseau." 13 '#C5CCD6'
+    $d = Text "Un QR code à scanner : le rapport s'ouvre sur le téléphone, par ton Wi-Fi seulement, pendant $($Cfg.ShareMin) minutes. Pas sur le même Wi-Fi ? Un second QR code donne le résumé sans aucun réseau." 13 '#CBCBD0'
     $d.Margin = '0,4,0,0'; [void]$sp.Children.Add($d)
     $bt = New-Object System.Windows.Controls.Button; $bt.Style = $Win.FindResource('Primary'); $bt.Content = 'Afficher le QR code'; $bt.VerticalAlignment = 'Center'; $bt.Margin = '16,0,0,0'
     [System.Windows.Controls.Grid]::SetColumn($bt, 1)
@@ -2911,17 +2911,17 @@ function Show-Reports {
             $score = [string]$meta.Score; $grade = [string]$meta.Grade; $col = [string]$meta.Color; $pc = [string]$meta.Pc
             if ($meta.Date) { $when = [datetime]$meta.Date }
         }
-        $bg = @{ Green = '#3B7BFF'; Yellow = '#F59E0B'; Red = '#EF4444'; Gray = '#9AA4B1' }[$col]; if (-not $bg) { $bg = '#9AA4B1' }
+        $bg = @{ Green = '#3ADDA7'; Yellow = '#F59E0B'; Red = '#EF4444'; Gray = '#A3A3A8' }[$col]; if (-not $bg) { $bg = '#A3A3A8' }
         $dot = New-Object System.Windows.Controls.Border
-        $dot.Width = 54; $dot.Height = 54; $dot.CornerRadius = 6; $dot.Background = (Fill $bg); $dot.Margin = '0,0,16,0'
+        $dot.Width = 54; $dot.Height = 54; $dot.CornerRadius = 14; $dot.Background = (Fill $bg); $dot.Margin = '0,0,16,0'
         $sc = Text $score 19 '#FFFFFF' 'SemiBold'; $sc.HorizontalAlignment = 'Center'; $sc.VerticalAlignment = 'Center'
         $dot.Child = $sc
         $info = New-Object System.Windows.Controls.StackPanel
         $info.VerticalAlignment = 'Center'
-        [void]$info.Children.Add((Text ($when.ToString('dddd dd MMMM yyyy à HH:mm', [Globalization.CultureInfo]'fr-FR')) 15 '#E8EBEF' 'SemiBold'))
+        [void]$info.Children.Add((Text ($when.ToString('dddd dd MMMM yyyy à HH:mm', [Globalization.CultureInfo]'fr-FR')) 15 '#EBEBEC' 'SemiBold'))
         $sub = $grade; if ($pc) { $sub += '  ·  PC : ' + $pc }
         if ($meta -and $meta.Cancelled) { $sub += '  ·  arrêté avant la fin' }
-        [void]$info.Children.Add((Text $sub 13 '#9AA4B1'))
+        [void]$info.Children.Add((Text $sub 13 '#A3A3A8'))
         [System.Windows.Controls.Grid]::SetColumn($info, 1)
         $bp = New-Object System.Windows.Controls.StackPanel
         $bp.Orientation = 'Horizontal'; $bp.VerticalAlignment = 'Center'
@@ -3005,16 +3005,16 @@ $WelTrace = & {
     $mk = {
         param($brush, $thick)
         $p = New-Object System.Windows.Shapes.Path
-        $p.Data = $geo; $p.Stretch = 'Fill'; $p.Stroke = $brush; $p.StrokeThickness = $thick; $p.StrokeLineJoin = 'Round'; $p.SnapsToDevicePixels = $false
+        $p.Data = $geo; $p.Stretch = 'Fill'; $p.Stroke = $brush; $p.StrokeThickness = $thick; $p.StrokeLineJoin = 'Round'; $p.StrokeStartLineCap = 'Round'; $p.StrokeEndLineCap = 'Round'; $p.SnapsToDevicePixels = $false
         $p
     }
     $g = New-Object System.Windows.Media.LinearGradientBrush; $g.StartPoint = '0,0.5'; $g.EndPoint = '1,0.5'
-    foreach ($s in @(@(0, '#008DB8FF'), @(0.2, '#008DB8FF'), @(0.44, '#668DB8FF'), @(0.5, '#D98DB8FF'), @(0.503, '#008DB8FF'), @(1, '#008DB8FF'))) {
+    foreach ($s in @(@(0, '#005AF1AE'), @(0.2, '#005AF1AE'), @(0.44, '#665AF1AE'), @(0.5, '#D95AF1AE'), @(0.503, '#005AF1AE'), @(1, '#005AF1AE'))) {
         [void]$g.GradientStops.Add((New-ThemeStop $s[1] $s[0]))
     }
     $tr = New-Object System.Windows.Media.TranslateTransform(-0.6, 0); $g.RelativeTransform = $tr
-    $base = & $mk (Brush '#2E3F7DF6') 1.4
-    $glow = & $mk $g 2.2; $glow.Visibility = 'Collapsed'
+    $base = & $mk (Brush '#2E3ADDA6') 2.6
+    $glow = & $mk $g 4; $glow.Visibility = 'Collapsed'
     [void]$U.WelEcg.Children.Add($base); [void]$U.WelEcg.Children.Add($glow)
     @{ Base = $base; Glow = $glow; Tr = $tr }
 }
@@ -3347,8 +3347,8 @@ function New-PcFields($item) {
     $r = 0
     foreach ($k in $item.Champs.Keys) {
         [void]$g.RowDefinitions.Add((New-Object System.Windows.Controls.RowDefinition))
-        $l = Text $k 13 '#9AA4B1'; $l.Margin = '0,2,12,2'
-        $v = Text ([string]$item.Champs[$k]) 13 '#E8EBEF'; $v.Margin = '0,2,0,2'
+        $l = Text $k 13 '#A3A3A8'; $l.Margin = '0,2,12,2'
+        $v = Text ([string]$item.Champs[$k]) 13 '#EBEBEC'; $v.Margin = '0,2,0,2'
         [System.Windows.Controls.Grid]::SetRow($l, $r); [System.Windows.Controls.Grid]::SetRow($v, $r); [System.Windows.Controls.Grid]::SetColumn($v, 1)
         [void]$g.Children.Add($l); [void]$g.Children.Add($v); $r++
     }
@@ -3376,7 +3376,7 @@ function Render-PcSheet {
         $card = New-Card
         $card.Padding = '18,14'
         $sp = New-Object System.Windows.Controls.StackPanel
-        $hd = Text $s.Titre 16 '#5B9BFF' 'SemiBold'; $hd.Margin = '0,0,0,8'
+        $hd = Text $s.Titre 16 '#F0F4F2' 'SemiBold'; $hd.Margin = '0,0,0,8'
         [void]$sp.Children.Add($hd)
         if ($s.Erreur) { $e = Text ('Lecture impossible : ' + $s.Erreur) 13 '#FBBF24'; [void]$sp.Children.Add($e) }
         if ($s.Id -eq 'dev') {
@@ -3384,20 +3384,20 @@ function Render-PcSheet {
             foreach ($grp in @($items | Group-Object Groupe | Sort-Object Name)) {
                 $gBad = @($grp.Group | Where-Object Alerte).Count
                 $head = New-Object System.Windows.Controls.Border
-                $head.Background = (Fill '#25272C'); $head.BorderBrush = (Brush '#4F535D'); $head.BorderThickness = 1; $head.CornerRadius = 6
+                $head.Background = (Fill '#232325'); $head.BorderBrush = (Brush '#545458'); $head.BorderThickness = 1; $head.CornerRadius = 6
                 $head.Padding = '10,7'; $head.Margin = '0,0,0,4'; $head.Cursor = 'Hand'
                 $open = [bool]$q -or $gBad -gt 0
                 $label = "$(if ($open) { '▾' } else { '▸' })   $($grp.Name)   ($($grp.Count))"
                 if ($gBad) { $label += "   ·   $gBad en erreur" }
-                $ht = Text $label 13.5 $(if ($gBad) { '#F87171' } else { '#DDE2E8' }) 'SemiBold'
+                $ht = Text $label 13.5 $(if ($gBad) { '#F87171' } else { '#E1E1E5' }) 'SemiBold'
                 $head.Child = $ht
                 $body = New-Object System.Windows.Controls.StackPanel
                 $body.Margin = '14,2,0,10'; $body.Visibility = $(if ($open) { 'Visible' } else { 'Collapsed' })
                 foreach ($it in @($grp.Group | Sort-Object Titre)) {
                     $row = New-Object System.Windows.Controls.StackPanel; $row.Margin = '0,3,0,5'
-                    [void]$row.Children.Add((Text $it.Titre 13.5 '#E8EBEF' 'SemiBold'))
+                    [void]$row.Children.Add((Text $it.Titre 13.5 '#EBEBEC' 'SemiBold'))
                     $meta = @(); foreach ($k in $it.Champs.Keys) { $meta += "$k $($it.Champs[$k])" }
-                    if ($meta.Count) { [void]$row.Children.Add((Text ($meta -join '   ·   ') 12.5 '#9AA4B1')) }
+                    if ($meta.Count) { [void]$row.Children.Add((Text ($meta -join '   ·   ') 12.5 '#A3A3A8')) }
                     if ($it.Alerte) { [void]$row.Children.Add((New-PcAlert $it.Alerte)) }
                     [void]$body.Children.Add($row)
                 }
@@ -3414,9 +3414,9 @@ function Render-PcSheet {
         } else {
             $first = $true
             foreach ($it in $items) {
-                if (-not $first) { $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Fill '#353840'); $sep.Margin = '0,8,0,8'; [void]$sp.Children.Add($sep) }
+                if (-not $first) { $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Fill '#323235'); $sep.Margin = '0,8,0,8'; [void]$sp.Children.Add($sep) }
                 $first = $false
-                if ($it.Titre) { $t = Text $it.Titre 14.5 '#E8EBEF' 'SemiBold'; $t.Margin = '0,0,0,4'; [void]$sp.Children.Add($t) }
+                if ($it.Titre) { $t = Text $it.Titre 14.5 '#EBEBEC' 'SemiBold'; $t.Margin = '0,0,0,4'; [void]$sp.Children.Add($t) }
                 [void]$sp.Children.Add((New-PcFields $it))
                 if ($it.Alerte) { [void]$sp.Children.Add((New-PcAlert $it.Alerte)) }
             }
@@ -3424,7 +3424,7 @@ function Render-PcSheet {
         $card.Child = $sp
         [void]$P.Children.Add($card)
     }
-    if (-not $shown) { $n = Text "Rien ne correspond à « $q »." 14 '#9AA4B1'; $n.Margin = '0,20,0,0'; $n.HorizontalAlignment = 'Center'; [void]$P.Children.Add($n) }
+    if (-not $shown) { $n = Text "Rien ne correspond à « $q »." 14 '#A3A3A8'; $n.Margin = '0,20,0,0'; $n.HorizontalAlignment = 'Center'; [void]$P.Children.Add($n) }
     $U.PcScroll.ScrollToTop()
 }
 $pcSearchTimer = New-Object System.Windows.Threading.DispatcherTimer; $pcSearchTimer.Interval = [TimeSpan]::FromMilliseconds(250)
@@ -3439,7 +3439,7 @@ $U.BtnPcRefresh.Add_Click({ Start-PcRead })
 function ConvertTo-MobilePcHtml {
     $d = $script:PcData; $E = { param($s) [Net.WebUtility]::HtmlEncode((Format-Plural ([string]$s))) }
     $sb = New-Object System.Text.StringBuilder
-    [void]$sb.Append("<!DOCTYPE html><html lang=""fr""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1, viewport-fit=cover""><meta name=""color-scheme"" content=""light dark""><meta name=""theme-color"" content=""#1D4ED8""><meta name=""format-detection"" content=""telephone=no, date=no, address=no, email=no""><title>Fiche du PC $(& $E $env:COMPUTERNAME)</title><style>$(Get-MobileCss '#1D4ED8,#3B7BFF' 0)</style></head><body><div class=""wrap""><div class=""hero""><div><div class=""cap"">Fiche du PC</div><div class=""grade"">$(& $E $env:COMPUTERNAME)</div><p>Lue le $($d.Date.ToString('dd/MM/yyyy à HH:mm'))</p></div></div><div class=""col"" style=""margin-top:12px"">")
+    [void]$sb.Append("<!DOCTYPE html><html lang=""fr""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1, viewport-fit=cover""><meta name=""color-scheme"" content=""light dark""><meta name=""theme-color"" content=""#0F7558""><meta name=""format-detection"" content=""telephone=no, date=no, address=no, email=no""><title>Fiche du PC $(& $E $env:COMPUTERNAME)</title><style>$(Get-MobileCss '#0F7558,#3ADDA7' 0)</style></head><body><div class=""wrap""><div class=""hero""><div><div class=""cap"">Fiche du PC</div><div class=""grade"">$(& $E $env:COMPUTERNAME)</div><p>Lue le $($d.Date.ToString('dd/MM/yyyy à HH:mm'))</p></div></div><div class=""col"" style=""margin-top:12px"">")
     foreach ($s in $d.Sections) {
         if (-not $s.Items.Count) { continue }
         $dev = $s.Id -eq 'dev'
@@ -3484,15 +3484,15 @@ function Export-PcSheet {
     [void]$sb.Append(@"
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiche du PC - $($env:COMPUTERNAME)</title>
 <style>
-body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:32px}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F3F7F6;color:#121F1B;margin:0;padding:32px}
 .wrap{max-width:920px;margin:0 auto}
-h1{margin:0;font-size:26px}.sub{color:#4D5463;margin:4px 0 22px}
-section{background:#fff;border:1px solid #cbd5e1;padding:16px 20px;margin-bottom:12px;break-inside:avoid}
-h2{color:#1D4ED8;font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 4px}h4{font-size:14px;margin:14px 0 4px;color:#1e293b}
-table{border-collapse:collapse;width:100%}td{padding:3px 0;font-size:13.5px;vertical-align:top}td.k{color:#5B616E;width:200px}
-.dev{font-size:13px;padding:3px 0;border-bottom:1px solid #f1f5f9}.dev b{font-weight:600}.dev span{color:#5B616E}
+h1{margin:0;font-size:26px}.sub{color:#55555B;margin:4px 0 22px}
+section{background:#fff;border:1px solid #D3D3D9;padding:16px 20px;margin-bottom:12px;break-inside:avoid}
+h2{color:#0F7558;font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 4px}h4{font-size:14px;margin:14px 0 4px;color:#1F2D29}
+table{border-collapse:collapse;width:100%}td{padding:3px 0;font-size:13.5px;vertical-align:top}td.k{color:#626267;width:200px}
+.dev{font-size:13px;padding:3px 0;border-bottom:1px solid #F3F7F6}.dev b{font-weight:600}.dev span{color:#626267}
 .alert{color:#b91c1c;font-weight:600}
-footer{color:#5B616E;font-size:12px;text-align:center;margin-top:20px}
+footer{color:#626267;font-size:12px;text-align:center;margin-top:20px}
 @media print{body{background:#fff;padding:0}section{border-color:#ccc}}
 </style></head><body><div class="wrap">
 <h1>Fiche du PC : $(& $enc $env:COMPUTERNAME)</h1><div class="sub">Lue le $($d.Date.ToString('dd/MM/yyyy à HH:mm')) par Diagnostic PC $Version</div>
@@ -3545,8 +3545,8 @@ $script:UpdTask = $null; $script:UpdItems = @(); $script:UpdScanned = $null; $sc
 $UpdLvl = [ordered]@{
     'Critique'    = @{ Fg = '#F87171'; Bg = '#33232A'; Bar = '#EF4444'; Titre = 'Critiques : à installer dès maintenant' }
     'Importante'  = @{ Fg = '#FBBF24'; Bg = '#2F2A1E'; Bar = '#F59E0B'; Titre = 'Importantes' }
-    'Recommandée' = @{ Fg = '#93BAFD'; Bg = '#22262F'; Bar = '#3B82F6'; Titre = 'Recommandées' }
-    'Facultative' = @{ Fg = '#AAB3BF'; Bg = '#25272C'; Bar = '#838D9A'; Titre = 'Facultatives : seulement si tu en as besoin' }
+    'Recommandée' = @{ Fg = '#CFE3DB'; Bg = '#28282C'; Bar = '#2FCF9C'; Titre = 'Recommandées' }
+    'Facultative' = @{ Fg = '#B2B2B7'; Bg = '#232325'; Bar = '#8C8C91'; Titre = 'Facultatives : seulement si tu en as besoin' }
 }
 # Outils communs aux tâches de fond (recherche, installation, retour arrière)
 $UpdCommon = @'
@@ -3601,16 +3601,22 @@ $UpdSkipFile = Join-Path $Root 'Rapports\Historique\MajSansEffet.json'   # annon
 $script:UpdSkip = @(); $script:UpdStale = $false
 
 # --- Recherche ---
-$UpdScanScript = $UpdCommon + @'
-$res = [ordered]@{ Winget = @(); WingetErr = ''; Wu = @(); WuErr = ''; WuHist = @(); Devices = @(); DevCount = 0; DevErr = '' }
-$S.Status = 'Logiciels : recherche avec winget…'
+$UpdWingetScript = @'
+$o = [pscustomobject]@{ Winget = @(); Err = '' }
 try {
     $r = Run-Winget @('upgrade', '--include-unknown', '--accept-source-agreements', '--disable-interactivity') 300
-    $res.Winget = @(Parse-WingetTable $r.Text)
-        Add-WingetSites $res.Winget (Find-Winget)
-    if (-not $res.Winget.Count -and $r.Text -notmatch '(?i)aucun|no installed package|no applicable|no available upgrade|----') { $res.WingetErr = 'winget n''a pas répondu correctement (code ' + $r.Code + ').' }
-} catch { $res.WingetErr = $_.Exception.Message }
-$S.Status = 'Windows Update : recherche (ça peut prendre 1 à 3 minutes)…'
+    $o.Winget = @(Parse-WingetTable $r.Text)
+    Add-WingetSites $o.Winget (Find-Winget)
+    if (-not $o.Winget.Count -and $r.Text -notmatch '(?i)aucun|no installed package|no applicable|no available upgrade|----') { $o.Err = 'winget n''a pas répondu correctement (code ' + $r.Code + ').' }
+} catch { $o.Err = $_.Exception.Message }
+$o
+'@
+$UpdScanScript = $UpdCommon + @'
+$res = [ordered]@{ Winget = @(); WingetErr = ''; Wu = @(); WuErr = ''; WuHist = @(); Devices = @(); DevCount = 0; DevErr = '' }
+# Les logiciels (winget) sont cherchés à côté, pendant que Windows Update cherche de son côté
+$wps = [PowerShell]::Create(); $wh = $null
+try { [void]$wps.AddScript([string]$args[0]).AddStatement().AddScript([string]$args[1]); $wh = $wps.BeginInvoke() } catch { $res.WingetErr = $_.Exception.Message }
+$S.Status = 'Logiciels et Windows : recherche (ça peut prendre 1 à 3 minutes)…'
 try {
     $ses = New-Object -ComObject Microsoft.Update.Session
     $ses.ClientApplicationID = 'Diagnostic PC'
@@ -3669,6 +3675,11 @@ try {
     foreach ($x in @(Get-HardwarePages $drv)) { [void]$dl.Add($x) }
     $res.Devices = @($dl); $res.DevCount = $drv.Count
 } catch { $res.DevErr = $_.Exception.Message }
+if ($wh) {
+    if (-not $wh.IsCompleted) { $S.Status = 'Logiciels : fin de la recherche…' }
+    try { $o = @($wps.EndInvoke($wh))[-1]; if ($o) { $res.Winget = @($o.Winget); $res.WingetErr = [string]$o.Err } else { $res.WingetErr = 'winget n''a pas répondu.' } } catch { $res.WingetErr = $_.Exception.Message }
+}
+try { $wps.Dispose() } catch {}
 [pscustomobject]$res
 '@
 
@@ -3851,7 +3862,7 @@ function Start-UpdScan {
     $U.UpdScroll.Visibility = 'Collapsed'; $U.UpdLoading.Visibility = 'Visible'
     $U.UpdLoadTitle.Text = 'Recherche des mises à jour…'
     $U.UpdSub.Text = 'Recherche en cours : logiciels, Windows Update, puis les pilotes des périphériques.'
-    Start-UpdTask $UpdScanScript @() {
+    Start-UpdTask $UpdScanScript @($UpdCommon, $UpdWingetScript) {
         param($res, $err)
         $U.UpdLoading.Visibility = 'Collapsed'; $U.UpdScroll.Visibility = 'Visible'
         if (-not $res) { $U.UpdSub.Text = 'La recherche a échoué : ' + $err; return }
@@ -3883,7 +3894,7 @@ $U.BtnUpdScan.Add_Click({ Start-UpdScan })
 
 function New-UpdBadge([string]$t, [string]$fg, [string]$bg) {
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill $bg); $b.BorderBrush = (Brush ($fg -replace '#', '#80')); $b.BorderThickness = 1; $b.Padding = '7,1'; $b.Margin = '0,0,8,0'; $b.VerticalAlignment = 'Center'
+    $b.CornerRadius = 8; $b.Background = (Fill $bg); $b.BorderBrush = (Brush ($fg -replace '#', '#80')); $b.BorderThickness = 1; $b.Padding = '7,1'; $b.Margin = '0,0,8,0'; $b.VerticalAlignment = 'Center'
     $b.Child = (Text $t 11 $fg 'SemiBold')
     return $b
 }
@@ -3910,8 +3921,8 @@ function Render-Updates {
     $U.UpdSub.Text = (Format-Plural $sub) + '. Coche ce que tu veux installer : rien ne s''installe sans ton accord.'
     foreach ($e in @($script:UpdErrors)) { $w = Text ('⚠  ' + $e) 13 '#FBBF24'; $w.Margin = '0,0,0,8'; [void]$P.Children.Add($w) }
     if (-not $items.Count -and -not @($script:UpdErrors).Count) {
-        $ok = New-Card '#16302C' '#2A8F6B'
-        $ok.Child = (Text '✓  Tous tes logiciels et Windows sont à jour.' 15 '#34D399' 'SemiBold')
+        $ok = New-Card '#21312B' '#2E8F72'
+        $ok.Child = (Text '✓  Tous tes logiciels et Windows sont à jour.' 15 '#CDEFE2' 'SemiBold')
         [void]$P.Children.Add($ok)
     }
     foreach ($lvName in $UpdLvl.Keys) {
@@ -3922,7 +3933,7 @@ function Render-Updates {
         [void]$P.Children.Add($h)
         foreach ($it in $grp) {
             $b = New-Object System.Windows.Controls.Border
-            $b.CornerRadius = 6; $b.Background = (Fill $lv.Bg); $b.BorderBrush = (SideEdge $lv.Bar); $b.BorderThickness = '3,1,1,1'
+            $b.CornerRadius = 14; $b.Background = (Fill $lv.Bg); $b.BorderBrush = (SideEdge $lv.Bar); $b.BorderThickness = '3,1,1,1'
             $b.Padding = '12,9'; $b.Margin = '0,0,0,8'
             $g = New-Object System.Windows.Controls.Grid
             foreach ($w in 'Auto', '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
@@ -3934,19 +3945,19 @@ function Render-Updates {
             $it.Check = $cb
             $sp = New-Object System.Windows.Controls.StackPanel
             $hd = New-Object System.Windows.Controls.WrapPanel
-            [void]$hd.Children.Add((New-UpdBadge $(if ($it.Source -eq 'winget') { 'LOGICIEL' } else { 'WINDOWS' }) '#C5CCD6' '#2C2F35'))
-            $tt = Text $it.Nom 14 '#E8EBEF' 'SemiBold'; $tt.MaxWidth = 560
+            [void]$hd.Children.Add((New-UpdBadge $(if ($it.Source -eq 'winget') { 'LOGICIEL' } else { 'WINDOWS' }) '#CBCBD0' '#29292C'))
+            $tt = Text $it.Nom 14 '#EBEBEC' 'SemiBold'; $tt.MaxWidth = 560
             [void]$hd.Children.Add($tt)
             [void]$sp.Children.Add($hd)
             $info = @()
             if ($it.Version -or $it.Nouvelle) { $vv = $(if ([string]$it.Version -match '(?i)^unknown$') { 'inconnue' } else { $it.Version }); $info += "Version $vv  →  $($it.Nouvelle)" }
             if ($it.Kb) { $info += "KB$($it.Kb)" }
             if ($it.Taille -gt 0) { $info += ('{0:N0} Mo' -f ($it.Taille / 1MB)) }
-            if ($info.Count) { $v = Text ($info -join '   ·   ') 12.5 '#AAB3BF'; $v.Margin = '0,3,0,0'; [void]$sp.Children.Add($v) }
-            $r = Text $it.Raison 12.5 '#C5CCD6'; $r.Margin = '0,3,0,0'; [void]$sp.Children.Add($r)
-            if ($it.Msg) { $m = Text $it.Msg 12.5 $(if ($it.Etat -eq 'ok') { '#34D399' } else { '#F87171' }) 'SemiBold'; $m.Margin = '0,4,0,0'; [void]$sp.Children.Add($m) }
+            if ($info.Count) { $v = Text ($info -join '   ·   ') 12.5 '#B2B2B7'; $v.Margin = '0,3,0,0'; [void]$sp.Children.Add($v) }
+            $r = Text $it.Raison 12.5 '#CBCBD0'; $r.Margin = '0,3,0,0'; [void]$sp.Children.Add($r)
+            if ($it.Msg) { $m = Text $it.Msg 12.5 $(if ($it.Etat -eq 'ok') { '#CDEFE2' } else { '#F87171' }) 'SemiBold'; $m.Margin = '0,4,0,0'; [void]$sp.Children.Add($m) }
             $right = New-Object System.Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
-            if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge '✓ INSTALLÉE' '#34D399' '#1A3D36')) }
+            if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge '✓ INSTALLÉE' '#CDEFE2' '#273C35')) }
             else {
                 if ($it.Etat -eq 'fail' -and $it.Url) {
                     $ws = New-UpdSmallButton $(if ($it.Source -eq 'Windows') { 'Télécharger (Microsoft)' } else { 'Télécharger sur le site' }) ([string]$it.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
@@ -3974,15 +3985,15 @@ function Render-Updates {
 function Render-UpdSkip {
     $l = @($script:UpdSkip | Where-Object { $_ }); if (-not $l.Count) { return }
     $P = $U.UpdPanel
-    $h = Text "Rien à faire pour ceux-là  ($($l.Count))" 15 '#AAB3BF' 'SemiBold'; $h.Margin = '0,14,0,8'; [void]$P.Children.Add($h)
+    $h = Text "Rien à faire pour ceux-là  ($($l.Count))" 15 '#B2B2B7' 'SemiBold'; $h.Margin = '0,14,0,8'; [void]$P.Children.Add($h)
     foreach ($k in ($l | Sort-Object Nom)) {
         $b = New-Card; $b.Padding = '14,9'; $b.Margin = '0,0,0,6'
         $g = New-Object System.Windows.Controls.Grid
         foreach ($w in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
         $sp = New-Object System.Windows.Controls.StackPanel
-        [void]$sp.Children.Add((Text $k.Nom 13.5 '#E8EBEF' 'SemiBold'))
-        $v = Text $(if ($k.Version) { "Installé : $($k.Version)   ·   annoncé : $($k.Nouvelle)" } else { 'Version installée inconnue' }) 12.5 '#AAB3BF'; $v.Margin = '0,3,0,0'; [void]$sp.Children.Add($v)
-        $m = Text $k.Msg 12.5 '#C5CCD6'; $m.Margin = '0,2,0,0'; [void]$sp.Children.Add($m); [void]$g.Children.Add($sp)
+        [void]$sp.Children.Add((Text $k.Nom 13.5 '#EBEBEC' 'SemiBold'))
+        $v = Text $(if ($k.Version) { "Installé : $($k.Version)   ·   annoncé : $($k.Nouvelle)" } else { 'Version installée inconnue' }) 12.5 '#B2B2B7'; $v.Margin = '0,3,0,0'; [void]$sp.Children.Add($v)
+        $m = Text $k.Msg 12.5 '#CBCBD0'; $m.Margin = '0,2,0,0'; [void]$sp.Children.Add($m); [void]$g.Children.Add($sp)
         if ($k.Url) {
             $bt = New-UpdSmallButton 'Ouvrir le site' ([string]$k.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }
             $bt.ToolTip = [string]$k.Url; [System.Windows.Controls.Grid]::SetColumn($bt, 1); [void]$g.Children.Add($bt)
@@ -3993,12 +4004,12 @@ function Render-UpdSkip {
 # Pilotes que Windows Update ne propose pas : appareil en panne, carte graphique, pilote ancien, avec le lien pour les trouver
 function Render-UpdDevices {
     $P = $U.UpdPanel
-    $h = Text 'BIOS et pilotes des périphériques' 15 '#5B9BFF' 'SemiBold'; $h.Margin = '0,18,0,4'; [void]$P.Children.Add($h)
+    $h = Text 'BIOS et pilotes des périphériques' 15 '#F0F4F2' 'SemiBold'; $h.Margin = '0,18,0,4'; [void]$P.Children.Add($h)
     $devs = @($script:UpdDevices | Where-Object { $_ })
     $t = "$($script:UpdDevCount) périphériques vérifiés. Les pilotes que Windows Update propose sont dans la liste au-dessus et s'installent ici. Pour le reste, chaque bouton ouvre la page officielle : compare la version du site avec la tienne, puis télécharge-la là-bas."
     if ($script:UpdDevErr) { $t = 'Les périphériques n''ont pas pu être lus : ' + $script:UpdDevErr }
-    $n = Text $t 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
-    if (-not $script:UpdDevErr -and -not @($devs | Where-Object { $_.Kind -eq 'bad' }).Count) { $ok = Text '✓  Tous les périphériques ont un pilote qui fonctionne.' 13.5 '#34D399' 'SemiBold'; $ok.Margin = '0,0,0,10'; [void]$P.Children.Add($ok) }
+    $n = Text $t 12.5 '#A3A3A8'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
+    if (-not $script:UpdDevErr -and -not @($devs | Where-Object { $_.Kind -eq 'bad' }).Count) { $ok = Text '✓  Tous les périphériques ont un pilote qui fonctionne.' 13.5 '#CDEFE2' 'SemiBold'; $ok.Margin = '0,0,0,10'; [void]$P.Children.Add($ok) }
     $order = @{ bad = 0; bios = 1; board = 2; gpu = 3; old = 4; gear = 5 }
     foreach ($d in ($devs | Sort-Object @{ e = { $order[$_.Kind] } }, Nom)) {
         $b = New-Card; $b.Padding = '14,9'; $b.Margin = '0,0,0,6'
@@ -4006,11 +4017,11 @@ function Render-UpdDevices {
         foreach ($w in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
         $sp = New-Object System.Windows.Controls.StackPanel
         $hd = New-Object System.Windows.Controls.WrapPanel
-        $bd = $(switch ($d.Kind) { 'bad' { New-UpdBadge 'PROBLÈME' '#F87171' '#33232A' } 'gpu' { New-UpdBadge 'CARTE GRAPHIQUE' '#93BAFD' '#22262F' } 'bios' { New-UpdBadge 'BIOS' '#93BAFD' '#22262F' } 'board' { New-UpdBadge 'CARTE MÈRE' '#93BAFD' '#22262F' } 'gear' { New-UpdBadge 'PÉRIPHÉRIQUE' '#93BAFD' '#22262F' } default { New-UpdBadge 'PILOTE ANCIEN' '#FBBF24' '#2F2A1E' } })
+        $bd = $(switch ($d.Kind) { 'bad' { New-UpdBadge 'PROBLÈME' '#F87171' '#33232A' } 'gpu' { New-UpdBadge 'CARTE GRAPHIQUE' '#CFE3DB' '#28282C' } 'bios' { New-UpdBadge 'BIOS' '#CFE3DB' '#28282C' } 'board' { New-UpdBadge 'CARTE MÈRE' '#CFE3DB' '#28282C' } 'gear' { New-UpdBadge 'PÉRIPHÉRIQUE' '#CFE3DB' '#28282C' } default { New-UpdBadge 'PILOTE ANCIEN' '#FBBF24' '#2F2A1E' } })
         [void]$hd.Children.Add($bd)
-        $nm = Text $d.Nom 13.5 '#E8EBEF' 'SemiBold'; $nm.MaxWidth = 520; [void]$hd.Children.Add($nm)
+        $nm = Text $d.Nom 13.5 '#EBEBEC' 'SemiBold'; $nm.MaxWidth = 520; [void]$hd.Children.Add($nm)
         [void]$sp.Children.Add($hd)
-        $dt = Text $d.Detail 12.5 '#AAB3BF'; $dt.Margin = '0,3,0,0'; [void]$sp.Children.Add($dt)
+        $dt = Text $d.Detail 12.5 '#B2B2B7'; $dt.Margin = '0,3,0,0'; [void]$sp.Children.Add($dt)
         $why = $(switch ($d.Kind) {
             'bad' { 'Sans le bon pilote, cet appareil ne marche pas, ou mal.' }
             'gpu' { 'Le site du fabricant a souvent un pilote plus récent que Windows Update (meilleures performances en jeu).' }
@@ -4018,7 +4029,7 @@ function Render-UpdDevices {
             'board' { 'Le fabricant de la carte mère a les pilotes prévus pour ton modèle exact.' }
             'gear' { 'Ces appareils se mettent à jour avec le logiciel de leur fabricant.' }
             default { 'Pilote de plus de 3 ans : le fabricant en a peut-être un plus récent.' } })
-        $wy = Text $why 12.5 '#C5CCD6'; $wy.Margin = '0,2,0,0'; [void]$sp.Children.Add($wy)
+        $wy = Text $why 12.5 '#CBCBD0'; $wy.Margin = '0,2,0,0'; [void]$sp.Children.Add($wy)
         $right = New-Object System.Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
         if ($d.Site) { $sb = New-UpdSmallButton "Site $($d.Vendor)" ([string]$d.Site) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }; $sb.Margin = '0,0,8,0'; $sb.ToolTip = [string]$d.Site; [void]$right.Children.Add($sb) }
         foreach ($k in @($d.Links | Where-Object { $_ })) { $lb = New-UpdSmallButton ([string]$k.Text) ([string]$k.Url) { param($s, $e) try { Start-Process ([string]$s.Tag) } catch {} }; $lb.Margin = '8,0,0,0'; $lb.ToolTip = [string]$k.Url; [void]$right.Children.Add($lb) }
@@ -4038,11 +4049,11 @@ function Render-UpdHistory {
     $hist = @(Read-UpdHistory | Where-Object { -not $_.Annule } | Sort-Object Date -Descending)
     $mineKb = @($hist | Where-Object Kb | ForEach-Object { [string]$_.Kb })
     $wuh = @($script:UpdWuHist | Where-Object { $mineKb -notcontains [string]$_.Kb })
-    $h = Text 'Revenir en arrière' 15 '#5B9BFF' 'SemiBold'; $h.Margin = '0,18,0,4'
+    $h = Text 'Revenir en arrière' 15 '#F0F4F2' 'SemiBold'; $h.Margin = '0,18,0,4'
     [void]$P.Children.Add($h)
-    $n = Text 'Si une mise à jour pose problème, tu peux revenir à la version d''avant. Pour un logiciel, il faut que winget propose encore l''ancienne version ; pour un pilote, utilise « Restaurer le pilote » dans le Gestionnaire de périphériques.' 12.5 '#9AA4B1'
+    $n = Text 'Si une mise à jour pose problème, tu peux revenir à la version d''avant. Pour un logiciel, il faut que winget propose encore l''ancienne version ; pour un pilote, utilise « Restaurer le pilote » dans le Gestionnaire de périphériques.' 12.5 '#A3A3A8'
     $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
-    if (-not $hist.Count -and -not $wuh.Count) { [void]$P.Children.Add((Text 'Rien pour l''instant : les mises à jour que tu installeras ici apparaîtront dans cette liste.' 13 '#9AA4B1')); return }
+    if (-not $hist.Count -and -not $wuh.Count) { [void]$P.Children.Add((Text 'Rien pour l''instant : les mises à jour que tu installeras ici apparaîtront dans cette liste.' 13 '#A3A3A8')); return }
     $rows = @()
     foreach ($e in $hist) { $rows += [pscustomobject]@{ Entry = $e; Titre = $e.Nom; Detail = $(if ($e.Source -eq 'winget') { "$($e.Ancienne) → $($e.Nouvelle)" } else { "KB$($e.Kb)" }); Date = [datetime]$e.Date; Par = 'par Diagnostic PC' } }
     foreach ($w in $wuh) { $rows += [pscustomobject]@{ Entry = [pscustomobject]@{ Source = 'Windows'; Nom = $w.Titre; Kb = $w.Kb; Pilote = $false }; Titre = $w.Titre; Detail = "KB$($w.Kb)"; Date = [datetime]$w.Date; Par = 'par Windows Update' } }
@@ -4051,12 +4062,12 @@ function Render-UpdHistory {
         $g = New-Object System.Windows.Controls.Grid
         foreach ($w in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
         $sp = New-Object System.Windows.Controls.StackPanel
-        $t = Text $r.Titre 13.5 '#E8EBEF' 'SemiBold'; [void]$sp.Children.Add($t)
-        [void]$sp.Children.Add((Text ("$($r.Detail)   ·   installée le $($r.Date.ToString('dd/MM/yyyy')) $($r.Par)") 12.5 '#9AA4B1'))
+        $t = Text $r.Titre 13.5 '#EBEBEC' 'SemiBold'; [void]$sp.Children.Add($t)
+        [void]$sp.Children.Add((Text ("$($r.Detail)   ·   installée le $($r.Date.ToString('dd/MM/yyyy')) $($r.Par)") 12.5 '#A3A3A8'))
         $e = $r.Entry
         $right = $null
         if ($e.Source -eq 'winget') { $right = New-UpdSmallButton "Revenir à $($e.Ancienne)" $e { param($s, $ev) Start-UpdRollback $s.Tag } }
-        elseif ($e.Pilote) { $right = Text 'Pilote : Gestionnaire de périphériques' 12 '#9AA4B1' }
+        elseif ($e.Pilote) { $right = Text 'Pilote : Gestionnaire de périphériques' 12 '#A3A3A8' }
         elseif ($e.Kb) { $right = New-UpdSmallButton 'Désinstaller' $e { param($s, $ev) Start-UpdRollback $s.Tag } }
         [System.Windows.Controls.Grid]::SetColumn($sp, 0); [void]$g.Children.Add($sp)
         if ($right) { $right.VerticalAlignment = 'Center'; [System.Windows.Controls.Grid]::SetColumn($right, 1); [void]$g.Children.Add($right) }
@@ -4162,7 +4173,7 @@ function Build-Users {
         $isMs  = ([string]$acc.PrincipalSource -eq 'MicrosoftAccount')
         $isMe  = ($acc.Name -eq $me)
         $isAdm = ($admins -contains $acc.Name)
-        $card = New-Card '#2C2F35' '#4F535D'
+        $card = New-Card '#29292C' '#545458'
         if ($isSys) { $card.Opacity = 0.75 }
         $g = New-Object System.Windows.Controls.Grid
         $g.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
@@ -4170,17 +4181,17 @@ function Build-Users {
         $info = New-Object System.Windows.Controls.StackPanel
         # Nom + badges
         $hd = New-Object System.Windows.Controls.WrapPanel
-        $nm = Text $acc.Name 16 '#E8EBEF' 'SemiBold'; $nm.Margin = '0,0,10,0'
+        $nm = Text $acc.Name 16 '#EBEBEC' 'SemiBold'; $nm.Margin = '0,0,10,0'
         [void]$hd.Children.Add($nm)
         $tags = @()
-        if ($isMe)  { $tags += , @('TA SESSION', '#5B9BFF', '#1A2742') }
-        if ($isAdm) { $tags += , @('ADMINISTRATEUR', '#93BAFD', '#1E2A40') } else { $tags += , @('STANDARD', '#AAB3BF', '#353840') }
-        if ($isMs)  { $tags += , @('COMPTE MICROSOFT', '#C4B5FD', '#2D2640') } else { $tags += , @('COMPTE LOCAL', '#AAB3BF', '#353840') }
-        if ($acc.Enabled) { $tags += , @('ACTIVÉ', '#34D399', '#1A3D36') } else { $tags += , @('DÉSACTIVÉ', '#F87171', '#3A2327') }
-        if ($isSys) { $tags += , @('COMPTE SYSTÈME DE WINDOWS', '#9AA4B1', '#353840') }
+        if ($isMe)  { $tags += , @('TA SESSION', '#F0F4F2', '#26302D') }
+        if ($isAdm) { $tags += , @('ADMINISTRATEUR', '#CFE3DB', '#27312E') } else { $tags += , @('STANDARD', '#B2B2B7', '#323235') }
+        if ($isMs)  { $tags += , @('COMPTE MICROSOFT', '#C4B5FD', '#2D2640') } else { $tags += , @('COMPTE LOCAL', '#B2B2B7', '#323235') }
+        if ($acc.Enabled) { $tags += , @('ACTIVÉ', '#CDEFE2', '#273C35') } else { $tags += , @('DÉSACTIVÉ', '#F87171', '#3A2327') }
+        if ($isSys) { $tags += , @('COMPTE SYSTÈME DE WINDOWS', '#A3A3A8', '#323235') }
         foreach ($t in $tags) {
             $b = New-Object System.Windows.Controls.Border
-            $b.CornerRadius = 6; $b.Background = (Fill $t[2]); $b.BorderBrush = (Brush ($t[1] -replace '#', '#80')); $b.BorderThickness = 1; $b.Padding = '8,1'; $b.Margin = '0,2,6,2'; $b.VerticalAlignment = 'Center'
+            $b.CornerRadius = 8; $b.Background = (Fill $t[2]); $b.BorderBrush = (Brush ($t[1] -replace '#', '#80')); $b.BorderThickness = 1; $b.Padding = '8,1'; $b.Margin = '0,2,6,2'; $b.VerticalAlignment = 'Center'
             $b.Child = (Text $t[0] 10.5 $t[1] 'SemiBold')
             [void]$hd.Children.Add($b)
         }
@@ -4195,7 +4206,7 @@ function Build-Users {
         if ($acc.PasswordRequired) { $pw += 'obligatoire' } else { $pw += 'pas obligatoire' }
         if ($acc.PasswordExpires) { $pw += 'expire le ' + (Format-Date $acc.PasswordExpires) } else { $pw += 'n''expire jamais' }
         $lines += 'Mot de passe : ' + ($pw -join ', ')
-        $d = Text ($lines -join "`n") 13 '#AAB3BF'; $d.Margin = '0,6,0,0'
+        $d = Text ($lines -join "`n") 13 '#B2B2B7'; $d.Margin = '0,6,0,0'
         [void]$info.Children.Add($d)
         if ($isMs) {
             $m = Text 'Compte Microsoft : son mot de passe se change sur le site de Microsoft, pas sur le PC.' 12.5 '#C4B5FD'; $m.Margin = '0,6,0,0'
@@ -4894,7 +4905,7 @@ $script:DupRowButtons = New-Object System.Collections.ArrayList
 $script:DupAnchors = @{}
 
 $DupRisk = @{
-    'Faible' = @{ Fg = '#34D399'; Bg = '#1A3D36'; Label = 'RISQUE FAIBLE' }
+    'Faible' = @{ Fg = '#CDEFE2'; Bg = '#273C35'; Label = 'RISQUE FAIBLE' }
     'Moyen'  = @{ Fg = '#FBBF24'; Bg = '#3A3020'; Label = 'RISQUE MOYEN' }
     'Élevé'  = @{ Fg = '#F87171'; Bg = '#3A2327'; Label = 'RISQUE ÉLEVÉ' }
 }
@@ -4910,7 +4921,7 @@ function Format-DupSize([double]$b) {
     if ($b -ge 1KB) { return ('{0:N0} Ko' -f ($b / 1KB)) }
     return ('{0:N0} o' -f $b)
 }
-function New-DupGlyph([int]$code, [string]$fg = '#5B9BFF', [double]$size = 18) {
+function New-DupGlyph([int]$code, [string]$fg = '#F0F4F2', [double]$size = 18) {
     $t = Text ([string][char]$code) $size $fg; $t.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $t.VerticalAlignment = 'Center'; $t.TextWrapping = 'NoWrap'
     $t.LineHeight = [double]::NaN   # une icône est centrée sur sa hauteur réelle, sans l'interligne des textes
     return $t
@@ -4944,10 +4955,10 @@ function Render-DupIntro {
         $b = New-Card; $b.Margin = '0,0,10,10'; $b.Padding = '14,13'
         $g = New-Object System.Windows.Controls.Grid
         foreach ($w in 'Auto', '*') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
-        $ic = New-DupGlyph $c.Icon '#5B9BFF' 26; $ic.Margin = '4,0,18,0'
+        $ic = New-DupGlyph $c.Icon '#F0F4F2' 26; $ic.Margin = '4,0,18,0'
         $sp = New-Object System.Windows.Controls.StackPanel
-        [void]$sp.Children.Add((Text $c.Title 14 '#E8EBEF' 'SemiBold'))
-        $d = Text ($c.Desc.Replace('(1 Mo et plus)', "($($Cfg.DupMin) Mo et plus)").Replace('(50 Mo et plus)', "($([math]::Max(50, $Cfg.DupMin)) Mo et plus)")) 12.5 '#9AA4B1'; $d.Margin = '0,3,0,0'; [void]$sp.Children.Add($d)
+        [void]$sp.Children.Add((Text $c.Title 14 '#EBEBEC' 'SemiBold'))
+        $d = Text ($c.Desc.Replace('(1 Mo et plus)', "($($Cfg.DupMin) Mo et plus)").Replace('(50 Mo et plus)', "($([math]::Max(50, $Cfg.DupMin)) Mo et plus)")) 12.5 '#A3A3A8'; $d.Margin = '0,3,0,0'; [void]$sp.Children.Add($d)
         [System.Windows.Controls.Grid]::SetColumn($sp, 1)
         [void]$g.Children.Add($ic); [void]$g.Children.Add($sp)
         $b.Child = $g; [void]$ug.Children.Add($b)
@@ -4957,10 +4968,10 @@ function Render-DupIntro {
     foreach ($k in 'Faible', 'Moyen', 'Élevé') {
         [void]$lg.Children.Add((New-DupBadge $k))
         $why = @{ 'Faible' = 'sans danger'; 'Moyen' = 'à vérifier'; 'Élevé' = 'fichier personnel ou sauvegarde : regarde avant' }[$k]
-        $t = Text $why 12.5 '#AAB3BF'; $t.Margin = '0,0,18,0'; $t.VerticalAlignment = 'Center'; [void]$lg.Children.Add($t)
+        $t = Text $why 12.5 '#B2B2B7'; $t.Margin = '0,0,18,0'; $t.VerticalAlignment = 'Center'; [void]$lg.Children.Add($t)
     }
     [void]$P.Children.Add($lg)
-    $n = Text 'Seuls les éléments à risque faible sont cochés d''office. L''analyse parcourt tous les disques internes, sauf Windows et les dossiers des logiciels et des jeux, et peut prendre plusieurs minutes.' 12.5 '#9AA4B1'
+    $n = Text 'Seuls les éléments à risque faible sont cochés d''office. L''analyse parcourt tous les disques internes, sauf Windows et les dossiers des logiciels et des jeux, et peut prendre plusieurs minutes.' 12.5 '#A3A3A8'
     $n.Margin = '0,12,0,0'; [void]$P.Children.Add($n)
     $bt = New-Object System.Windows.Controls.Button
     $bt.Style = $Win.FindResource('Primary'); $bt.Content = 'Lancer l''analyse'; $bt.MinWidth = 240; $bt.HorizontalAlignment = 'Center'; $bt.Margin = '0,22,0,6'
@@ -5020,17 +5031,17 @@ function Render-Dup {
         $b = New-Card; $b.Margin = '0,0,8,8'; $b.Padding = '12,10'; $b.Cursor = [System.Windows.Input.Cursors]::Hand; $b.Tag = $c.Key
         $sp = New-Object System.Windows.Controls.StackPanel
         $hd = New-Object System.Windows.Controls.StackPanel; $hd.Orientation = 'Horizontal'
-        $gl = New-DupGlyph $c.Icon '#5B9BFF' 16; $gl.Margin = '0,0,8,0'; [void]$hd.Children.Add($gl)
-        [void]$hd.Children.Add((Text ([string]$cnt) 20 '#E8EBEF' 'SemiBold'))
+        $gl = New-DupGlyph $c.Icon '#F0F4F2' 16; $gl.Margin = '0,0,8,0'; [void]$hd.Children.Add($gl)
+        [void]$hd.Children.Add((Text ([string]$cnt) 20 '#EBEBEC' 'SemiBold'))
         [void]$sp.Children.Add($hd)
-        $t = Text $c.Title 12 '#AAB3BF'; $t.Margin = '0,2,0,0'; [void]$sp.Children.Add($t)
-        $z = Text $(if ($cnt -eq 0) { 'rien trouvé' } elseif ($sz) { "$lbl  ·  $sz" } else { $lbl }) 12 $(if ($cnt -eq 0) { '#9AA4B1' } else { '#5B9BFF' }) 'SemiBold'; $z.Margin = '0,2,0,0'; [void]$sp.Children.Add($z)
+        $t = Text $c.Title 12 '#B2B2B7'; $t.Margin = '0,2,0,0'; [void]$sp.Children.Add($t)
+        $z = Text $(if ($cnt -eq 0) { 'rien trouvé' } elseif ($sz) { "$lbl  ·  $sz" } else { $lbl }) 12 $(if ($cnt -eq 0) { '#A3A3A8' } else { '#F0F4F2' }) 'SemiBold'; $z.Margin = '0,2,0,0'; [void]$sp.Children.Add($z)
         $b.Child = $sp
         $b.Add_MouseLeftButtonUp({ param($s, $e) $a = $script:DupAnchors[[string]$s.Tag]; if ($a) { try { $y = $a.TransformToAncestor($U.DupPanel).Transform((New-Object System.Windows.Point 0, 0)).Y; $U.DupScroll.ScrollToVerticalOffset($y) } catch {} } })
         [void]$ug.Children.Add($b)
     }
     [void]$P.Children.Add($ug)
-    if (-not $r.Usage) { $n = Text 'Sans droits administrateur, la date de dernière utilisation des logiciels n''est pas connue : la recommandation se base seulement sur leur qualité.' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,8'; [void]$P.Children.Add($n) }
+    if (-not $r.Usage) { $n = Text 'Sans droits administrateur, la date de dernière utilisation des logiciels n''est pas connue : la recommandation se base seulement sur leur qualité.' 12.5 '#A3A3A8'; $n.Margin = '0,0,0,8'; [void]$P.Children.Add($n) }
     foreach ($c in $DupCats) {
         if ($c.Key -eq 'Soft') { Add-DupSoftSection $P $c @($lists.Soft | Where-Object { $_ }) } else { Add-DupFileSection $P $c @($lists[$c.Key] | Where-Object { $_ }) }
     }
@@ -5048,35 +5059,35 @@ function New-DupSectionHeader($P, $c, [string]$extra, [bool]$withTools) {
         [void]$hd.Children.Add($tools)
     }
     $tl = New-Object System.Windows.Controls.StackPanel; $tl.Orientation = 'Horizontal'; $tl.VerticalAlignment = 'Center'
-    $gl = New-DupGlyph $c.Icon '#5B9BFF' 17; $gl.Margin = '0,0,10,0'; [void]$tl.Children.Add($gl)
-    [void]$tl.Children.Add((Text $c.Title 16 '#5B9BFF' 'SemiBold'))
-    if ($extra) { $x = Text ('   ' + $extra) 13 '#9AA4B1'; $x.VerticalAlignment = 'Center'; [void]$tl.Children.Add($x) }
+    $gl = New-DupGlyph $c.Icon '#F0F4F2' 17; $gl.Margin = '0,0,10,0'; [void]$tl.Children.Add($gl)
+    [void]$tl.Children.Add((Text $c.Title 16 '#F0F4F2' 'SemiBold'))
+    if ($extra) { $x = Text ('   ' + $extra) 13 '#A3A3A8'; $x.VerticalAlignment = 'Center'; [void]$tl.Children.Add($x) }
     [void]$hd.Children.Add($tl)
     [void]$P.Children.Add($hd)
     $script:DupAnchors[$c.Key] = $hd
-    $d = Text ($c.Desc.Replace('(1 Mo et plus)', "($($Cfg.DupMin) Mo et plus)").Replace('(50 Mo et plus)', "($([math]::Max(50, $Cfg.DupMin)) Mo et plus)")) 12.5 '#9AA4B1'; $d.Margin = '0,0,0,8'; [void]$P.Children.Add($d)
+    $d = Text ($c.Desc.Replace('(1 Mo et plus)', "($($Cfg.DupMin) Mo et plus)").Replace('(50 Mo et plus)', "($([math]::Max(50, $Cfg.DupMin)) Mo et plus)")) 12.5 '#A3A3A8'; $d.Margin = '0,0,0,8'; [void]$P.Children.Add($d)
 }
 function Add-DupFileSection($P, $c, $items) {
     $live = @($items | Where-Object { $_.Etat -ne 'ok' })
     $extra = $(if ($items.Count) { "$($live.Count)  ·  $(Format-DupSize ([double](($live | Measure-Object Size -Sum).Sum)))" } else { '' })
     New-DupSectionHeader $P $c $extra ($items.Count -gt 0)
     if (-not $items.Count) {
-        $ok = New-Card '#16302C' '#2A8F6B'; $ok.Padding = '14,10'
-        $ok.Child = (Text '✓  Rien trouvé ici.' 13.5 '#34D399' 'SemiBold')
+        $ok = New-Card '#21312B' '#2E8F72'; $ok.Padding = '14,10'
+        $ok.Child = (Text '✓  Rien trouvé ici.' 13.5 '#CDEFE2' 'SemiBold')
         [void]$P.Children.Add($ok); return
     }
     $max = 200
     $sorted = @($items | Sort-Object @{ e = { $_.Etat -eq 'ok' } }, @{ e = { $_.Size }; Descending = $true })
     foreach ($it in ($sorted | Select-Object -First $max)) { [void]$P.Children.Add((New-DupRow $it)) }
     if ($sorted.Count -gt $max) {
-        $m = Text "… et $($sorted.Count - $max) autre(s), plus petits. Relance l'analyse après un premier nettoyage pour les voir." 12.5 '#9AA4B1'; $m.Margin = '0,2,0,6'; [void]$P.Children.Add($m)
+        $m = Text "… et $($sorted.Count - $max) autre(s), plus petits. Relance l'analyse après un premier nettoyage pour les voir." 12.5 '#A3A3A8'; $m.Margin = '0,2,0,6'; [void]$P.Children.Add($m)
     }
 }
 # Petit logo à côté d'un nom : ouvre directement le dossier, ou l'endroit où se trouve le fichier
 function New-DupGo([string]$path, [bool]$dir) {
     $bt = New-Object System.Windows.Controls.Button
     $bt.Style = $Win.FindResource('Ghost'); $bt.MinHeight = 24; $bt.Height = 24; $bt.Width = 28; $bt.Padding = '0'; $bt.Margin = '0,0,10,0'; $bt.VerticalAlignment = 'Center'
-    $bt.Content = (New-DupGlyph 0xE838 '#8DB8FF' 14)
+    $bt.Content = (New-DupGlyph 0xE838 '#B5CEC5' 14)
     $bt.ToolTip = $(if ($dir) { 'Ouvrir ce dossier' } else { 'Voir ce fichier dans son dossier' })
     [System.Windows.Automation.AutomationProperties]::SetName($bt, "$($bt.ToolTip) : $([IO.Path]::GetFileName($path))")
     $bt.Tag = $path; $bt.Add_Click({ param($s, $e) Open-DupLocation ([string]$s.Tag) })
@@ -5084,7 +5095,7 @@ function New-DupGo([string]$path, [bool]$dir) {
 }
 function New-DupRow($it) {
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill $(if ($it.Etat -eq 'ok') { '#25272C' } else { '#2C2F35' })); $b.BorderBrush = (Brush '#4F535D'); $b.BorderThickness = 1
+    $b.CornerRadius = 14; $b.Background = (Fill $(if ($it.Etat -eq 'ok') { '#232325' } else { '#29292C' })); $b.BorderBrush = (Brush '#545458'); $b.BorderThickness = 1
     $b.Padding = '12,9'; $b.Margin = '0,0,0,6'
     $g = New-Object System.Windows.Controls.Grid
     foreach ($w in 'Auto', '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
@@ -5097,22 +5108,22 @@ function New-DupRow($it) {
     $sp = New-Object System.Windows.Controls.StackPanel
     $hd = New-Object System.Windows.Controls.WrapPanel
     if ($it.Etat -ne 'ok') { $bd = New-DupBadge $it.Risk; if ($bd) { [void]$hd.Children.Add($bd) } }
-    $nm = Text ([IO.Path]::GetFileName($it.Path)) 13.5 $(if ($it.Etat -eq 'ok') { '#838D9A' } else { '#E8EBEF' }) 'SemiBold'; $nm.MaxWidth = 560; $nm.Margin = '0,0,8,0'; $nm.VerticalAlignment = 'Center'
+    $nm = Text ([IO.Path]::GetFileName($it.Path)) 13.5 $(if ($it.Etat -eq 'ok') { '#8C8C91' } else { '#EBEBEC' }) 'SemiBold'; $nm.MaxWidth = 560; $nm.Margin = '0,0,8,0'; $nm.VerticalAlignment = 'Center'
     [void]$hd.Children.Add($nm)
     if ($it.Etat -ne 'ok') { [void]$hd.Children.Add((New-DupGo $it.Path ($it.Kind -eq 'dir'))) }
-    if ($it.Size -gt 0) { $sz = Text (Format-DupSize $it.Size) 13 '#5B9BFF' 'SemiBold'; $sz.VerticalAlignment = 'Center'; [void]$hd.Children.Add($sz) }
+    if ($it.Size -gt 0) { $sz = Text (Format-DupSize $it.Size) 13 '#F0F4F2' 'SemiBold'; $sz.VerticalAlignment = 'Center'; [void]$hd.Children.Add($sz) }
     [void]$sp.Children.Add($hd)
-    $pt = Text $it.Path 12 '#9AA4B1'; $pt.TextWrapping = 'NoWrap'; $pt.TextTrimming = 'CharacterEllipsis'; $pt.ToolTip = $it.Path; $pt.Margin = '0,3,0,0'
+    $pt = Text $it.Path 12 '#A3A3A8'; $pt.TextWrapping = 'NoWrap'; $pt.TextTrimming = 'CharacterEllipsis'; $pt.ToolTip = $it.Path; $pt.Margin = '0,3,0,0'
     [void]$sp.Children.Add($pt)
     $info = [string]$it.Why
     if ($it.Date -and $it.Kind -ne 'lnk') { $info += '   ·   dernier usage le ' + ([datetime]$it.Date).ToString('dd/MM/yyyy') }
-    $wt = Text $info 12.5 '#C5CCD6'; $wt.Margin = '0,3,0,0'; [void]$sp.Children.Add($wt)
-    if ($it.Keep) { $kp = Text ('Copie gardée : ' + $it.Keep) 12 '#34D399'; $kp.TextWrapping = 'NoWrap'; $kp.TextTrimming = 'CharacterEllipsis'; $kp.ToolTip = $it.Keep; $kp.VerticalAlignment = 'Center'
+    $wt = Text $info 12.5 '#CBCBD0'; $wt.Margin = '0,3,0,0'; [void]$sp.Children.Add($wt)
+    if ($it.Keep) { $kp = Text ('Copie gardée : ' + $it.Keep) 12 '#CDEFE2'; $kp.TextWrapping = 'NoWrap'; $kp.TextTrimming = 'CharacterEllipsis'; $kp.ToolTip = $it.Keep; $kp.VerticalAlignment = 'Center'
         $kd = New-Object System.Windows.Controls.DockPanel; $kd.Margin = '0,4,0,0'; $kd.LastChildFill = $true
         $kg = New-DupGo $it.Keep $false; $kg.Margin = '0,0,8,0'; [void]$kd.Children.Add($kg); [void]$kd.Children.Add($kp); [void]$sp.Children.Add($kd) }
     if ($it.Msg) { $m = Text $it.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,4,0,0'; [void]$sp.Children.Add($m) }
     $right = New-Object System.Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
-    if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge $(if ($it.Kill) { '✓ SUPPRIMÉ' } else { '✓ À LA CORBEILLE' }) '#34D399' '#1A3D36')) }
+    if ($it.Etat -eq 'ok') { [void]$right.Children.Add((New-UpdBadge $(if ($it.Kill) { '✓ SUPPRIMÉ' } else { '✓ À LA CORBEILLE' }) '#CDEFE2' '#273C35')) }
     [System.Windows.Controls.Grid]::SetColumn($sp, 1); [System.Windows.Controls.Grid]::SetColumn($right, 2)
     [void]$g.Children.Add($cb); [void]$g.Children.Add($sp); [void]$g.Children.Add($right)
     $b.Child = $g
@@ -5126,33 +5137,33 @@ function Open-DupLocation([string]$p) {
 function Add-DupSoftSection($P, $c, $groups) {
     New-DupSectionHeader $P $c $(if ($groups.Count) { [string]$groups.Count + ' catégorie(s)' } else { '' }) $false
     if (-not $groups.Count) {
-        $ok = New-Card '#16302C' '#2A8F6B'; $ok.Padding = '14,10'
-        $ok.Child = (Text '✓  Aucun logiciel en double : chaque logiciel installé a son propre rôle.' 13.5 '#34D399' 'SemiBold')
+        $ok = New-Card '#21312B' '#2E8F72'; $ok.Padding = '14,10'
+        $ok.Child = (Text '✓  Aucun logiciel en double : chaque logiciel installé a son propre rôle.' 13.5 '#CDEFE2' 'SemiBold')
         [void]$P.Children.Add($ok); return
     }
     foreach ($grp in $groups) {
         $card = New-Card; $card.Padding = '16,12'
         $sp = New-Object System.Windows.Controls.StackPanel
-        [void]$sp.Children.Add((Text "$($grp.Cat) : $(@($grp.Items).Count) logiciels font le même travail" 14.5 '#E8EBEF' 'SemiBold'))
-        $w = Text $grp.Why 12.5 '#9AA4B1'; $w.Margin = '0,2,0,8'; [void]$sp.Children.Add($w)
+        [void]$sp.Children.Add((Text "$($grp.Cat) : $(@($grp.Items).Count) logiciels font le même travail" 14.5 '#EBEBEC' 'SemiBold'))
+        $w = Text $grp.Why 12.5 '#A3A3A8'; $w.Margin = '0,2,0,8'; [void]$sp.Children.Add($w)
         foreach ($a in @($grp.Items)) {
             $row = New-Object System.Windows.Controls.Border
-            $row.BorderBrush = (Brush '#303339'); $row.BorderThickness = '0,1,0,0'; $row.Padding = '0,8,0,4'
+            $row.BorderBrush = (Brush '#2D2D2F'); $row.BorderThickness = '0,1,0,0'; $row.Padding = '0,8,0,4'
             $g = New-Object System.Windows.Controls.Grid
             foreach ($wd in '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $wd; [void]$g.ColumnDefinitions.Add($cd) }
             $l = New-Object System.Windows.Controls.StackPanel
             $hd = New-Object System.Windows.Controls.WrapPanel
-            if ($a.Keep) { [void]$hd.Children.Add((New-UpdBadge 'À GARDER' '#FFFFFF' '#3B7BFF')) }
+            if ($a.Keep) { [void]$hd.Children.Add((New-UpdBadge 'À GARDER' '#FFFFFF' '#3ADDA7')) }
             elseif ($a.Etat -ne 'ok') { $bd = New-DupBadge $a.Risk; if ($bd) { [void]$hd.Children.Add($bd) } }
-            $nm = Text $a.Name 13.5 $(if ($a.Etat -eq 'ok') { '#838D9A' } else { '#E8EBEF' }) 'SemiBold'; $nm.Margin = '0,0,8,0'; [void]$hd.Children.Add($nm)
-            if ($a.Version) { $v = Text $a.Version 12 '#838D9A'; $v.VerticalAlignment = 'Center'; [void]$hd.Children.Add($v) }
+            $nm = Text $a.Name 13.5 $(if ($a.Etat -eq 'ok') { '#8C8C91' } else { '#EBEBEC' }) 'SemiBold'; $nm.Margin = '0,0,8,0'; [void]$hd.Children.Add($nm)
+            if ($a.Version) { $v = Text $a.Version 12 '#8C8C91'; $v.VerticalAlignment = 'Center'; [void]$hd.Children.Add($v) }
             [void]$l.Children.Add($hd)
             $use = $(if ($a.LastUse) { if ($a.Days -le 0) { 'utilisé aujourd''hui' } elseif ($a.Days -eq 1) { 'utilisé hier' } else { "utilisé il y a $($a.Days) jours" } } elseif ($script:DupRes.Usage) { 'pas utilisé récemment' } else { '' })
-            $nt = Text ($a.Note + $(if ($use) { '   ·   ' + $use } else { '' })) 12.5 $(if ($a.Keep) { '#34D399' } else { '#C5CCD6' }); $nt.Margin = '0,3,0,0'
+            $nt = Text ($a.Note + $(if ($use) { '   ·   ' + $use } else { '' })) 12.5 $(if ($a.Keep) { '#CDEFE2' } else { '#CBCBD0' }); $nt.Margin = '0,3,0,0'
             [void]$l.Children.Add($nt)
             if ($a.Msg) { $m = Text $a.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,3,0,0'; [void]$l.Children.Add($m) }
             $right = $null
-            if ($a.Etat -eq 'ok') { $right = New-UpdBadge '✓ DÉSINSTALLÉ' '#34D399' '#1A3D36' }
+            if ($a.Etat -eq 'ok') { $right = New-UpdBadge '✓ DÉSINSTALLÉ' '#CDEFE2' '#273C35' }
             elseif (-not $a.Keep) { $right = New-DupButton $(if ($a.Un -eq 'appx') { 'Ouvrir les Paramètres' } else { 'Désinstaller' }) $a { param($s, $e) Start-DupUninstall $s.Tag } }
             [System.Windows.Controls.Grid]::SetColumn($l, 0); [void]$g.Children.Add($l)
             if ($right) { $right.VerticalAlignment = 'Center'; [System.Windows.Controls.Grid]::SetColumn($right, 1); [void]$g.Children.Add($right) }
@@ -5638,7 +5649,7 @@ function New-AppsButton([string]$t, $tag, [scriptblock]$click, [string]$style = 
 }
 function New-AppsRow {
     $b = New-Object System.Windows.Controls.Border
-    $b.CornerRadius = 6; $b.Background = (Fill '#2C2F35'); $b.BorderBrush = (Brush '#4F535D'); $b.BorderThickness = 1; $b.Padding = '12,9'; $b.Margin = '0,0,0,6'
+    $b.CornerRadius = 14; $b.Background = (Fill '#29292C'); $b.BorderBrush = (Brush '#545458'); $b.BorderThickness = 1; $b.Padding = '12,9'; $b.Margin = '0,0,0,6'
     $g = New-Object System.Windows.Controls.Grid
     foreach ($w in 'Auto', '*', 'Auto') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; [void]$g.ColumnDefinitions.Add($cd) }
     $b.Child = $g
@@ -5655,22 +5666,22 @@ function Render-Apps {
     $all = @($script:AppsList | Where-Object { $_.Etat -ne 'ok' })
     $list = @($all | Where-Object { -not $q -or $_.Name -like "*$q*" -or $_.Publisher -like "*$q*" })
     $U.AppsSub.Text = "$($all.Count) logiciels installés. « Désinstaller proprement » lance leur désinstalleur, puis retrouve et enlève tout ce qu'il laisse derrière lui."
-    $note = Text 'Les applications du Microsoft Store se désinstallent depuis les Paramètres de Windows.' 12.5 '#9AA4B1'; $note.Margin = '0,0,0,10'
+    $note = Text 'Les applications du Microsoft Store se désinstallent depuis les Paramètres de Windows.' 12.5 '#A3A3A8'; $note.Margin = '0,0,0,10'
     [void]$P.Children.Add($note)
-    if (-not $list.Count) { [void]$P.Children.Add((Text 'Aucun logiciel ne correspond à ta recherche.' 13.5 '#9AA4B1')); return }
+    if (-not $list.Count) { [void]$P.Children.Add((Text 'Aucun logiciel ne correspond à ta recherche.' 13.5 '#A3A3A8')); return }
     foreach ($a in $list) {
         $row = New-AppsRow
-        $ib = New-Object System.Windows.Controls.Border; $ib.Width = 36; $ib.Height = 36; $ib.CornerRadius = 6; $ib.Background = (Fill '#353840'); $ib.Margin = '0,0,14,0'
+        $ib = New-Object System.Windows.Controls.Border; $ib.Width = 36; $ib.Height = 36; $ib.CornerRadius = 10; $ib.Background = (Fill '#323235'); $ib.Margin = '0,0,14,0'
         if ($a.Img) { $im = New-Object System.Windows.Controls.Image; $im.Source = $a.Img; $im.Width = 26; $im.Height = 26; [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($im, 'HighQuality'); $ib.Child = $im }
-        else { $gl = Text ([string][char]0xE71D) 16 '#9AA4B1'; $gl.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $gl.HorizontalAlignment = 'Center'; $gl.LineHeight = [double]::NaN; $ib.Child = $gl }
+        else { $gl = Text ([string][char]0xE71D) 16 '#A3A3A8'; $gl.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $gl.HorizontalAlignment = 'Center'; $gl.LineHeight = [double]::NaN; $ib.Child = $gl }
         Add-AppsCell $row $ib 0
         $sp = New-Object System.Windows.Controls.StackPanel
         $hd = New-Object System.Windows.Controls.WrapPanel
-        $nm = Text $a.Name 14 '#E8EBEF' 'SemiBold'; $nm.Margin = '0,0,8,0'; [void]$hd.Children.Add($nm)
-        if ($a.Version) { [void]$hd.Children.Add((Text $a.Version 12 '#838D9A')) }
+        $nm = Text $a.Name 14 '#EBEBEC' 'SemiBold'; $nm.Margin = '0,0,8,0'; [void]$hd.Children.Add($nm)
+        if ($a.Version) { [void]$hd.Children.Add((Text $a.Version 12 '#8C8C91')) }
         [void]$sp.Children.Add($hd)
         $info = @(); if ($a.Publisher) { $info += $a.Publisher }; if ($a.Date) { $info += 'installé le ' + ([datetime]$a.Date).ToString('dd/MM/yyyy') }; if ($a.Size -gt 0) { $info += (Format-DupSize $a.Size) }; if ($a.Scope -eq 'Utilisateur') { $info += 'pour ta session' }
-        $it = Text ($info -join '   ·   ') 12.5 '#9AA4B1'; $it.Margin = '0,2,0,0'; [void]$sp.Children.Add($it)
+        $it = Text ($info -join '   ·   ') 12.5 '#A3A3A8'; $it.Margin = '0,2,0,0'; [void]$sp.Children.Add($it)
         if ($a.Comp) { $c = Text 'Composant utilisé par d''autres logiciels : ne le désinstalle que si tu sais qu''il ne sert plus.' 12.5 '#FBBF24'; $c.Margin = '0,2,0,0'; [void]$sp.Children.Add($c) }
         if ($a.Msg) { $m = Text $a.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,3,0,0'; [void]$sp.Children.Add($m) }
         Add-AppsCell $row $sp 1
@@ -5730,15 +5741,15 @@ function Render-AppsLeft {
     $items = @($L.Items)
     $U.AppsTitle.Text = $(if ($L.Forced) { 'Effacer les traces' } else { 'Désinstallation propre' })
     $U.AppsSub.Text = $(if ($L.Forced) { "Tout ce qui reste de « $($a.Name) ». Coche ce que tu veux enlever." } else { "« $($a.Name) » est désinstallé. Voici ce qu'il a laissé derrière lui." })
-    $ok = New-Card '#16302C' '#2A8F6B'; $ok.Padding = '14,10'
+    $ok = New-Card '#21312B' '#2E8F72'; $ok.Padding = '14,10'
     $okt = '✓  ' + $(if ($L.Forced) { 'Recherche terminée pour ' + $a.Name + '.' } else { $a.Name + ' a été désinstallé.' }) + $(if ($L.Restore -eq 'ok') { '  Un point de restauration a été créé avant.' } elseif ($L.Restore) { '  (Pas de point de restauration : ' + $L.Restore + ')' } else { '' })
-    $ok.Child = (Text $okt 13.5 '#34D399' 'SemiBold'); [void]$P.Children.Add($ok)
+    $ok.Child = (Text $okt 13.5 '#CDEFE2' 'SemiBold'); [void]$P.Children.Add($ok)
     $live = @($items | Where-Object { $_.Etat -ne 'ok' })
     if (-not $items.Count) {
-        [void]$P.Children.Add((Text 'Aucun reste trouvé : le logiciel est parti proprement.' 14 '#E8EBEF' 'SemiBold'))
+        [void]$P.Children.Add((Text 'Aucun reste trouvé : le logiciel est parti proprement.' 14 '#EBEBEC' 'SemiBold'))
     } else {
-        $h = Text "Restes trouvés : $($live.Count)  ·  $(Format-DupSize ([double](($live | Measure-Object Size -Sum).Sum)))" 15 '#5B9BFF' 'SemiBold'; $h.Margin = '0,6,0,4'; [void]$P.Children.Add($h)
-        $n = Text 'Pour les dossiers et raccourcis, tu choisis au-dessus de la liste : Corbeille ou suppression définitive. Le registre, les tâches et les services n''ont pas de Corbeille : une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#9AA4B1'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
+        $h = Text "Restes trouvés : $($live.Count)  ·  $(Format-DupSize ([double](($live | Measure-Object Size -Sum).Sum)))" 15 '#F0F4F2' 'SemiBold'; $h.Margin = '0,6,0,4'; [void]$P.Children.Add($h)
+        $n = Text 'Pour les dossiers et raccourcis, tu choisis au-dessus de la liste : Corbeille ou suppression définitive. Le registre, les tâches et les services n''ont pas de Corbeille : une copie de sauvegarde est enregistrée dans Rapports\Sauvegardes (double-clic sur un .reg pour le remettre).' 12.5 '#A3A3A8'; $n.Margin = '0,0,0,10'; [void]$P.Children.Add($n)
         foreach ($it in ($items | Sort-Object @{ e = { $_.Etat -eq 'ok' } }, Kind, Path)) {
             $row = New-AppsRow
             $cb = New-Object System.Windows.Controls.CheckBox; $cb.Margin = '0,0,12,0'
@@ -5748,18 +5759,18 @@ function Render-AppsLeft {
             Add-AppsCell $row $cb 0
             $sp = New-Object System.Windows.Controls.StackPanel
             $hd = New-Object System.Windows.Controls.WrapPanel
-            [void]$hd.Children.Add((New-UpdBadge $AppsKindLabel[$it.Kind] '#C5CCD6' '#353840'))
+            [void]$hd.Children.Add((New-UpdBadge $AppsKindLabel[$it.Kind] '#CBCBD0' '#323235'))
             if ($it.Etat -ne 'ok') { $bd = New-DupBadge $it.Risk; if ($bd) { [void]$hd.Children.Add($bd) } }
             $label = $(switch ($it.Kind) { 'run' { ($it.Path -split '\|', 2)[1] } 'reg' { $it.Detail } 'svc' { $it.Path } default { Split-Path -Leaf $it.Path } })
-            $nm = Text $label 13.5 $(if ($it.Etat -eq 'ok') { '#838D9A' } else { '#E8EBEF' }) 'SemiBold'; $nm.Margin = '0,0,10,0'; [void]$hd.Children.Add($nm)
-            if ($it.Size -gt 0) { [void]$hd.Children.Add((Text (Format-DupSize $it.Size) 13 '#5B9BFF' 'SemiBold')) }
+            $nm = Text $label 13.5 $(if ($it.Etat -eq 'ok') { '#8C8C91' } else { '#EBEBEC' }) 'SemiBold'; $nm.Margin = '0,0,10,0'; [void]$hd.Children.Add($nm)
+            if ($it.Size -gt 0) { [void]$hd.Children.Add((Text (Format-DupSize $it.Size) 13 '#F0F4F2' 'SemiBold')) }
             [void]$sp.Children.Add($hd)
             $shown = $(if ($it.Kind -eq 'reg') { $it.Path -replace '^Microsoft\.PowerShell\.Core\\Registry::', '' } elseif ($it.Kind -eq 'run') { ($it.Path -split '\|', 2)[0] } else { $it.Path })
-            $pt = Text $shown 12 '#9AA4B1'; $pt.TextWrapping = 'NoWrap'; $pt.TextTrimming = 'CharacterEllipsis'; $pt.ToolTip = $shown; $pt.Margin = '0,3,0,0'; [void]$sp.Children.Add($pt)
-            $w = Text $it.Why 12.5 '#C5CCD6'; $w.Margin = '0,2,0,0'; [void]$sp.Children.Add($w)
+            $pt = Text $shown 12 '#A3A3A8'; $pt.TextWrapping = 'NoWrap'; $pt.TextTrimming = 'CharacterEllipsis'; $pt.ToolTip = $shown; $pt.Margin = '0,3,0,0'; [void]$sp.Children.Add($pt)
+            $w = Text $it.Why 12.5 '#CBCBD0'; $w.Margin = '0,2,0,0'; [void]$sp.Children.Add($w)
             if ($it.Msg) { $m = Text $it.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,3,0,0'; [void]$sp.Children.Add($m) }
             Add-AppsCell $row $sp 1
-            if ($it.Etat -eq 'ok') { Add-AppsCell $row (New-UpdBadge '✓ ENLEVÉ' '#34D399' '#1A3D36') 2 }
+            if ($it.Etat -eq 'ok') { Add-AppsCell $row (New-UpdBadge '✓ ENLEVÉ' '#CDEFE2' '#273C35') 2 }
             elseif ($it.Kind -in 'dir', 'lnk') { Add-AppsCell $row (New-AppsButton 'Ouvrir l''emplacement' $it.Path { param($s, $e) Open-DupLocation ([string]$s.Tag) }) 2 }
             [void]$P.Children.Add($row)
         }
@@ -5807,9 +5818,9 @@ function Norm-FileName([string]$s) { return (($s -replace '[\\/:*?"<>|]', '') -r
 $TaskLvl = [ordered]@{
     'Suspecte'      = @{ Fg = '#F87171'; Bg = '#3A2327'; Bar = '#EF4444'; Titre = 'Suspectes : à vérifier tout de suite' }
     'Inutile'       = @{ Fg = '#FBBF24'; Bg = '#3A3020'; Bar = '#F59E0B'; Titre = 'Inutiles : tu peux les désactiver sans risque' }
-    'Facultative'   = @{ Fg = '#93BAFD'; Bg = '#1E2A40'; Bar = '#3B82F6'; Titre = 'Facultatives : à désactiver si tu ne t''en sers pas' }
-    'Utile'         = @{ Fg = '#5B9BFF'; Bg = '#1A2742'; Bar = '#3B7BFF'; Titre = 'Utiles : mieux vaut les garder' }
-    'Indispensable' = @{ Fg = '#34D399'; Bg = '#1A3D36'; Bar = '#34D399'; Titre = 'Indispensables : ne les désactive pas' }
+    'Facultative'   = @{ Fg = '#CFE3DB'; Bg = '#27312E'; Bar = '#2FCF9C'; Titre = 'Facultatives : à désactiver si tu ne t''en sers pas' }
+    'Utile'         = @{ Fg = '#F0F4F2'; Bg = '#26302D'; Bar = '#3ADDA7'; Titre = 'Utiles : mieux vaut les garder' }
+    'Indispensable' = @{ Fg = '#CDEFE2'; Bg = '#273C35'; Bar = '#CDEFE2'; Titre = 'Indispensables : ne les désactive pas' }
 }
 # Niveau et raison. Windows ne donne pas cette information : elle est déduite du dossier, du nom et du programme lancé
 function Get-TaskLevel($t) {
@@ -5846,7 +5857,7 @@ function Render-Tasks {
     $list = @($all | Where-Object { -not $q -or $_.Name -like "*$q*" -or $_.Path -like "*$q*" -or $_.Cmd -like "*$q*" -or $_.Author -like "*$q*" -or $_.Lvl -like "$q*" })
     $on = @($all | Where-Object { $_.State -ne 'Disabled' }).Count
     $U.AppsSub.Text = "$($all.Count) tâches ($on activées), classées de la moins utile à la plus importante. Ce sont les programmes que Windows lance tout seul. Une tâche désactivée peut être réactivée à tout moment."
-    if (-not $list.Count) { [void]$P.Children.Add((Text 'Aucune tâche ne correspond.' 13.5 '#9AA4B1')); return }
+    if (-not $list.Count) { [void]$P.Children.Add((Text 'Aucune tâche ne correspond.' 13.5 '#A3A3A8')); return }
     foreach ($lk in $TaskLvl.Keys) {
         $li = $TaskLvl[$lk]; $grp = @($list | Where-Object { $_.Lvl -eq $lk }); if (-not $grp.Count) { continue }
         $h = Text "$($li.Titre)  ($($grp.Count))" 15 $li.Fg 'SemiBold'; $h.Margin = $(if ($P.Children.Count) { '0,14,0,8' } else { '0,0,0,8' }); [void]$P.Children.Add($h)
@@ -5863,18 +5874,18 @@ function Render-Tasks {
             $sp = New-Object System.Windows.Controls.StackPanel
             $hd = New-Object System.Windows.Controls.WrapPanel
             [void]$hd.Children.Add((New-UpdBadge $lk.ToUpper() $li.Fg $li.Bg))
-            if ($t.Win) { [void]$hd.Children.Add((New-UpdBadge 'WINDOWS' '#C5CCD6' '#353840')) }
-            if ($t.State -eq 'Running') { [void]$hd.Children.Add((New-UpdBadge 'EN COURS' '#C5CCD6' '#353840')) }
-            $nm = Text $t.Name 13.5 '#E8EBEF' 'SemiBold'; [void]$hd.Children.Add($nm)
+            if ($t.Win) { [void]$hd.Children.Add((New-UpdBadge 'WINDOWS' '#CBCBD0' '#323235')) }
+            if ($t.State -eq 'Running') { [void]$hd.Children.Add((New-UpdBadge 'EN COURS' '#CBCBD0' '#323235')) }
+            $nm = Text $t.Name 13.5 '#EBEBEC' 'SemiBold'; [void]$hd.Children.Add($nm)
             [void]$sp.Children.Add($hd)
-            $wy = Text $t.Why 12.5 $(if ($lk -in 'Suspecte', 'Inutile') { $li.Fg } else { '#C5CCD6' }); $wy.Margin = '0,4,0,0'; [void]$sp.Children.Add($wy)
-            if ($t.Cmd) { $c = Text $t.Cmd 12 '#9AA4B1'; $c.TextWrapping = 'NoWrap'; $c.TextTrimming = 'CharacterEllipsis'; $c.ToolTip = $t.Cmd; $c.Margin = '0,3,0,0'; [void]$sp.Children.Add($c) }
+            $wy = Text $t.Why 12.5 $(if ($lk -in 'Suspecte', 'Inutile') { $li.Fg } else { '#CBCBD0' }); $wy.Margin = '0,4,0,0'; [void]$sp.Children.Add($wy)
+            if ($t.Cmd) { $c = Text $t.Cmd 12 '#A3A3A8'; $c.TextWrapping = 'NoWrap'; $c.TextTrimming = 'CharacterEllipsis'; $c.ToolTip = $t.Cmd; $c.Margin = '0,3,0,0'; [void]$sp.Children.Add($c) }
             $info = @()
             if ($t.Path -ne '\') { $info += $t.Path.Trim('\') }
             if ($t.Last) { $info += 'dernier lancement le ' + ([datetime]$t.Last).ToString('dd/MM/yyyy à HH:mm') }
             if ($t.Next -and $t.State -ne 'Disabled') { $info += 'prochain le ' + ([datetime]$t.Next).ToString('dd/MM/yyyy à HH:mm') }
             if ($t.Author) { $info += 'créée par ' + $t.Author }
-            if ($info.Count) { $i = Text ($info -join '   ·   ') 12 '#9AA4B1'; $i.Margin = '0,2,0,0'; [void]$sp.Children.Add($i) }
+            if ($info.Count) { $i = Text ($info -join '   ·   ') 12 '#A3A3A8'; $i.Margin = '0,2,0,0'; [void]$sp.Children.Add($i) }
             if ($t.Msg) { $m = Text $t.Msg 12.5 '#F87171' 'SemiBold'; $m.Margin = '0,3,0,0'; [void]$sp.Children.Add($m) }
             Add-AppsCell $row $sp 1
             [void]$P.Children.Add($row)
@@ -5987,16 +5998,16 @@ function New-SetGroup([int]$icon, [string]$title) {
     $all = New-Object System.Windows.Controls.StackPanel; $c.Child = $all
     $h = New-Object System.Windows.Controls.Border; $h.Background = (Brush 'Transparent'); $h.Padding = '16,13'; $h.Cursor = 'Hand'
     $d = New-Object System.Windows.Controls.DockPanel
-    $ch = New-DupGlyph $(if ($open) { 0xE70E } else { 0xE70D }) '#9AA4B1' 13; [System.Windows.Controls.DockPanel]::SetDock($ch, 'Right'); [void]$d.Children.Add($ch)
-    $gl = New-DupGlyph $icon '#5B9BFF' 17; $gl.Margin = '0,0,12,0'; [void]$d.Children.Add($gl)
-    [void]$d.Children.Add((Text $title 16 '#5B9BFF' 'SemiBold')); $h.Child = $d
+    $ch = New-DupGlyph $(if ($open) { 0xE70E } else { 0xE70D }) '#A3A3A8' 13; [System.Windows.Controls.DockPanel]::SetDock($ch, 'Right'); [void]$d.Children.Add($ch)
+    $gl = New-DupGlyph $icon '#F0F4F2' 17; $gl.Margin = '0,0,12,0'; [void]$d.Children.Add($gl)
+    [void]$d.Children.Add((Text $title 16 '#F0F4F2' 'SemiBold')); $h.Child = $d
     $body = New-Object System.Windows.Controls.StackPanel; $body.Visibility = $(if ($open) { 'Visible' } else { 'Collapsed' })
-    $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Brush '#3E424C'); [void]$body.Children.Add($sep)
+    $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Brush '#3B3B3F'); [void]$body.Children.Add($sep)
     $g = New-Object System.Windows.Controls.StackPanel; $g.Margin = '16,4'; [void]$body.Children.Add($g)
     [void]$all.Children.Add($h); [void]$all.Children.Add($body)
     $h.Tag = @{ Title = $title; Body = $body; Chev = $ch; Card = $c }
-    $h.Add_MouseEnter({ param($s, $e) $s.Tag.Card.BorderBrush = (Brush '#5B9BFF') })
-    $h.Add_MouseLeave({ param($s, $e) $s.Tag.Card.BorderBrush = (Brush '#4F535D') })
+    $h.Add_MouseEnter({ param($s, $e) $s.Tag.Card.BorderBrush = (Brush '#7BF7C3') })
+    $h.Add_MouseLeave({ param($s, $e) $s.Tag.Card.BorderBrush = (Brush '#545458') })
     $h.Add_MouseLeftButtonUp({
         param($s, $e)
         $k = $s.Tag; $o = $k.Body.Visibility -ne 'Visible'; $script:SetOpen[$k.Title] = $o
@@ -6008,11 +6019,11 @@ function New-SetGroup([int]$icon, [string]$title) {
 }
 # Une ligne : titre et explication à gauche, commande à droite (ou dessous si elle est large)
 function Add-SetRow($box, [string]$title, [string]$desc, $ctl, [switch]$Below) {
-    if ($box.Children.Count) { $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Brush '#3E424C'); [void]$box.Children.Add($sep) }
+    if ($box.Children.Count) { $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Background = (Brush '#3B3B3F'); [void]$box.Children.Add($sep) }
     $d = New-Object System.Windows.Controls.DockPanel; $d.Margin = '0,10,0,10'
     $sp = New-Object System.Windows.Controls.StackPanel; $sp.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add((Text $title 14 '#E8EBEF' 'SemiBold'))
-    if ($desc) { $x = Text $desc 12.5 '#9AA4B1'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
+    [void]$sp.Children.Add((Text $title 14 '#EBEBEC' 'SemiBold'))
+    if ($desc) { $x = Text $desc 12.5 '#A3A3A8'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
     if ($ctl -and $Below) { $ctl.Margin = '0,8,0,0'; [void]$sp.Children.Add($ctl) }
     elseif ($ctl) { $ctl.VerticalAlignment = 'Center'; $ctl.Margin = '20,0,0,0'; [System.Windows.Controls.DockPanel]::SetDock($ctl, 'Right'); [void]$d.Children.Add($ctl) }
     [void]$d.Children.Add($sp); [void]$box.Children.Add($d)
@@ -6026,7 +6037,7 @@ function New-SetSwitch([string]$k) {
 function Format-Hour([int]$m) { return ('{0:00}:{1:00}' -f [math]::Floor($m / 60), ($m % 60)) }
 function New-SetHour([string]$k) {
     $w = New-Object System.Windows.Controls.StackPanel; $w.Orientation = 'Horizontal'
-    $x = Text (Format-Hour $Cfg[$k]) 16 '#E8EBEF' 'SemiBold'; $x.Width = 64; $x.TextAlignment = 'Center'
+    $x = Text (Format-Hour $Cfg[$k]) 16 '#EBEBEC' 'SemiBold'; $x.Width = 64; $x.TextAlignment = 'Center'
     foreach ($s in -30, 30) {
         $b = New-AppsButton $(if ($s -lt 0) { [string][char]0x2212 } else { '+' }) @{ K = $k; S = $s; X = $x } {
             param($s, $e) $t = $s.Tag; $o = $(if ($t.K -eq 'DayStart') { 'NightStart' } else { 'DayStart' })
@@ -6050,7 +6061,7 @@ function New-SetChoice([string]$k, $opts) {
 # Liste d'éléments retirables (dossiers ignorés, logiciels ignorés)
 function New-SetList([string]$k, $items, [string]$empty) {
     $sp = New-Object System.Windows.Controls.StackPanel
-    if (-not @($items).Count) { [void]$sp.Children.Add((Text $empty 12.5 '#838D9A')) }
+    if (-not @($items).Count) { [void]$sp.Children.Add((Text $empty 12.5 '#8C8C91')) }
     foreach ($it in $items) {
         $d = New-Object System.Windows.Controls.DockPanel; $d.Margin = '0,0,0,6'
         $b = New-AppsButton 'Retirer' @{ K = $k; Id = $it[0] } {
@@ -6059,7 +6070,7 @@ function New-SetList([string]$k, $items, [string]$empty) {
             Render-Settings
         }
         [System.Windows.Controls.DockPanel]::SetDock($b, 'Right'); [void]$d.Children.Add($b)
-        $x = Text ([string]$it[1]) 13 '#C5CCD6'; [void]$d.Children.Add($x); [void]$sp.Children.Add($d)
+        $x = Text ([string]$it[1]) 13 '#CBCBD0'; [void]$d.Children.Add($x); [void]$sp.Children.Add($d)
     }
     return $sp
 }
@@ -6160,7 +6171,7 @@ function New-RemChoice([string]$k, $opts) {
 }
 function New-RemStep([string]$k, [string]$label, [int]$step) {
     $w = New-Object System.Windows.Controls.StackPanel; $w.Orientation = 'Horizontal'
-    $x = Text $label 16 '#E8EBEF' 'SemiBold'; $x.Width = 64; $x.TextAlignment = 'Center'
+    $x = Text $label 16 '#EBEBEC' 'SemiBold'; $x.Width = 64; $x.TextAlignment = 'Center'
     foreach ($s in -$step, $step) {
         $b = New-AppsButton $(if ($s -lt 0) { [string][char]0x2212 } else { '+' }) @{ K = $k; S = $s } {
             param($s, $e) $t = $s.Tag; $v = [int]$script:Rem[$t.K] + $t.S
@@ -6365,7 +6376,7 @@ $UsbProtect = [string[]]@(@($env:SystemDrive, $Root.Substring(0, 2), [string]$Us
 $UsbLvl = @{
     'Critique'  = @{ Fg = '#F87171'; Bg = '#33232A'; Titre = 'Dangereux : à traiter' }
     'Attention' = @{ Fg = '#FBBF24'; Bg = '#2F2A1E'; Titre = 'À vérifier' }
-    'Info'      = @{ Fg = '#93BAFD'; Bg = '#22262F'; Titre = 'Pour information' }
+    'Info'      = @{ Fg = '#CFE3DB'; Bg = '#28282C'; Titre = 'Pour information' }
 }
 $usbTimer = New-Object System.Windows.Threading.DispatcherTimer; $usbTimer.Interval = [TimeSpan]::FromMilliseconds(250)
 $usbTimer.Add_Tick({
@@ -6452,30 +6463,30 @@ function Render-Usb {
     $keys = @($script:UsbKeys | Where-Object { $_ })
     $U.UsbSub.Text = 'Analyse tous les fichiers d''une clé, visibles ou cachés, et formate-la si besoin. L''analyse ne modifie rien.'
     if ($script:UsbNote) {
-        $c = $(if ($script:UsbNote.Ok) { New-Card '#16302C' '#2A8F6B' } else { New-Card '#33232A' '#8A3B3B' })
-        $c.Child = (Text $script:UsbNote.Text 14 $(if ($script:UsbNote.Ok) { '#34D399' } else { '#F87171' }) 'SemiBold'); [void]$P.Children.Add($c)
+        $c = $(if ($script:UsbNote.Ok) { New-Card '#21312B' '#2E8F72' } else { New-Card '#33232A' '#8A3B3B' })
+        $c.Child = (Text $script:UsbNote.Text 14 $(if ($script:UsbNote.Ok) { '#CDEFE2' } else { '#F87171' }) 'SemiBold'); [void]$P.Children.Add($c)
     }
     if (-not $keys.Count) {
         $c = New-Card; $c.Padding = '20,22'; $sp = New-Object System.Windows.Controls.StackPanel
-        $g = New-DupGlyph 0xE88E '#838D9A' 30; $g.HorizontalAlignment = 'Center'; [void]$sp.Children.Add($g)
-        $x = Text 'Aucune clé USB branchée' 15 '#E8EBEF' 'SemiBold'; $x.HorizontalAlignment = 'Center'; $x.Margin = '0,10,0,2'; [void]$sp.Children.Add($x)
-        $x = Text 'Branche une clé : elle apparaît ici toute seule.' 13 '#9AA4B1'; $x.HorizontalAlignment = 'Center'; [void]$sp.Children.Add($x)
+        $g = New-DupGlyph 0xE88E '#8C8C91' 30; $g.HorizontalAlignment = 'Center'; [void]$sp.Children.Add($g)
+        $x = Text 'Aucune clé USB branchée' 15 '#EBEBEC' 'SemiBold'; $x.HorizontalAlignment = 'Center'; $x.Margin = '0,10,0,2'; [void]$sp.Children.Add($x)
+        $x = Text 'Branche une clé : elle apparaît ici toute seule.' 13 '#A3A3A8'; $x.HorizontalAlignment = 'Center'; [void]$sp.Children.Add($x)
         $c.Child = $sp; [void]$P.Children.Add($c); return
     }
     foreach ($k in $keys) {
         $b = New-AppsRow
-        $gl = New-DupGlyph 0xE88E '#5B9BFF' 24; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
+        $gl = New-DupGlyph 0xE88E '#F0F4F2' 24; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
         $sp = New-Object System.Windows.Controls.StackPanel
         $hd = New-Object System.Windows.Controls.WrapPanel
-        [void]$hd.Children.Add((Text (Get-UsbName $k) 15 '#E8EBEF' 'SemiBold'))
-        if ($k.Externe) { $bd = New-UpdBadge 'DISQUE EXTERNE' '#93BAFD' '#22262F'; $bd.Margin = '10,0,0,0'; [void]$hd.Children.Add($bd) }
+        [void]$hd.Children.Add((Text (Get-UsbName $k) 15 '#EBEBEC' 'SemiBold'))
+        if ($k.Externe) { $bd = New-UpdBadge 'DISQUE EXTERNE' '#CFE3DB' '#28282C'; $bd.Margin = '10,0,0,0'; [void]$hd.Children.Add($bd) }
         Add-UsbBadge $hd $k
         [void]$sp.Children.Add($hd)
         $vis = @($k.Parts | Where-Object { $_.Lettre }); $inf = @($k.Nom, (Format-UsbSize $k.Taille))
         if ($vis.Count) { $inf += $(if ($vis[0].FS) { $vis[0].FS } else { 'format inconnu' }); if ($vis[0].FS) { $inf += "$(Format-UsbSize $vis[0].Libre) libres" } }
         if ($vis.Count -gt 1) { $inf += "partitions : $(($vis | ForEach-Object { $_.Lettre }) -join ' ')" }
         $h = @($k.Parts | Where-Object { -not $_.Lettre -and -not $_.Reserve }).Count; if ($h) { $inf += "$h partition(s) cachée(s)" }
-        $x = Text ($inf -join '   ·   ') 12.5 '#AAB3BF'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
+        $x = Text ($inf -join '   ·   ') 12.5 '#B2B2B7'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
         if ($k.Bloque) { $x = Text ('Formatage impossible. ' + $k.Bloque) 12.5 '#FBBF24'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x) }
         Add-AppsCell $b $sp 1
         $rt = New-Object System.Windows.Controls.StackPanel; $rt.Orientation = 'Horizontal'
@@ -6492,26 +6503,26 @@ function Render-UsbResult {
     $nc = @($it | Where-Object { $_.Niveau -eq 'Critique' }).Count; $na = @($it | Where-Object { $_.Niveau -eq 'Attention' }).Count
     $full = -not $r.Arrete -and $r.Defender -in 'sain', 'menaces'
     if ($nc) { $c = New-Card '#33232A' '#8A3B3B'; $t = "✕  $nc élément(s) dangereux sur cette clé"; $fg = '#F87171'; $d = 'N''ouvre aucun fichier de cette clé avant d''avoir réglé ça. Le plus sûr : copie tes documents, puis formate toute la clé.' }
-    elseif ($r.Arrete) { $c = New-Card '#2F2A1E' '#5B606B'; $t = '⚠  Analyse arrêtée avant la fin'; $fg = '#FBBF24'; $d = 'Les résultats ci-dessous sont incomplets.' }
-    elseif (-not $full) { $c = New-Card '#2F2A1E' '#5B606B'; $t = '⚠  Analyse incomplète'; $fg = '#FBBF24'; $d = $(if ($r.Defender -eq 'indisponible') { 'L''antivirus de Windows n''est pas actif sur ce PC : les fichiers ont été contrôlés, mais il faut aussi analyser la clé avec ton antivirus.' } else { 'L''antivirus de Windows n''a pas pu finir l''analyse de la clé. Relance-la ; si ça recommence, ouvre Sécurité Windows.' }) }
-    elseif ($na) { $c = New-Card '#2F2A1E' '#5B606B'; $t = "⚠  Aucun virus trouvé, mais $na élément(s) à vérifier"; $fg = '#FBBF24'; $d = 'Rien de reconnu comme dangereux. Regarde quand même les éléments ci-dessous.' }
-    else { $c = New-Card '#16302C' '#2A8F6B'; $t = '✓  Aucun risque trouvé sur cette clé'; $fg = '#34D399'; $d = 'Aucune analyse ne peut garantir 100 % : reste prudent avec une clé que tu ne connais pas.' }
+    elseif ($r.Arrete) { $c = New-Card '#2F2A1E' '#616165'; $t = '⚠  Analyse arrêtée avant la fin'; $fg = '#FBBF24'; $d = 'Les résultats ci-dessous sont incomplets.' }
+    elseif (-not $full) { $c = New-Card '#2F2A1E' '#616165'; $t = '⚠  Analyse incomplète'; $fg = '#FBBF24'; $d = $(if ($r.Defender -eq 'indisponible') { 'L''antivirus de Windows n''est pas actif sur ce PC : les fichiers ont été contrôlés, mais il faut aussi analyser la clé avec ton antivirus.' } else { 'L''antivirus de Windows n''a pas pu finir l''analyse de la clé. Relance-la ; si ça recommence, ouvre Sécurité Windows.' }) }
+    elseif ($na) { $c = New-Card '#2F2A1E' '#616165'; $t = "⚠  Aucun virus trouvé, mais $na élément(s) à vérifier"; $fg = '#FBBF24'; $d = 'Rien de reconnu comme dangereux. Regarde quand même les éléments ci-dessous.' }
+    else { $c = New-Card '#21312B' '#2E8F72'; $t = '✓  Aucun risque trouvé sur cette clé'; $fg = '#CDEFE2'; $d = 'Aucune analyse ne peut garantir 100 % : reste prudent avec une clé que tu ne connais pas.' }
     $sp = New-Object System.Windows.Controls.StackPanel; [void]$sp.Children.Add((Text $t 15.5 $fg 'SemiBold'))
-    $x = Text $d 13 '#C5CCD6'; $x.Margin = '0,4,0,0'; [void]$sp.Children.Add($x)
+    $x = Text $d 13 '#CBCBD0'; $x.Margin = '0,4,0,0'; [void]$sp.Children.Add($x)
     $df = @{ sain = 'antivirus : rien trouvé'; menaces = 'antivirus : menaces trouvées'; erreur = 'antivirus : pas terminé'; indisponible = 'antivirus : non disponible'; 'non fait' = 'antivirus : pas fait' }[[string]$r.Defender]
     $s = "$($r.Fichiers) fichiers et $($r.Dossiers) dossiers vérifiés ($(Format-UsbSize $r.Octets)), dont $($r.Caches) caché(s)  ·  $df  ·  $([TimeSpan]::FromSeconds($r.Duree).ToString('mm\:ss'))"
     if ($r.Programmes) { $s += "  ·  $($r.Programmes) programme(s), dont $($r.NonSignes) sans signature" }
-    $x = Text $s 12.5 '#AAB3BF'; $x.Margin = '0,6,0,0'; [void]$sp.Children.Add($x)
+    $x = Text $s 12.5 '#B2B2B7'; $x.Margin = '0,6,0,0'; [void]$sp.Children.Add($x)
     $c.Child = $sp; $c.Margin = '0,4,0,10'; [void]$P.Children.Add($c)
     foreach ($lv in 'Critique', 'Attention', 'Info') {
         $grp = @($r.Items | Where-Object { $_.Niveau -eq $lv }); if (-not $grp.Count) { continue }
         $L = $UsbLvl[$lv]; $h = Text "$($L.Titre)  ($($grp.Count))" 15 $L.Fg 'SemiBold'; $h.Margin = '0,8,0,8'; [void]$P.Children.Add($h)
         foreach ($i in ($grp | Select-Object -First 200)) {
             $b = New-AppsRow; $sp = New-Object System.Windows.Controls.StackPanel
-            [void]$sp.Children.Add((Text ($i.Nom -replace '[\u202A-\u202E\u2066-\u2069]', '□') 13.5 '#E8EBEF' 'SemiBold'))
-            if ($i.Path) { $x = Text ($i.Path -replace '[\u202A-\u202E\u2066-\u2069]', '□') 12 '#9AA4B1'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
-            $x = Text $i.Pourquoi 12.5 '#C5CCD6'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
-            if ($i.Msg) { $x = Text $i.Msg 12.5 $(if ($i.Etat -eq 'ok') { '#34D399' } else { '#F87171' }) 'SemiBold'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x) }
+            [void]$sp.Children.Add((Text ($i.Nom -replace '[\u202A-\u202E\u2066-\u2069]', '□') 13.5 '#EBEBEC' 'SemiBold'))
+            if ($i.Path) { $x = Text ($i.Path -replace '[\u202A-\u202E\u2066-\u2069]', '□') 12 '#A3A3A8'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
+            $x = Text $i.Pourquoi 12.5 '#CBCBD0'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
+            if ($i.Msg) { $x = Text $i.Msg 12.5 $(if ($i.Etat -eq 'ok') { '#CDEFE2' } else { '#F87171' }) 'SemiBold'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x) }
             Add-AppsCell $b $sp 1
             if ($i.Path -and $i.Etat -ne 'ok') {
                 $rt = New-Object System.Windows.Controls.StackPanel; $rt.Orientation = 'Horizontal'
@@ -6522,7 +6533,7 @@ function Render-UsbResult {
             }
             [void]$P.Children.Add($b)
         }
-        if ($grp.Count -gt 200) { [void]$P.Children.Add((Text "… et $($grp.Count - 200) autre(s)." 13 '#9AA4B1')) }
+        if ($grp.Count -gt 200) { [void]$P.Children.Add((Text "… et $($grp.Count - 200) autre(s)." 13 '#A3A3A8')) }
     }
 }
 function Remove-UsbItem($i) {
@@ -6554,7 +6565,7 @@ function New-UsbChoice([string]$name, $opts, $cur) {
 }
 function Render-UsbForm {
     $f = $script:UsbForm; $k = $f.Key; $vis = @($k.Parts | Where-Object { $_.Lettre })
-    $c = New-Card '#2C2F35' '#8A3B3B'; $c.Padding = '16,6'; $c.Margin = '0,0,0,10'; $g = New-Object System.Windows.Controls.StackPanel; $c.Child = $g
+    $c = New-Card '#29292C' '#8A3B3B'; $c.Padding = '16,6'; $c.Margin = '0,0,0,10'; $g = New-Object System.Windows.Controls.StackPanel; $c.Child = $g
     $sizeOf = $(if ($f.Whole) { $k.Taille } else { @($vis | Where-Object { $_.Lettre -eq $f.Letter })[0].Taille })
     $fmts = @(Get-UsbFormats $sizeOf | ForEach-Object { $_ }); if (@($fmts | ForEach-Object { $_.Id }) -notcontains $f.FS) { $f.FS = 'exFAT' }
     if ($vis.Count) {
@@ -6564,7 +6575,7 @@ function Render-UsbForm {
     }
     $aide = @($fmts | Where-Object { $_.Id -eq $f.FS })[0].Aide; if ($sizeOf -gt 32GB) { $aide += ' FAT32 n''est pas proposé : Windows le limite à 32 Go.' }
     Add-SetRow $g 'Format' $aide (New-UsbChoice 'FS' @($fmts | ForEach-Object { , @($_.Id, $_.Nom) }) $f.FS)
-    $tb = New-Object System.Windows.Controls.TextBox; $tb.Width = 220; $tb.Height = 36; $tb.FontSize = 13.5; $tb.Padding = '8,0'; $tb.VerticalContentAlignment = 'Center'; $tb.BorderBrush = (Brush '#4F535E'); $tb.BorderThickness = 1
+    $tb = New-Object System.Windows.Controls.TextBox; $tb.Width = 220; $tb.Height = 36; $tb.FontSize = 13.5; $tb.Padding = '8,0'; $tb.VerticalContentAlignment = 'Center'; $tb.BorderBrush = (Brush '#555558'); $tb.BorderThickness = 1
     $tb.MaxLength = $(if ($f.FS -eq 'NTFS') { 32 } else { 11 }); $lb = [string]$f.Label; if ($lb.Length -gt $tb.MaxLength) { $lb = $lb.Substring(0, $tb.MaxLength) }; $tb.Text = $lb; $f.Label = $lb
     $tb.Add_TextChanged({ param($s, $e) $script:UsbForm.Label = $s.Text })
     Add-SetRow $g 'Nom de la clé' "$($tb.MaxLength) caractères au maximum. Peut rester vide." $tb
@@ -6573,7 +6584,7 @@ function Render-UsbForm {
     $word = $(if ($f.Letter) { $f.Letter } else { 'EFFACER' }); $f.Word = $word
     $w = New-Object System.Windows.Controls.StackPanel; $w.Orientation = 'Horizontal'
     $go = New-UsbButton 'Formater' $null { Start-UsbFormat } 'DangerFill'; $go.IsEnabled = $false; $go.MinHeight = 36
-    $cf = New-Object System.Windows.Controls.TextBox; $cf.Width = 110; $cf.Height = 36; $cf.FontSize = 13.5; $cf.Padding = '8,0'; $cf.VerticalContentAlignment = 'Center'; $cf.BorderBrush = (Brush '#4F535E'); $cf.BorderThickness = 1; $cf.Tag = $go
+    $cf = New-Object System.Windows.Controls.TextBox; $cf.Width = 110; $cf.Height = 36; $cf.FontSize = 13.5; $cf.Padding = '8,0'; $cf.VerticalContentAlignment = 'Center'; $cf.BorderBrush = (Brush '#555558'); $cf.BorderThickness = 1; $cf.Tag = $go
     $cf.Add_TextChanged({ param($s, $e) $s.Tag.IsEnabled = ($s.Text.Trim().TrimEnd(':') -ieq ([string]$script:UsbForm.Word).TrimEnd(':')) })
     [void]$w.Children.Add($cf); [void]$w.Children.Add($go)
     [void]$w.Children.Add((New-UsbButton 'Annuler' $null { $script:UsbForm = $null; Render-Usb }))
@@ -6675,6 +6686,17 @@ $selfAuto.Add_Tick({ $selfAuto.Stop(); if ($Cfg.SelfCheck -and -not $script:Self
 # =====================================================================
 $News = @(
     @{
+        Ver = 'v6.0'; Titre = 'Un nouveau look, noir et menthe'
+        Items = @(
+            , @('better', 'Un nouveau logo', "Une ligne de pouls vert menthe sur un carré noir très arrondi.")
+            , @('better', 'Toute l''interface dans le même style', "Avant : du bleu électrique et des coins peu arrondis.`nMaintenant : un noir doux, des formes très arrondies et une seule couleur vive, le vert menthe, pour les boutons et l'onglet ouvert. Le mode jour, les rappels, la fenêtre des clés USB et la page pour téléphone suivent.")
+            , @('better', 'Recherche des mises à jour plus rapide', "Avant : les logiciels d'abord, puis Windows.`nMaintenant : les deux en même temps, dans l'onglet Mises à jour comme dans le diagnostic.")
+            , @('better', 'Test de vitesse Internet plus léger', "Avant : jusqu'à 600 Mo téléchargés sur une connexion rapide.`nMaintenant : la mesure s'arrête dès que le débit est stable. Sur une connexion limitée (partage de téléphone), elle n'est pas faite du tout.")
+            , @('better', 'Connexion mieux gérée', "Quand le premier serveur du test de vitesse ne répond pas, le suivant est essayé après 6 secondes au lieu de 20, et sa mesure est bien plus juste. Si le serveur de Microsoft ne répond pas, un second essai évite d'annoncer à tort « Pas d'Internet ». Le téléchargement d'une nouvelle version est aussi réessayé s'il est coupé.")
+            , @('better', 'Des textes plus lisibles', "Les titres, les textes et les petits logos sont en blanc cassé. L'orange veut toujours dire « à vérifier », et le rouge « problème ».")
+        )
+    }
+    @{
         Ver = 'v5.02'; Titre = 'Un nouveau look bleu électrique'
         Items = @(
             , @('new', 'Doublons : accès direct au fichier', "Avant : un gros bouton « Ouvrir l'emplacement » au bout de la ligne.`nMaintenant : un petit logo dossier juste à côté du nom. Un clic ouvre le dossier, ou montre le fichier à l'endroit où il se trouve. La copie gardée a le sien aussi, pour comparer les deux avant de supprimer.")
@@ -6725,12 +6747,12 @@ $News = @(
         )
     }
 )
-$NewsKind = @{ new = @('NOUVEAU', '#8DB8FF', '#1F2736', 0xE710); better = @('AMÉLIORÉ', '#93BAFD', '#22262F', 0xE74A); fix = @('CORRIGÉ', '#34D399', '#1A3D36', 0xE73E) }
+$NewsKind = @{ new = @('NOUVEAU', '#B5CEC5', '#252D2B', 0xE710); better = @('AMÉLIORÉ', '#CFE3DB', '#28282C', 0xE74A); fix = @('CORRIGÉ', '#CDEFE2', '#273C35', 0xE73E) }
 function Show-News {
     $P = $U.NewsPanel; $P.Children.Clear()
     $U.NewsSub.Text = "Version installée : $Version"
     foreach ($n in $News) {
-        $h = Text ("Version $($n.Ver.TrimStart('v'))  ·  $($n.Titre)") 18 '#E8EBEF' 'SemiBold'; $h.Margin = '0,4,0,4'; [void]$P.Children.Add($h)
+        $h = Text ("Version $($n.Ver.TrimStart('v'))  ·  $($n.Titre)") 18 '#EBEBEC' 'SemiBold'; $h.Margin = '0,4,0,4'; [void]$P.Children.Add($h)
         foreach ($k in 'new', 'better', 'fix') {
             $l = @($n.Items | Where-Object { $_[0] -eq $k }); if (-not $l.Count) { continue }
             $i = $NewsKind[$k]
@@ -6740,8 +6762,8 @@ function Show-News {
             foreach ($x in $l) {
                 $b = New-Card $i[2]; $b.BorderBrush = (SideEdge $i[1]); $b.BorderThickness = '3,1,1,1'; $b.Padding = '14,10'; $b.Margin = '0,0,0,8'
                 $sp = New-Object System.Windows.Controls.StackPanel
-                [void]$sp.Children.Add((Text $x[1] 14.5 '#E8EBEF' 'SemiBold'))
-                $d = Text $x[2] 13.5 '#C5CCD6'; $d.Margin = '0,4,0,0'; [void]$sp.Children.Add($d)
+                [void]$sp.Children.Add((Text $x[1] 14.5 '#EBEBEC' 'SemiBold'))
+                $d = Text $x[2] 13.5 '#CBCBD0'; $d.Margin = '0,4,0,0'; [void]$sp.Children.Add($d)
                 $b.Child = $sp; [void]$P.Children.Add($b)
             }
         }
@@ -6821,20 +6843,20 @@ function Switch-Start($sw) {
 }
 function Render-Start {
     $P = $U.StartPanel; $P.Children.Clear(); Update-StartSub
-    $lab = @{ garder = @('À GARDER', '#34D399', '#16302C'); couper = @('PEUT ÊTRE COUPÉ', '#FBBF24', '#2F2A1E'); absent = @('PROGRAMME INTROUVABLE', '#F87171', '#33232A') }
+    $lab = @{ garder = @('À GARDER', '#CDEFE2', '#21312B'); couper = @('PEUT ÊTRE COUPÉ', '#FBBF24', '#2F2A1E'); absent = @('PROGRAMME INTROUVABLE', '#F87171', '#33232A') }
     foreach ($g in @(@('Programmes', @('run', 'dossier', 'store')), @('Lancés par une tâche planifiée', @(, 'tache')))) {
         $l = @($script:StartItems | Where-Object { $_ -and $g[1] -contains $_.Kind }); if (-not $l.Count) { continue }
         [void]$P.Children.Add((New-Heading "$($g[0])  ·  $($l.Count)"))
         foreach ($i in $l) {
-            $b = New-AppsRow; $gl = New-DupGlyph $(if ($i.Kind -eq 'tache') { 0xE823 } else { 0xE7E8 }) '#5B9BFF' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
+            $b = New-AppsRow; $gl = New-DupGlyph $(if ($i.Kind -eq 'tache') { 0xE823 } else { 0xE7E8 }) '#F0F4F2' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
             $sp = New-Object System.Windows.Controls.StackPanel; $hd = New-Object System.Windows.Controls.WrapPanel
-            $t = Text $i.Nom 15 '#E8EBEF' 'SemiBold'; $t.Margin = '0,0,10,0'; [void]$hd.Children.Add($t)
+            $t = Text $i.Nom 15 '#EBEBEC' 'SemiBold'; $t.Margin = '0,0,10,0'; [void]$hd.Children.Add($t)
             if ($i.Avis -and ($i.On -or $i.Avis -eq 'absent')) { $a = $lab[$i.Avis]; [void]$hd.Children.Add((New-UpdBadge $a[0] $a[1] $a[2])) }; [void]$sp.Children.Add($hd)
             $inf = @(); if ($i.Editeur) { $inf += $i.Editeur }; if ($i.Desc -and $i.Desc -ne $i.Nom -and $i.Desc -ne $i.Editeur) { $inf += $i.Desc }
             if ($i.Kind -eq 'store') { $inf += 'Microsoft Store' }; if ($i.Qui -eq 'tous' -and $i.Kind -ne 'tache') { $inf += 'pour tous les comptes' }
-            if ($inf.Count) { $x = Text ($inf -join '   ·   ') 12.5 '#AAB3BF'; $x.Margin = '0,3,0,0'; $x.TextWrapping = 'Wrap'; [void]$sp.Children.Add($x) }
+            if ($inf.Count) { $x = Text ($inf -join '   ·   ') 12.5 '#B2B2B7'; $x.Margin = '0,3,0,0'; $x.TextWrapping = 'Wrap'; [void]$sp.Children.Add($x) }
             $m = $(if ($i.Absent) { 'Il n''est plus sur ce PC : tu peux couper cette ligne sans risque.' } elseif ($i.Mem -gt 0) { "Utilise $(Format-UsbSize $i.Mem) de mémoire en ce moment" } else { '' })
-            if ($m) { $x = Text $m 12.5 '#9AA4B1'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
+            if ($m) { $x = Text $m 12.5 '#A3A3A8'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
             $sp.ToolTip = $i.Commande; Add-AppsCell $b $sp 1
             $sw = New-Object System.Windows.Controls.Primitives.ToggleButton; $sw.Style = $Win.FindResource('Switch'); $sw.IsChecked = $i.On; $sw.Tag = $i; $sw.Margin = '16,0,0,0'
             $sw.Add_Click({ param($s, $e) Switch-Start $s }); Add-AppsCell $b $sw 2; [void]$P.Children.Add($b)
@@ -6849,7 +6871,7 @@ function Render-Start {
 $DiskCommon = [IO.File]::ReadAllText((Join-Path $ScriptDir 'Disques.ps1'))
 $DiskSync = [hashtable]::Synchronized(@{ Status = ''; Pct = 0; Cancel = $false })
 $script:DiskTask = $null; $script:DiskList = $null; $script:DiskNotes = @{}; $script:DiskErr = ''
-$DiskFg = @{ ok = '#34D399'; info = '#93BAFD'; attention = '#FBBF24'; erreur = '#F87171'; arret = '#AAB3BF' }
+$DiskFg = @{ ok = '#CDEFE2'; info = '#CFE3DB'; attention = '#FBBF24'; erreur = '#F87171'; arret = '#B2B2B7' }
 $diskTimer = New-Object System.Windows.Threading.DispatcherTimer; $diskTimer.Interval = [TimeSpan]::FromMilliseconds(300)
 $diskTimer.Add_Tick({
     $t = $script:DiskTask; if (-not $t) { $diskTimer.Stop(); return }
@@ -6901,19 +6923,19 @@ function Render-Disks {
     $U.DiskSub.Text = 'Optimise tes disques, vérifie qu''ils n''ont pas d''erreurs et répare-les. Tes fichiers ne sont pas supprimés.'
     if (-not @($script:DiskList).Count) { $c = New-Card '#33232A' '#8A3B3B'; $c.Child = (Text ('Lecture des disques impossible. ' + $script:DiskErr) 14 '#F87171' 'SemiBold'); [void]$P.Children.Add($c) }
     foreach ($d in @($script:DiskList)) {
-        $b = New-AppsRow; $gl = New-DupGlyph $(if ($d.Type -eq 'usb') { 0xE88E } else { 0xEDA2 }) '#5B9BFF' 24; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
+        $b = New-AppsRow; $gl = New-DupGlyph $(if ($d.Type -eq 'usb') { 0xE88E } else { 0xEDA2 }) '#F0F4F2' 24; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
         $sp = New-Object System.Windows.Controls.StackPanel; $hd = New-Object System.Windows.Controls.WrapPanel
-        $t = Text ("$($d.Lettre)  " + $(if ($d.Label) { $d.Label } else { 'Disque local' })) 15 '#E8EBEF' 'SemiBold'; $t.Margin = '0,0,10,0'; [void]$hd.Children.Add($t)
-        $ty = @{ ssd = 'SSD'; hdd = 'DISQUE DUR'; usb = 'AMOVIBLE' }[$d.Type]; if ($ty) { [void]$hd.Children.Add((New-UpdBadge $ty '#93BAFD' '#22262F')) }
-        if ($d.Systeme) { [void]$hd.Children.Add((New-UpdBadge 'WINDOWS' '#5B9BFF' '#1F2736')) }
+        $t = Text ("$($d.Lettre)  " + $(if ($d.Label) { $d.Label } else { 'Disque local' })) 15 '#EBEBEC' 'SemiBold'; $t.Margin = '0,0,10,0'; [void]$hd.Children.Add($t)
+        $ty = @{ ssd = 'SSD'; hdd = 'DISQUE DUR'; usb = 'AMOVIBLE' }[$d.Type]; if ($ty) { [void]$hd.Children.Add((New-UpdBadge $ty '#CFE3DB' '#28282C')) }
+        if ($d.Systeme) { [void]$hd.Children.Add((New-UpdBadge 'WINDOWS' '#F0F4F2' '#252D2B')) }
         if ($d.Prevu) { [void]$hd.Children.Add((New-UpdBadge 'RÉPARATION PRÉVUE' '#FBBF24' '#2F2A1E')) }
         elseif ($d.Abime) { [void]$hd.Children.Add((New-UpdBadge 'À RÉPARER' '#F87171' '#33232A')) }
         if ($d.Sante -and $d.Sante -notin 'Healthy', 'Unknown') { [void]$hd.Children.Add((New-UpdBadge 'SANTÉ À SURVEILLER' '#F87171' '#33232A')) }
         [void]$sp.Children.Add($hd)
         $inf = @(); if ($d.Nom) { $inf += $d.Nom }; $inf += "$(Format-UsbSize $d.Libre) libres sur $(Format-UsbSize $d.Taille)"; if ($d.FS) { $inf += $d.FS }; if ($null -ne $d.Usure) { $inf += "usure $($d.Usure) %" }
-        $x = Text ($inf -join '   ·   ') 12.5 '#AAB3BF'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
+        $x = Text ($inf -join '   ·   ') 12.5 '#B2B2B7'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
         $opt = $d.Type -ne 'usb' -and $DiskNtfs -contains $d.FS
-        if ($opt) { $x = Text $(if ($d.Optimise) { 'Dernière optimisation : ' + $d.Optimise.ToString('dd/MM/yyyy à HH:mm') } else { 'Dernière optimisation : aucune trace' }) 12.5 '#9AA4B1'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
+        if ($opt) { $x = Text $(if ($d.Optimise) { 'Dernière optimisation : ' + $d.Optimise.ToString('dd/MM/yyyy à HH:mm') } else { 'Dernière optimisation : aucune trace' }) 12.5 '#A3A3A8'; $x.Margin = '0,2,0,0'; [void]$sp.Children.Add($x) }
         Add-DiskNote $sp $d.Lettre; Add-AppsCell $b $sp 1
         $rt = New-Object System.Windows.Controls.WrapPanel; $rt.MaxWidth = 340; $rt.HorizontalAlignment = 'Right'
         $btn = @()
@@ -6929,13 +6951,13 @@ function Render-Disks {
         Add-AppsCell $b $rt 2; [void]$P.Children.Add($b)
     }
     if (@($script:DiskList | Where-Object { $_.Type -eq 'ssd' }).Count) {
-        $x = Text 'Un SSD ne se défragmente pas : ça ne l''accélère pas et ça l''use. « Optimiser » lui envoie la commande TRIM, qui lui signale les zones libérées pour qu''il garde sa vitesse.' 12.5 '#9AA4B1'; $x.Margin = '2,4,0,6'; [void]$P.Children.Add($x)
+        $x = Text 'Un SSD ne se défragmente pas : ça ne l''accélère pas et ça l''use. « Optimiser » lui envoie la commande TRIM, qui lui signale les zones libérées pour qu''il garde sa vitesse.' 12.5 '#A3A3A8'; $x.Margin = '2,4,0,6'; [void]$P.Children.Add($x)
     }
     [void]$P.Children.Add((New-Heading 'Entretien automatique'))
-    $b = New-AppsRow; $gl = New-DupGlyph 0xE895 '#5B9BFF' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
+    $b = New-AppsRow; $gl = New-DupGlyph 0xE895 '#F0F4F2' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
     $on = Get-DiskAuto; $sp = New-Object System.Windows.Controls.StackPanel
-    [void]$sp.Children.Add((Text 'Laisser Windows optimiser les disques' 14.5 '#E8EBEF' 'SemiBold'))
-    $x = Text $(if ($null -eq $on) { 'Cette tâche de Windows est introuvable sur ce PC.' } elseif ($on) { 'Activé. Windows s''en occupe tout seul, en général une fois par semaine, quand le PC ne sert pas.' } else { 'Désactivé sur ce PC. Conseillé : active-le, tu n''auras plus à y penser.' }) 12.5 $(if ($on) { '#9AA4B1' } else { '#FBBF24' }); $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
+    [void]$sp.Children.Add((Text 'Laisser Windows optimiser les disques' 14.5 '#EBEBEC' 'SemiBold'))
+    $x = Text $(if ($null -eq $on) { 'Cette tâche de Windows est introuvable sur ce PC.' } elseif ($on) { 'Activé. Windows s''en occupe tout seul, en général une fois par semaine, quand le PC ne sert pas.' } else { 'Désactivé sur ce PC. Conseillé : active-le, tu n''auras plus à y penser.' }) 12.5 $(if ($on) { '#A3A3A8' } else { '#FBBF24' }); $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
     Add-AppsCell $b $sp 1
     if ($null -ne $on) {
         $sw = New-Object System.Windows.Controls.Primitives.ToggleButton; $sw.Style = $Win.FindResource('Switch'); $sw.IsChecked = $on; $sw.Margin = '16,0,0,0'
@@ -6943,9 +6965,9 @@ function Render-Disks {
     }
     [void]$P.Children.Add($b)
     [void]$P.Children.Add((New-Heading 'Fichiers de Windows'))
-    $b = New-AppsRow; $gl = New-DupGlyph 0xE90F '#5B9BFF' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
-    $sp = New-Object System.Windows.Controls.StackPanel; [void]$sp.Children.Add((Text 'Vérifier et réparer Windows' 14.5 '#E8EBEF' 'SemiBold'))
-    $x = Text 'Si Windows plante, affiche des erreurs ou refuse une mise à jour. Remplace les fichiers système abîmés, sans toucher à tes fichiers ni à tes logiciels. 10 à 30 minutes, avec Internet.' 12.5 '#9AA4B1'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
+    $b = New-AppsRow; $gl = New-DupGlyph 0xE90F '#F0F4F2' 22; $gl.Margin = '6,0,16,0'; Add-AppsCell $b $gl 0
+    $sp = New-Object System.Windows.Controls.StackPanel; [void]$sp.Children.Add((Text 'Vérifier et réparer Windows' 14.5 '#EBEBEC' 'SemiBold'))
+    $x = Text 'Si Windows plante, affiche des erreurs ou refuse une mise à jour. Remplace les fichiers système abîmés, sans toucher à tes fichiers ni à tes logiciels. 10 à 30 minutes, avec Internet.' 12.5 '#A3A3A8'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x)
     Add-DiskNote $sp 'windows'; Add-AppsCell $b $sp 1
     Add-AppsCell $b (New-UsbButton 'Réparer Windows' $null { Start-WinRepair }) 2; [void]$P.Children.Add($b)
 }
@@ -6981,7 +7003,7 @@ function Add-MenuGroup {
         $wp = New-Object System.Windows.Controls.Primitives.UniformGrid; $wp.Columns = 3
         foreach ($m in $MenuDesk) {
             if ($m[0] -eq 'open') { continue }
-            $cb = New-Object System.Windows.Controls.CheckBox; $cb.Content = $m[1]; $cb.Tag = $m[0]; $cb.IsChecked = (@($Cfg.MenuHide) -notcontains $m[0]); $cb.Margin = '0,5,12,5'; $cb.Foreground = (Brush '#E8EBEF'); $cb.FontSize = 13; $cb.VerticalContentAlignment = 'Center'
+            $cb = New-Object System.Windows.Controls.CheckBox; $cb.Content = $m[1]; $cb.Tag = $m[0]; $cb.IsChecked = (@($Cfg.MenuHide) -notcontains $m[0]); $cb.Margin = '0,5,12,5'; $cb.Foreground = (Brush '#EBEBEC'); $cb.FontSize = 13; $cb.VerticalContentAlignment = 'Center'
             $cb.Add_Click({ param($s, $e) $Cfg.MenuHide = @(@($Cfg.MenuHide | Where-Object { $_ -ne $s.Tag }) + $(if (-not $s.IsChecked) { [string]$s.Tag })); Save-Cfg; try { Set-Menu $true } catch { [void](Show-Message ("Windows a refusé le changement :`n`n" + $_.Exception.Message) 'Error') } })
             [void]$wp.Children.Add($cb)
         }
@@ -7083,10 +7105,10 @@ function Set-UsbSafe($k, [bool]$safe) { $script:UsbSafe = Write-UsbSafe $UsbSafe
 function Add-UsbBadge($hd, $k) {
     $v = $script:UsbSafe[[string]$k.Uid]; if (-not $v) { return }
     $same = $v.Sig -eq (Get-UsbPrint $k); $when = $v.Date.ToString('dd/MM/yyyy à HH:mm')
-    $bd = $(if ($same) { New-UpdBadge '✓  CLÉ SÛRE' '#34D399' '#16302C' } else { New-UpdBadge 'À REVÉRIFIER' '#FBBF24' '#2F2A1E' })
+    $bd = $(if ($same) { New-UpdBadge '✓  CLÉ SÛRE' '#CDEFE2' '#21312B' } else { New-UpdBadge 'À REVÉRIFIER' '#FBBF24' '#2F2A1E' })
     $bd.Margin = '10,0,0,0'; $bd.ToolTip = $(if ($same) { "Analyse complète du $when : aucun risque trouvé." } else { "Son contenu a changé depuis l'analyse du $when." })
     [void]$hd.Children.Add($bd)
-    $x = Text $(if ($same) { "vérifiée le $when" } else { "contenu changé depuis le $when" }) 12 '#9AA4B1'; $x.Margin = '8,0,0,0'; [void]$hd.Children.Add($x)
+    $x = Text $(if ($same) { "vérifiée le $when" } else { "contenu changé depuis le $when" }) 12 '#A3A3A8'; $x.Margin = '8,0,0,0'; [void]$hd.Children.Add($x)
 }
 
 # --- Lecture des messages du moteur (10 fois par seconde) ---

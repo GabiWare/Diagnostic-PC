@@ -118,7 +118,10 @@ function Install-SelfUpdate($rel, [string]$root, [string]$current) {
     if (-not ([string]$rel.Url).StartsWith("https://github.com/$SelfRepo/releases/download/", 'Ordinal')) { throw 'adresse refusée' }
     $tmp = Join-Path $root 'Rapports\MajLogiciel'; [void][IO.Directory]::CreateDirectory($tmp); $zip = Join-Path $tmp $SelfZip
     try {
-        Invoke-WebRequest $rel.Url -OutFile $zip -UseBasicParsing -UserAgent 'DiagnosticPC' -TimeoutSec 120 -ErrorAction Stop
+        for ($try = 1; ; $try++) {
+            try { Invoke-WebRequest $rel.Url -OutFile $zip -UseBasicParsing -UserAgent 'DiagnosticPC' -TimeoutSec 60 -ErrorAction Stop; break }
+            catch { if ($try -ge 2) { throw }; Start-Sleep -Seconds 2 }
+        }
         if ((Get-Item -LiteralPath $zip).Length -ne [long]$rel.Taille -or (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $rel.Sha) { throw 'le téléchargement est abîmé' }
         return (Install-SelfZip $zip $root $rel.Tag $current)
     } finally { if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue } }

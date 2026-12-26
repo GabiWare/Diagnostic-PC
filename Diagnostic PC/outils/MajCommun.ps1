@@ -129,19 +129,18 @@ function Test-UserScopeApp([string]$name, [string]$sid) {
 }
 
 # Page où télécharger le logiciel : celle que donne winget, sinon une recherche
-function Get-WingetSite([string]$exe, [string]$id, [string]$name) {
-    try {
-        if ($id -and $id -notmatch [char]0x2026) {
-            $r = Invoke-WingetRaw $exe @('show', '--id', $id, '--exact', '--accept-source-agreements', '--disable-interactivity') 60
-            $lines = @($r.Text -split "`n" | ForEach-Object { $_.Trim() })
-            foreach ($pat in '^(Page d.accueil|Homepage)\b', '^(URL de l.éditeur|Publisher Url)\b', '^(URL de support|Publisher Support Url)\b', '^(URL des notes de publication|Release Notes Url)\b') {
-                foreach ($l in $lines) { if ($l -match $pat -and $l -match '(https?://\S+)') { return $Matches[1] } }
-            }
-        }
-    } catch {}
+function Read-WingetSite([string]$text, [string]$name) {
+    $lines = @($text -split "`n" | ForEach-Object { $_.Trim() })
+    foreach ($pat in '^(Page d.accueil|Homepage)\b', '^(URL de l.éditeur|Publisher Url)\b', '^(URL de support|Publisher Support Url)\b', '^(URL des notes de publication|Release Notes Url)\b') {
+        foreach ($l in $lines) { if ($l -match $pat -and $l -match '(https?://\S+)') { return $Matches[1] } }
+    }
     return ('https://www.bing.com/search?q=' + [uri]::EscapeDataString("$name télécharger dernière version"))
 }
-
+function Get-WingetSite([string]$exe, [string]$id, [string]$name) {
+    $txt = ''
+    try { if ($id -and $id -notmatch [char]0x2026) { $txt = (Invoke-WingetRaw $exe @('show', '--id', $id, '--exact', '--accept-source-agreements', '--disable-interactivity') 60).Text } } catch {}
+    return (Read-WingetSite $txt $name)
+}
 # --- Mises à jour que winget annonce mais ne peut pas installer ---
 # Elles reviendraient à chaque recherche : on les retient (logiciel + version), et on ne les repropose
 # que si une autre version sort, ou au bout de 30 jours.
@@ -157,13 +156,28 @@ function Add-WingetSkip([string]$file, [string]$id, [string]$name, [string]$ver,
         [IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject @($l) -Depth 3), (New-Object Text.UTF8Encoding($true)))
     } catch {}
 }
-# Site de l'éditeur, demandé à winget, pour les logiciels qu'il faut mettre à jour à la main (3 secondes environ par logiciel)
+# Site de l'éditeur, demandé à winget, pour les logiciels à mettre à jour à la main (tous en même temps, 30 secondes au plus)
 function Add-WingetSites($list, [string]$exe) {
-    foreach ($w in @($list | Where-Object { $_ -and [string]$_.Version -match '(?i)^(unknown|inconnue?)$' } | Select-Object -First 6)) {
-        $w | Add-Member -NotePropertyName Site -NotePropertyValue (Get-WingetSite $exe $w.Id $w.Nom) -Force
+    $run = @(foreach ($w in @($list | Where-Object { $_ -and [string]$_.Version -match '(?i)^(unknown|inconnue?)$' } | Select-Object -First 6)) {
+        $p = $null; $out = Join-Path $env:TEMP ('diagpc_wg_' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
+        if ($w.Id -and $w.Id -notmatch [char]0x2026) {
+            try { $p = Start-Process -FilePath $exe -ArgumentList @('show', '--id', $w.Id, '--exact', '--accept-source-agreements', '--disable-interactivity') -WindowStyle Hidden -PassThru -RedirectStandardOutput $out -ErrorAction Stop; $null = $p.Handle } catch {}
+        }
+        [pscustomobject]@{ W = $w; P = $p; Out = $out }
+    })
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    foreach ($r in $run) {
+        $txt = ''
+        if ($r.P) {
+            try {
+                if (-not $r.P.WaitForExit([int][math]::Max(1, 30000 - $sw.ElapsedMilliseconds))) { $r.P.Kill(); [void]$r.P.WaitForExit(2000) }
+                $txt = [IO.File]::ReadAllText($r.Out, [Text.Encoding]::UTF8)
+            } catch {}
+            try { [IO.File]::Delete($r.Out) } catch {}
+        }
+        $r.W | Add-Member -NotePropertyName Site -NotePropertyValue (Read-WingetSite $txt $r.W.Nom) -Force
     }
-}
-# Sépare les vraies mises à jour de celles où il n'y a rien à faire
+}# Sépare les vraies mises à jour de celles où il n'y a rien à faire
 function Split-WingetList($list, [string]$file) {
     $todo = New-Object Collections.ArrayList; $skip = New-Object Collections.ArrayList; $mem = @(Read-WingetSkip $file)
     foreach ($w in @($list | Where-Object { $_ })) {

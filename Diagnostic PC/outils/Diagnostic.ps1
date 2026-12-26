@@ -28,7 +28,7 @@ $MyPid     = $PID
 #  fenêtre (étapes, progression, journal, plan d'action, résultats).
 # ---------------------------------------------------------------------
 $Author = 'GabiWare'     # titulaire des droits d'auteur du logiciel
-$Version = 'v5.02'
+$Version = 'v6.0'
 $script:G = @{ Chk = '✓' }
 
 # --- Arrêt demandé par la fenêtre : le moteur s'arrête à la prochaine étape et rend ses résultats ---
@@ -134,7 +134,12 @@ function Fmt-Size([double]$b) {
 function Test-Net {
     try {
         $r = Invoke-WebRequest 'http://www.msftconnecttest.com/connecttest.txt' -UseBasicParsing -TimeoutSec 6 -ErrorAction Stop
-        return ($r.Content -match 'Microsoft Connect Test')
+        if ($r.Content -match 'Microsoft Connect Test') { return $true }
+    } catch {}
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072
+        $r = Invoke-WebRequest 'https://1.1.1.1/cdn-cgi/trace' -UseBasicParsing -TimeoutSec 6 -ErrorAction Stop
+        return ([string]$r.Content -match '(?m)^h=1\.1\.1\.1')
     } catch { return $false }
 }
 
@@ -1791,27 +1796,32 @@ Draw-Step 1 'done' 100; $script:Done = 2; Draw-Total; Park
 
 # Étape 3 : vitesse Internet (latence, débit descendant et montant)
 $script:Cur = 2
-$Down = $null; $Up = $null; $NetPing = $null
-if ($Online -and -not (Test-Off 'StepSpeed')) {
+$Down = $null; $Up = $null; $NetPing = $null; $Metered = $false
+# Partage de connexion d'un téléphone, forfait limité : la mesure consommerait trop de données
+try {
+    [void][Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType = WindowsRuntime]
+    $Metered = [string][Windows.Networking.Connectivity.NetworkInformation]::GetInternetConnectionProfile().GetConnectionCost().NetworkCostType -in 'Fixed', 'Variable'
+} catch {}
+if ($Online -and -not $Metered -and -not (Test-Off 'StepSpeed')) {
     Draw-Step 2 'run' 2; Park
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
     $NetPing = Test-Ping '1.1.1.1' 6
     Prog 8
-    # Débit descendant : 4 connexions en parallèle pendant 8 secondes (une seule connexion sous-estime la fibre).
+    # Débit descendant : 4 connexions en parallèle, 8 secondes au plus, moins dès que le débit est stable (une seule connexion sous-estime la fibre).
     # Plusieurs serveurs de test : si l'un refuse (ex. « 429 : trop de demandes »), on passe au suivant.
     $NetErr = ''; $NetServer = ''
     try { Add-Type -AssemblyName System.Net.Http } catch {}
     $DownServers = @(
         @{ Name = 'OVHcloud';   Url = 'https://proof.ovh.net/files/100Mb.dat' }
-        @{ Name = 'Cloudflare'; Url = 'https://speed.cloudflare.com/__down?bytes=1000000' }
+        @{ Name = 'Cloudflare'; Url = 'https://speed.cloudflare.com/__down?bytes=25000000' }
         @{ Name = 'Tele2';      Url = 'http://speedtest.tele2.net/100MB.zip' }
     )
     $hc = $null
     try {
         $hh = New-Object System.Net.Http.HttpClientHandler
         $hc = New-Object System.Net.Http.HttpClient($hh)
-        $hc.Timeout = [TimeSpan]::FromSeconds(20)
-        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/5.02')
+        $hc.Timeout = [TimeSpan]::FromSeconds(6)   # attente de la réponse du serveur, pas du fichier
+        [void]$hc.DefaultRequestHeaders.UserAgent.TryParseAdd('DiagnosticPC/6.0')
         [Net.ServicePointManager]::DefaultConnectionLimit = 16
     } catch { $NetErr = 'Outil de mesure indisponible : ' + $_.Exception.Message }
     # Ouvre une connexion de téléchargement ; renvoie le flux, ou $null avec la raison dans $script:LastHttpErr
@@ -1839,9 +1849,18 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
             $streams = New-Object System.Collections.ArrayList; [void]$streams.Add($first)
             for ($c = 1; $c -lt 4; $c++) { $more = Open-Down $srv.Url; if ($more) { [void]$streams.Add($more) } }
             $bufs = @{}; $tasks = @{}
-            $tot = 0L; $sw = [Diagnostics.Stopwatch]::StartNew(); $k = 0
+            $tot = 0L; $sw = [Diagnostics.Stopwatch]::StartNew(); $k = 0; $marks = New-Object System.Collections.ArrayList
             try {
-                while ($sw.Elapsed.TotalSeconds -lt 8 -and $tot -lt 600MB -and $streams.Count) {
+                while ($sw.Elapsed.TotalSeconds -lt 8 -and ($tot -lt 250MB -or $sw.Elapsed.TotalSeconds -lt 2.2) -and $streams.Count) {
+                    # Un repère par demi-seconde : deux secondes de suite au même débit suffisent
+                    $now = $sw.Elapsed.TotalSeconds
+                    if ($now -ge 0.5 * ($marks.Count + 1)) {
+                        [void]$marks.Add(@($now, $tot)); $n0 = $marks.Count - 1
+                        if ($now -ge 3 -and $n0 -ge 4) {
+                            $v1 = ($marks[$n0][1] - $marks[$n0 - 2][1]) / ($marks[$n0][0] - $marks[$n0 - 2][0]); $v0 = ($marks[$n0 - 2][1] - $marks[$n0 - 4][1]) / ($marks[$n0 - 2][0] - $marks[$n0 - 4][0])
+                            if ($v0 -gt 0 -and [math]::Abs($v1 - $v0) / $v0 -lt 0.07) { break }
+                        }
+                    }
                     foreach ($st in @($streams)) {
                         if (-not $tasks.ContainsKey($st)) {
                             if (-not $bufs.ContainsKey($st)) { $bufs[$st] = New-Object byte[] 262144 }
@@ -1868,24 +1887,28 @@ if ($Online -and -not (Test-Off 'StepSpeed')) {
             $el = $sw.Elapsed.TotalSeconds
             foreach ($st in @($streams)) { try { $st.Dispose() } catch {} }
             # Moins de 2 secondes ou moins de 1 Mo : mesure pas fiable, on essaie le serveur suivant
-            if ($tot -ge 1MB -and $el -ge 2) { $Down = [math]::Round($tot * 8 / $el / 1e6, 1); $NetServer = $srv.Name; break }
+            if ($tot -ge 1MB -and $el -ge 2) {
+                # La première demi-seconde (démarrage des connexions) ne compte pas
+                $m0 = @(0.0, 0L); if ($marks.Count -and ($el - $marks[0][0]) -ge 1.5 -and $tot -gt $marks[0][1]) { $m0 = $marks[0] }
+                $Down = [math]::Round(($tot - $m0[1]) * 8 / ($el - $m0[0]) / 1e6, 1); $NetServer = $srv.Name; break
+            }
             $tried += ($srv.Name + ' : mesure interrompue')
         }
         if ($null -eq $Down -and -not $NetErr) { $NetErr = 'Aucun serveur de test n''a répondu (' + ($tried -join ' · ') + ').' }
     }
     Prog 65
-    # Débit montant : on envoie des données de test pendant 6 secondes au plus (100 Mo maximum).
+    # Débit montant : on envoie des données de test pendant 4 secondes au plus (50 Mo, ou une seconde sur une connexion très rapide).
     # Le temps est compté jusqu'à la réponse du serveur, pour ne pas mesurer seulement la mémoire tampon de Windows.
     try {
         $ub = New-Object byte[] 65536; (New-Object Random).NextBytes($ub)
         $rq = [Net.HttpWebRequest]::Create('https://speed.cloudflare.com/__up')
-        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/5.02'
+        $rq.Method = 'POST'; $rq.ContentType = 'application/octet-stream'; $rq.UserAgent = 'DiagnosticPC/6.0'
         $rq.SendChunked = $true; $rq.AllowWriteStreamBuffering = $false; $rq.Timeout = 20000; $rq.ReadWriteTimeout = 20000
         $sw = [Diagnostics.Stopwatch]::StartNew(); $sent = 0L; $k = 0
         $rs = $rq.GetRequestStream()
-        while ($sw.Elapsed.TotalSeconds -lt 6 -and $sent -lt 100MB) {
+        while ($sw.Elapsed.TotalSeconds -lt 4 -and ($sent -lt 50MB -or $sw.Elapsed.TotalSeconds -lt 1)) {
             $rs.Write($ub, 0, $ub.Length); $sent += $ub.Length; $k++
-            if ($k % 20 -eq 0) { Prog ([int](65 + $sw.Elapsed.TotalSeconds * 5)) }
+            if ($k % 20 -eq 0) { Prog ([int](65 + $sw.Elapsed.TotalSeconds * 8)) }
         }
         $rs.Close(); $rq.GetResponse().Close()
         $el = $sw.Elapsed.TotalSeconds
@@ -1900,6 +1923,8 @@ $fr = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
 function Fmt-Mbps($v) { if ($null -eq $v) { return 'Non mesuré' }; return ($v.ToString('N1', $fr) + ' Mbit/s') }
 if (-not $Online) {
     Add-Point $secNet 'Info' 'Pas d''Internet : vitesse non mesurée' '' 'Connecte le PC à Internet puis relance le diagnostic.'
+} elseif ($Metered -and -not (Test-Off 'StepSpeed')) {
+    Add-Point $secNet 'Info' 'Vitesse Internet non mesurée' 'Windows indique une connexion limitée (partage de téléphone ou forfait) : la mesure consommerait trop de données.' ''
 } elseif (Test-Off 'StepSpeed') {
     Add-Point $secNet 'Info' 'Vitesse Internet non mesurée' 'Cette mesure est désactivée dans l''onglet Paramètres.' ''
 } elseif ($null -ne $Down) {
@@ -1916,7 +1941,7 @@ Add-Html $secNet (Get-KV @(
     ,@('Connexion', $ConnTxt)
     ,@('Débit en réception', (Fmt-Mbps $Down))
     ,@('Débit en envoi', (Fmt-Mbps $Up))
-    ,@('Serveur de test (réception)', $(if ($NetServer) { $NetServer } elseif (Test-Off 'StepSpeed') { 'mesure désactivée' } else { 'aucun n''a répondu' }))
+    ,@('Serveur de test (réception)', $(if ($NetServer) { $NetServer } elseif (Test-Off 'StepSpeed') { 'mesure désactivée' } elseif ($Metered) { 'connexion limitée' } else { 'aucun n''a répondu' }))
     ,@('Temps de réponse Internet', $(if ($NetPing -and $null -ne $NetPing.Moy) { "$($NetPing.Moy) ms" } else { 'Non mesuré' }))
     ,@('Réponse de la box', $(if ($GwPing -and $null -ne $GwPing.Moy) { "$($GwPing.Moy) ms · $($GwPing.Perte) % perdu" } else { 'Non mesurée' }))
     ,@('Wi-Fi', $(if ($Wifi) { "$($Wifi.Signal) % · $($Wifi.Bande) · $($Wifi.Norme)" } else { '—' }))
@@ -1929,8 +1954,19 @@ $wg = Get-Command winget -CommandType Application | Select-Object -First 1
 if (-not $Online) { Draw-Step 3 'skip' 0 } elseif ($wg) { Draw-Step 3 'done' 100 } else { Draw-Step 3 'fail' 100 }
 $script:Done = 4; Draw-Total
 
-# Étape 5 : recherche
-$script:Cur = 4
+# Étape 5 : recherche. Windows Update cherche en même temps : sa réponse est lue à l'étape 6
+$script:Cur = 4; $wuJob = $null
+if ($Online -and -not (Test-Off 'StepUpd')) {
+    $wuJob = Start-Job -ScriptBlock {
+        $ses = New-Object -ComObject Microsoft.Update.Session
+        $res = $ses.CreateUpdateSearcher().Search("IsInstalled=0 and IsHidden=0")
+        foreach ($u in $res.Updates) {
+            $type = 'Windows'; $hw = ''
+            if ($u.Type -eq 2) { $type = 'Pilote'; try { $hw = [string]$u.DriverHardwareID } catch {} }
+            [pscustomobject]@{ Titre = $u.Title; Type = $type; Taille = [math]::Round($u.MaxDownloadSize / 1MB); Facultative = [bool]$u.BrowseOnly; Id = $u.Identity.UpdateID; Hw = $hw }
+        }
+    }
+}
 if ($Online -and $wg -and -not (Test-Off 'StepUpd')) {
     Draw-Step 4 'run' 2; Park
     $job = Start-Job -ArgumentList $wg.Source -ScriptBlock {
@@ -1960,17 +1996,8 @@ $script:Done = 5; Draw-Total
 # Étape 6 : Windows Update (Windows + pilotes)
 $script:Cur = 5
 $WuState = 'non vérifié'; $WuList = @(); $WuInstalled = 0; $WuReboot = $false; $WuTried = 0; $DrvFixed = @()
-if ($Online -and -not (Test-Off 'StepUpd')) {
+if ($wuJob) {
     Draw-Step 5 'run' 2; Park
-    $wuJob = Start-Job -ScriptBlock {
-        $ses = New-Object -ComObject Microsoft.Update.Session
-        $res = $ses.CreateUpdateSearcher().Search("IsInstalled=0 and IsHidden=0")
-        foreach ($u in $res.Updates) {
-            $type = 'Windows'; $hw = ''
-            if ($u.Type -eq 2) { $type = 'Pilote'; try { $hw = [string]$u.DriverHardwareID } catch {} }
-            [pscustomobject]@{ Titre = $u.Title; Type = $type; Taille = [math]::Round($u.MaxDownloadSize / 1MB); Facultative = [bool]$u.BrowseOnly; Id = $u.Identity.UpdateID; Hw = $hw }
-        }
-    }
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($wuJob.State -eq 'Running' -and $sw.Elapsed.TotalSeconds -lt 600) {
         Prog ([int][math]::Min(95, 2 + $sw.Elapsed.TotalSeconds * 1.2))
