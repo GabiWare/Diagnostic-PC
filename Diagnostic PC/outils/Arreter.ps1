@@ -98,7 +98,7 @@ if (-not $diag.Count) {
     Set-Done 'Aucun diagnostic en cours' 'Il n''y a rien à arrêter.' $true
 } else {
     $U.Title.Text = 'Arrêter le diagnostic ?'
-    $U.Body.Text = "Le diagnostic et tout ce qu'il a lancé (analyses, mises à jour, vérifications) vont être arrêtés tout de suite, sans afficher de résultats.`nUtilise ce bouton seulement si la fenêtre du logiciel ne répond plus : sinon, clique sur « Arrêter le diagnostic » dans le logiciel."
+    $U.Body.Text = "Le diagnostic et tout ce qu'il a lancé (analyses, mises à jour, vérifications) vont être arrêtés immédiatement, sans afficher de résultats.`nUtilisez ce bouton seulement si la fenêtre du logiciel ne répond plus : sinon, cliquez sur « Arrêter le diagnostic » dans le logiciel."
 }
 $U.BtnNo.Add_Click({ $Win.Close() })
 $U.BtnYes.Add_Click({
@@ -114,7 +114,7 @@ $U.BtnYes.Add_Click({
     if (Test-Path -LiteralPath $mp) { & $mp -Scan -Cancel 2>$null | Out-Null }
     Start-Sleep -Milliseconds 800
     $U.BtnYes.IsEnabled = $true
-    if ((Get-Diag).Count) { Set-Done 'Le diagnostic n''a pas pu être arrêté' 'Redémarre le PC pour l''arrêter.' $false }
+    if ((Get-Diag).Count) { Set-Done 'Le diagnostic n''a pas pu être arrêté' 'Redémarrez le PC pour l''arrêter.' $false }
     else { Set-Done 'Diagnostic arrêté' 'Une mise à jour Windows déjà en cours d''installation peut se terminer en arrière-plan : c''est voulu, l''interrompre pourrait abîmer Windows.' $true }
 })
 [void]$Win.ShowDialog()

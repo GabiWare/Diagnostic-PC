@@ -24,26 +24,20 @@ function Test-Lock([string]$name) {
     catch { $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; return ($e -is [UnauthorizedAccessException]) }
 }
 
-$Keys = @()
+$Keys = @(); $script:Reading = $false
 if ($Apercu) {
     $Keys = @([pscustomobject]@{ Num = 99; Uid = ''; Nom = 'Clé USB d''exemple'; Taille = 32GB; Externe = $false; Parts = @([pscustomobject]@{ Lettre = 'X:'; Label = 'EXEMPLE'; FS = 'exFAT'; Taille = 32GB; Libre = 20GB; Reserve = $false }) })
 } elseif ($Disk -match '^\d{1,4}$') {
     # Une seule vérification à la fois pour un même disque
     $first = $false; $lock = New-Object Threading.Mutex($true, "Local\DiagnosticPC_Cle_$Disk", [ref]$first); if (-not $first) { exit }
-    # Windows met quelques secondes à préparer la clé
-    $end = (Get-Date).AddSeconds(20)
-    while ((Get-Date) -lt $end) {
-        $Keys = @(Get-UsbKeys @() | ForEach-Object { $_ } | Where-Object { $_.Num -eq [int]$Disk })
-        if ($Keys.Count -and @($Keys[0].Parts | Where-Object { $_.Lettre -and $_.FS }).Count) { break }
-        Start-Sleep -Milliseconds 500
-    }
+    $script:Reading = $true   # la clé est lue dans la fenêtre, qui s'affiche aussitôt
 } else {
     # Ouverture de session : les clés déjà branchées, sauf celles déjà sûres et inchangées
     $safe = Read-UsbSafe $SafeFile
     $Keys = @(Get-UsbKeys @() | ForEach-Object { $_ } | Where-Object { -not $_.Externe -and -not ($safe[[string]$_.Uid] -and $safe[[string]$_.Uid].Sig -eq (Get-UsbPrint $_)) })
 }
 $Keys = @($Keys | Where-Object { @($_.Parts).Count })
-if (-not $Keys.Count -or (-not $Apercu -and (Test-Lock 'Global\DiagnosticPC_Usb'))) { exit }
+if ((-not $Keys.Count -and -not $script:Reading) -or (-not $Apercu -and (Test-Lock 'Global\DiagnosticPC_Usb'))) { exit }
 
 # Mode nuit ou jour, comme le logiciel
 $light = $false
@@ -94,93 +88,241 @@ $x = @'
           <TextBlock x:Name="Sub" FontSize="13" Foreground="#B2B2B7" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </DockPanel>
-      <Grid x:Name="BarBox" Height="6" Margin="0,16,0,0" Background="#202023"><Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="#3F8F78"/></Grid>
+      <TextBlock x:Name="Inf" FontSize="13" Foreground="#B2B2B7" Margin="0,12,0,0" TextWrapping="Wrap"/>
+      <DockPanel x:Name="BarRow" Margin="0,14,0,0">
+        <TextBlock x:Name="Pct" DockPanel.Dock="Right" FontSize="13" FontWeight="SemiBold" Foreground="#EBEBEC" Width="48" TextAlignment="Right"/>
+        <Grid x:Name="BarBox" Height="6" VerticalAlignment="Center" Background="#202023"><Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="#3F8F78"/></Grid>
+      </DockPanel>
+      <StackPanel x:Name="Steps" Margin="0,10,0,0"/>
       <TextBlock x:Name="Txt" FontSize="13" Foreground="#B2B2B7" Margin="0,12,0,0" TextWrapping="Wrap" MaxHeight="230"/>
       <StackPanel x:Name="Btns" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0"/>
     </StackPanel>
   </Border>
 </Window>
 '@
-if ($light) { foreach ($k in $Day.Keys) { $x = $x.Replace($k, $Day[$k]) } }
+# Fenêtre de détail, avec les mêmes boutons
+$xd = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Diagnostic PC · Détail de l'analyse" Width="780" MaxHeight="680" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" WindowStartupLocation="CenterScreen"
+        Topmost="True" ShowInTaskbar="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  $([regex]::Match($x, '(?s)<Window\.Resources>.*?</Window\.Resources>').Value)
+  <Border CornerRadius="22" Margin="14" BorderBrush="#3F8F78" BorderThickness="1" Padding="24,20">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2D2D30" Offset="0"/><GradientStop Color="#202022" Offset="1"/></LinearGradientBrush></Border.Background>
+    <DockPanel>
+      <StackPanel x:Name="DTop" DockPanel.Dock="Top" Background="Transparent">
+        <TextBlock Text="Résultat de l'analyse" FontSize="13" Foreground="#B2B2B7"/>
+        <TextBlock x:Name="DTtl" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        <TextBlock x:Name="DSub" FontSize="13" Foreground="#E1E1E5" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        <TextBlock x:Name="DSum" FontSize="13" Foreground="#B2B2B7" TextWrapping="Wrap" Margin="0,6,0,8"/>
+      </StackPanel>
+      <StackPanel x:Name="DBtns" DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0"/>
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><ScrollViewer.Resources><Style TargetType="ScrollBar"><Setter Property="Width" Value="8"/><Setter Property="MinWidth" Value="8"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Track x:Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="4" Background="#616165"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></ControlTemplate></Setter.Value></Setter></Style></ScrollViewer.Resources><StackPanel x:Name="DList" Margin="0,0,10,0"/></ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>
+"@
+if ($light) { foreach ($k in $Day.Keys) { $x = $x.Replace($k, $Day[$k]); $xd = $xd.Replace($k, $Day[$k]) } }
 $Win = [Windows.Markup.XamlReader]::Load([System.Xml.XmlReader]::Create((New-Object System.IO.StringReader $x)))
-$V = @{}; foreach ($n in 'Card', 'Ttl', 'Sub', 'BarBox', 'Bar', 'Txt', 'Btns') { $V[$n] = $Win.FindName($n) }
+$V = @{}; foreach ($n in 'Card', 'Ttl', 'Sub', 'Inf', 'BarRow', 'Pct', 'BarBox', 'Bar', 'Steps', 'Txt', 'Btns') { $V[$n] = $Win.FindName($n) }
 try { $Win.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object Uri (Join-Path $ScriptDir 'diagnostic.ico'))) } catch {}
 # En bas à droite, sans prendre la main sur ce que la personne est en train de faire
 $place = { $wa = [System.Windows.SystemParameters]::WorkArea; $Win.Left = $wa.Right - $Win.ActualWidth; $Win.Top = $wa.Bottom - $Win.ActualHeight }
 $Win.Add_ContentRendered($place); $Win.Add_SizeChanged($place)
 
-$S = [hashtable]::Synchronized(@{ Status = ''; Pct = 0; Cancel = $false; Light = $false })
-$script:Task = $null; $script:Index = -1; $script:Left = 0; $script:Letter = ''
-function Add-Button([string]$t, [scriptblock]$click, [string]$style = 'Btn') { $b = New-Object System.Windows.Controls.Button; $b.Style = $Win.FindResource($style); $b.Content = $t; $b.Add_Click($click); [void]$V.Btns.Children.Add($b) }
+$S = [hashtable]::Synchronized(@{ Status = ''; Pct = 0; Cancel = $false; Light = $false; Etape = 0 })
+$script:Task = $null; $script:Index = -1; $script:Left = 0; $script:Letter = ''; $script:Res = $null; $script:T0 = Get-Date
+function Get-Plural([int]$n, [string]$w) { return "$n $(if ($n -gt 1) { ($w -split ' ' | ForEach-Object { $_ + 's' }) -join ' ' } else { $w })" }
+function Get-Clean([string]$t) { return ($t -replace '[\u202A-\u202E\u2066-\u2069]', '□') }
+function New-Button([string]$t, [scriptblock]$click, [string]$style = 'Btn', $tag = $null) { $b = New-Object System.Windows.Controls.Button; $b.Style = $Win.FindResource($style); $b.Content = $t; $b.Tag = $tag; $b.Add_Click($click); return $b }
+function Add-Button([string]$t, [scriptblock]$click, [string]$style = 'Btn') { [void]$V.Btns.Children.Add((New-Button $t $click $style)) }
+function New-Line([string]$t, [double]$size, [string]$color, [string]$weight = 'Normal') {
+    $x = New-Object System.Windows.Controls.TextBlock; $x.Text = $t; $x.FontSize = $size; $x.FontWeight = $weight; $x.Foreground = Get-Brush $color; $x.TextWrapping = 'Wrap'; return $x
+}
 function Get-KeyText($k) { $p = @($k.Parts | Where-Object { $_.Lettre })[0]; $n = $(if ($p -and $p.Label) { $p.Label } else { $k.Nom }); return "$(if ($p) { $p.Lettre + '  ' })$n  ·  $(Format-UsbSize $k.Taille)" }
+function Get-KeyInfo($k) {
+    $vis = @($k.Parts | Where-Object { $_.FS }); $use = ($vis | ForEach-Object { $_.Taille - $_.Libre } | Measure-Object -Sum).Sum
+    $i = "Modèle : $($k.Nom)"
+    if ($vis.Count) { $i += "`nFormat : $(($vis | ForEach-Object { $_.FS } | Select-Object -Unique) -join ', ')  ·  $(Format-UsbSize $use) utilisés sur $(Format-UsbSize $k.Taille)" }
+    $h = @($k.Parts | Where-Object { -not $_.Lettre -and -not $_.Reserve }).Count; if ($h) { $i += "  ·  $(Get-Plural $h 'partition cachée')" }
+    return $i
+}
+
+# --- Étapes affichées pendant l'analyse : la personne voit toujours où elle en est
+$StepNames = 'Lecture de la clé', 'Contrôle de l''appareil', 'Contrôle des fichiers', 'Signature des programmes', 'Analyse antivirus'
+$script:StepRows = @(foreach ($n in $StepNames) {
+    $g = New-Object System.Windows.Controls.Grid; $g.Margin = '0,3,0,3'
+    foreach ($w in '26', 'Auto', '*') { $c = New-Object System.Windows.Controls.ColumnDefinition; $c.Width = [System.Windows.GridLengthConverter]::new().ConvertFromString($w); $g.ColumnDefinitions.Add($c) }
+    $ic = New-Line '' 13 '#B2B2B7'; $ic.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $ic.VerticalAlignment = 'Center'
+    $tx = New-Line $n 13 '#B2B2B7'; $dt = New-Line '' 13 '#B2B2B7'; $dt.HorizontalAlignment = 'Right'; $dt.TextWrapping = 'NoWrap'
+    [System.Windows.Controls.Grid]::SetColumn($tx, 1); [System.Windows.Controls.Grid]::SetColumn($dt, 2); [void]$g.Children.Add($ic); [void]$g.Children.Add($tx); [void]$g.Children.Add($dt); [void]$V.Steps.Children.Add($g)
+    @{ Ic = $ic; Tx = $tx; Dt = $dt }
+})
+function Update-Steps {
+    $e = [int]$S.Etape
+    for ($i = 0; $i -lt 5; $i++) {
+        $r = $script:StepRows[$i]; $skip = $i -eq 4 -and $S.Light
+        $r.Ic.Text = [string][char]$(if ($i -lt $e) { 0xE73E } elseif ($i -eq $e) { 0xE768 } else { 0xE915 })
+        $r.Ic.Foreground = Get-Brush $(if ($i -eq $e) { '#3F8F78' } elseif ($i -lt $e) { '#CDEFE2' } else { '#616165' })
+        $r.Tx.Foreground = Get-Brush $(if ($i -eq $e) { '#EBEBEC' } else { '#B2B2B7' }); $r.Tx.FontWeight = $(if ($i -eq $e) { 'SemiBold' } else { 'Normal' })
+        $r.Dt.Text = $(switch ($i) {
+            2 { if ($e -ge 2) { "$(Get-Plural ([int]$S.Nb) 'fichier')$(if ([int]$S.NbCaches) { ", dont $(Get-Plural ([int]$S.NbCaches) 'caché')" })" } }
+            3 { if ($e -ge 3) { if ([int]$S.SigT) { "$([int]$S.SigN) sur $([int]$S.SigT)" } else { 'aucun programme' } } }
+            4 { if ($skip) { 'non effectuée (plus de 100 Go)' } elseif ($e -eq 4) { 'en cours…' } }
+        })
+    }
+    $V.Pct.Text = "$([int]$S.Pct) %"; $V.Bar.Width = [math]::Max(0.0, $V.BarBox.ActualWidth * [int]$S.Pct / 100)
+    $l = ([string]$S.Status) -split "`n"; $cur = $(if ($e -in 2, 3 -and $l.Count -gt 1 -and $l[1]) { "En cours : $(Get-Clean $l[1])" } elseif ($e -eq 4) { 'Microsoft Defender analyse le contenu de la clé, archives comprises.' } elseif ($e -eq 1) { 'Recherche d''un clavier ou d''un réseau dissimulé dans la clé.' } else { 'Windows prépare la clé.' })
+    if ($cur.Length -gt 68) { $cur = $cur.Substring(0, 67) + '…' }
+    $n = [int]$S.Alertes
+    $V.Txt.Text = "$cur`nTemps écoulé : $(((Get-Date) - $script:T0).ToString('mm\:ss'))  ·  $(if ($n) { (Get-Plural $n 'anomalie détectée') } else { 'aucune anomalie à ce stade' })`n`nN'ouvrez pas cette clé avant la fin de l'analyse."
+}
+function Set-Busy([bool]$on) { foreach ($n in 'BarRow', 'Steps') { $V[$n].Visibility = $(if ($on) { 'Visible' } else { 'Collapsed' }) } }
+
 function Close-Result { $closeTimer.Stop(); Start-Next }
 function Open-Key { $closeTimer.Stop(); if ($script:Letter) { Start-Process explorer.exe -ArgumentList "$($script:Letter)\" }; Start-Next }
-function Open-Tool { $closeTimer.Stop(); Start-Process conhost.exe -ArgumentList ('--headless powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $ScriptDir 'Ouvrir.ps1') + '" -Page usbscan' + $(if ($script:Letter) { " -Drive $($script:Letter)" })); Start-Next }
+# La fenêtre reste au premier plan jusqu'à la réponse : sinon Windows cache sa demande d'autorisation dans la barre des tâches
+function Open-Tool { $closeTimer.Stop(); if (& (Join-Path $ScriptDir 'Ouvrir.ps1') -Page 'usbscan' -Drive $script:Letter) { Start-Next } }
 function Invoke-Eject {
     $closeTimer.Stop()
     try { (New-Object -ComObject Shell.Application).Namespace(17).ParseName("$($script:Letter)\").InvokeVerb('Eject') } catch {}
     $V.Ttl.Text = 'Éjection demandée à Windows'; $V.Ttl.Foreground = Get-Brush '#EBEBEC'; $V.Btns.Children.Clear()
-    $V.Txt.Text = 'Retire la clé quand Windows le confirme. Si elle apparaît toujours, débranche-la sans rien ouvrir.'
+    $V.Txt.Text = 'Retirez la clé dès que Windows le confirme. Si elle reste affichée, débranchez-la sans ouvrir aucun fichier.'
     Add-Button 'Fermer' { Close-Result }
 }
 # Le résultat sans risque se referme tout seul
 $closeTimer = New-Object System.Windows.Threading.DispatcherTimer; $closeTimer.Interval = [TimeSpan]::FromSeconds(1)
 $closeTimer.Add_Tick({ if ($Win.IsMouseOver) { $script:Left = 15; return }; $script:Left--; if ($script:Left -le 0) { Close-Result } })
 
+# --- Fenêtre de détail : chaque anomalie, son emplacement, la raison et ce qu'on peut faire
+$DetailLevels = @(@('Critique', 'Dangereux', '#F87171'), @('Attention', 'À vérifier', '#FBBF24'), @('Info', 'Pour information', '#CDEFE2'))
+function Get-DetailText($r, $k) {
+    $o = @("Diagnostic PC - Analyse de la clé USB", (Get-KeyText $k), (Get-KeyInfo $k), (Get-ScanSummary $r), '')
+    foreach ($i in @($r.Items)) { $o += "[$(@($DetailLevels | Where-Object { $_[0] -eq $i.Niveau })[0][1])] $(Get-Clean $i.Nom)"; if ($i.Path) { $o += "  Emplacement : $(Get-Clean $i.Path)" }; $o += '  ' + (([string]$i.Pourquoi) -replace "`n", "`r`n  "); $o += '' }
+    return ($o -join "`r`n")
+}
+function Get-ScanSummary($r) {
+    $av = @{ sain = 'aucune menace'; menaces = 'menaces détectées'; erreur = 'analyse non terminée'; indisponible = 'non disponible' }[[string]$r.Defender]; if (-not $av) { $av = 'non effectué' }
+    return "$(Get-Plural $r.Fichiers 'fichier vérifié'), dont $(Get-Plural $r.Caches 'caché')  ·  $(Get-Plural $r.Programmes 'programme')$(if ($r.NonSignes) { ", dont $($r.NonSignes) sans signature" })  ·  Antivirus : $av  ·  Durée : $([TimeSpan]::FromSeconds([int]$r.Duree).ToString('mm\:ss'))"
+}
+function Show-Detail {
+    $closeTimer.Stop(); $r = $script:Res; $k = $Keys[$script:Index]; if (-not $r) { return }
+    $script:Dw = [Windows.Markup.XamlReader]::Load([System.Xml.XmlReader]::Create((New-Object System.IO.StringReader $xd))); $Dw = $script:Dw
+    $D = @{}; foreach ($n in 'DTtl', 'DSub', 'DSum', 'DList', 'DBtns', 'DTop') { $D[$n] = $Dw.FindName($n) }
+    if ($Win.Icon) { $Dw.Icon = $Win.Icon }
+    $D.DTop.Add_MouseLeftButtonDown({ try { $script:Dw.DragMove() } catch {} }); $Dw.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Escape') { $s.Close() } })
+    $D.DTtl.Text = $V.Ttl.Text; $D.DTtl.Foreground = $V.Ttl.Foreground; $D.DSub.Text = (Get-KeyText $k) + "`n" + (Get-KeyInfo $k); $D.DSum.Text = Get-ScanSummary $r
+    if (-not @($r.Items).Count) { [void]$D.DList.Children.Add((New-Line 'Aucune anomalie n''a été relevée sur cette clé.' 14 '#EBEBEC')) }
+    foreach ($lv in $DetailLevels) {
+        $grp = @($r.Items | Where-Object { $_.Niveau -eq $lv[0] }); if (-not $grp.Count) { continue }
+        $h = New-Line "$($lv[1])  ($($grp.Count))" 15 $lv[2] 'SemiBold'; $h.Margin = '0,8,0,8'; [void]$D.DList.Children.Add($h)
+        foreach ($i in ($grp | Select-Object -First 200)) {
+            $b = New-Object System.Windows.Controls.Border; $b.CornerRadius = 14; $b.BorderThickness = 1; $b.BorderBrush = Get-Brush '#616165'; $b.Background = Get-Brush '#28282E'; $b.Padding = '16,12'; $b.Margin = '0,0,0,8'
+            $sp = New-Object System.Windows.Controls.StackPanel; $b.Child = $sp
+            [void]$sp.Children.Add((New-Line (Get-Clean $i.Nom) 14 '#EBEBEC' 'SemiBold'))
+            if ($i.Path) { $x = New-Line "Emplacement : $(Get-Clean $i.Path)" 12.5 '#B2B2B7'; $x.Margin = '0,3,0,0'; [void]$sp.Children.Add($x) }
+            $x = New-Line $i.Pourquoi 13 '#E1E1E5'; $x.Margin = '0,6,0,0'; [void]$sp.Children.Add($x)
+            $w = New-Object System.Windows.Controls.StackPanel; $w.Orientation = 'Horizontal'; $w.HorizontalAlignment = 'Right'; $w.Margin = '0,8,0,0'
+            if ($i.Msg) { $m = New-Line $i.Msg 13 '#CDEFE2' 'SemiBold'; $m.VerticalAlignment = 'Center'; [void]$w.Children.Add($m) }
+            if ($i.Path -match '^[A-Za-z]:' -and $i.Etat -ne 'ok') {
+                [void]$w.Children.Add((New-Button 'Ouvrir l''emplacement' { param($s, $e) try { Start-Process explorer.exe -ArgumentList ('/select,"' + $s.Tag.Path + '"') } catch {} } 'Btn' $i))
+                if ($i.Kind -eq 'file' -and $lv[0] -ne 'Info') { [void]$w.Children.Add((New-Button 'Supprimer' { param($s, $e) Remove-Found $s } 'Btn' $i)) }
+            }
+            if ($w.Children.Count) { [void]$sp.Children.Add($w) }
+            [void]$D.DList.Children.Add($b)
+        }
+        if ($grp.Count -gt 200) { [void]$D.DList.Children.Add((New-Line "… et $($grp.Count - 200) de plus. L'onglet Clé USB du logiciel permet de nettoyer ou de formater la clé." 13 '#B2B2B7')) }
+    }
+    [void]$D.DBtns.Children.Add((New-Button 'Copier le détail' { param($s, $e) try { [System.Windows.Clipboard]::SetText((Get-DetailText $script:Res $Keys[$script:Index])); $s.Content = 'Détail copié' } catch { $s.Content = 'Copie impossible' } }))
+    [void]$D.DBtns.Children.Add((New-Button 'Relancer l''analyse' { $script:Again = $true; $script:Dw.Close() }))
+    [void]$D.DBtns.Children.Add((New-Button 'Fermer' { $script:Dw.Close() } 'Main'))
+    $script:Again = $false; $Dw.Owner = $Win; [void]$Dw.ShowDialog(); $script:Dw = $null
+    if ($script:Again) { $script:Index--; Start-Next }
+}
+# Suppression en deux clics : une clé USB n'a pas de Corbeille
+function Remove-Found($btn) {
+    if ($btn.Content -eq 'Supprimer') { $btn.Content = 'Confirmer la suppression définitive'; $btn.Foreground = Get-Brush '#F87171'; return }
+    $i = $btn.Tag; $row = $btn.Parent
+    try { Remove-UsbFile $i.Path; $i.Etat = 'ok'; $i.Msg = 'Fichier supprimé.' } catch { if (Test-Path -LiteralPath $i.Path) { $i.Msg = 'Suppression impossible : ' + $_.Exception.Message } else { $i.Etat = 'ok'; $i.Msg = 'Ce fichier n''est plus sur la clé.' } }
+    $row.Children.Clear(); [void]$row.Children.Add((New-Line $i.Msg 13 $(if ($i.Etat -eq 'ok') { '#CDEFE2' } else { '#F87171' }) 'SemiBold'))
+}
+
 function Show-Result($r, [string]$err) {
-    $V.BarBox.Visibility = 'Collapsed'; $V.Btns.Children.Clear(); $k = $Keys[$script:Index]
+    Set-Busy $false; $V.Btns.Children.Clear(); $k = $Keys[$script:Index]; $script:Res = $r
     $crit = @($r.Items | Where-Object { $_.Niveau -eq 'Critique' }); $warn = @($r.Items | Where-Object { $_.Niveau -eq 'Attention' })
     $here = @([IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0, 2) }) -contains $script:Letter
-    $why = { param($l) (@($l | Select-Object -First 3 | ForEach-Object { '•  ' + ($_.Nom -replace '[\u202A-\u202E\u2066-\u2069]', '') + "`n    " + (([string]$_.Pourquoi) -split "`n")[0] }) + $(if (@($l).Count -gt 3) { "… et $(@($l).Count - 3) de plus" })) -join "`n" }
-    if ($script:Letter -and -not $here -and -not $Apercu) { $t = 'Clé débranchée'; $c = '#FBBF24'; $d = 'L''analyse n''a pas pu se terminer.'; Add-Button 'Fermer' { Close-Result } }
+    $why = { param($l) (@($l | Select-Object -First 3 | ForEach-Object { '•  ' + (Get-Clean $_.Nom) + "`n    " + (([string]$_.Pourquoi) -split "`n")[0] }) + $(if (@($l).Count -gt 3) { "… et $(@($l).Count - 3) de plus" })) -join "`n" }
+    if ($script:Letter -and -not $here -and -not $Apercu) { $t = 'Clé débranchée'; $c = '#FBBF24'; $d = 'L''analyse n''a pas pu être terminée.'; Add-Button 'Fermer' { Close-Result } }
     elseif ($crit.Count) {
-        $t = $(if ($crit.Count -gt 1) { "Danger : $($crit.Count) éléments dangereux" } else { 'Danger : 1 élément dangereux' }); $c = '#F87171'; $d = "N'ouvre rien sur cette clé.`n`n" + (& $why $crit)
-        Add-Button 'Fermer' { Close-Result }; Add-Button 'Voir le détail' { Open-Tool }; if ($script:Letter) { Add-Button 'Éjecter la clé' { Invoke-Eject } 'Main' }
+        $t = "Danger : $(Get-Plural $crit.Count 'élément dangereux')" -replace 'dangereuxs', 'dangereux'; $c = '#F87171'; $d = "N'ouvrez aucun fichier de cette clé.`n`n" + (& $why $crit) + $(if ($warn.Count) { "`n`nÉgalement : $(Get-Plural $warn.Count 'élément') à vérifier." })
+        Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Éjecter la clé' { Invoke-Eject } }; Add-Button 'Voir le détail' { Show-Detail } 'Main'
     }
     elseif (-not $r -or $r.Arrete -or $r.Defender -notin 'sain', 'menaces') {
         $t = 'Vérification incomplète'; $c = '#FBBF24'
-        $d = $(if ($r.Arrete) { 'Tu as arrêté l''analyse avant la fin.' } elseif (-not $r) { 'L''analyse a échoué. ' + $err } elseif ($S.Light) { 'Ce disque est très rempli : ses fichiers ont été contrôlés, mais l''antivirus n''a pas tout relu. Lance l''analyse complète dans le logiciel si tu ne le connais pas.' } else { 'Les fichiers ont été contrôlés, mais l''antivirus de Windows n''a pas pu vérifier la clé.' })
+        $d = $(if ($r.Arrete) { 'L''analyse a été arrêtée avant la fin.' } elseif (-not $r) { 'L''analyse a échoué. ' + $err } elseif ($S.Light) { 'Ce disque contient plus de 100 Go : ses fichiers ont été contrôlés, mais pas par l''antivirus. Lancez l''analyse complète si vous ne connaissez pas sa provenance.' } else { 'Les fichiers ont été contrôlés, mais l''antivirus de Windows n''a pas pu analyser la clé.' })
         if ($warn.Count) { $d += "`n`n" + (& $why $warn) }
-        Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } }; Add-Button 'Analyse complète' { Open-Tool } 'Main'
+        Add-Button 'Fermer' { Close-Result }; if ($r) { Add-Button 'Voir le détail' { Show-Detail } }; Add-Button 'Analyse complète' { Open-Tool } 'Main'
     }
     elseif ($warn.Count) {
-        $t = $(if ($warn.Count -gt 1) { "Aucun virus, mais $($warn.Count) éléments à vérifier" } else { 'Aucun virus, mais 1 élément à vérifier' }); $c = '#FBBF24'; $d = & $why $warn
-        Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } }; Add-Button 'Voir le détail' { Open-Tool } 'Main'
+        $t = "Aucun virus, $(Get-Plural $warn.Count 'élément') à vérifier"; $c = '#FBBF24'; $d = & $why $warn
+        Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } }; Add-Button 'Voir le détail' { Show-Detail } 'Main'
     }
     else {
-        $t = 'Aucun risque trouvé'; $c = '#CDEFE2'; $d = "$($r.Fichiers) fichier$(if ($r.Fichiers -gt 1) { 's' }) vérifié$(if ($r.Fichiers -gt 1) { 's' }), dont $($r.Caches) caché$(if ($r.Caches -gt 1) { 's' }). L'antivirus de Windows n'a rien trouvé."
-        Add-Button 'Fermer' { Close-Result }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } 'Main' }
+        $t = 'Aucun risque détecté'; $c = '#CDEFE2'; $d = "$(Get-Plural $r.Fichiers 'fichier vérifié'), dont $(Get-Plural $r.Caches 'caché'). L'antivirus de Windows n'a détecté aucune menace."
+        Add-Button 'Fermer' { Close-Result }; Add-Button 'Voir le détail' { Show-Detail }; if ($script:Letter) { Add-Button 'Ouvrir la clé' { Open-Key } 'Main' }
         $script:Left = 15; $closeTimer.Start()
     }
     $V.Ttl.Text = $t; $V.Ttl.Foreground = Get-Brush $c; $V.Card.BorderBrush = Get-Brush $c; $V.Txt.Text = $d
     if (-not $Apercu -and $k.Uid -and $r -and -not $r.Arrete -and -not $S.Light) { [void](Write-UsbSafe $SafeFile $k (Test-UsbClean $r)) }
 }
 
-$timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMilliseconds(300)
+# --- Travail en arrière-plan : lecture de la clé, puis analyse
+function Start-Work([string]$code, $arg) {
+    $rs = [RunspaceFactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.Open(); $rs.SessionStateProxy.SetVariable('S', $S)
+    $ps = [PowerShell]::Create(); $ps.Runspace = $rs
+    [void]$ps.AddScript([IO.File]::ReadAllText((Join-Path $ScriptDir 'CleUsb.ps1'))).AddStatement().AddScript($code).AddArgument($arg)
+    $script:Task = @{ PS = $ps; RS = $rs; H = $ps.BeginInvoke() }; $timer.Start()
+}
+$timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMilliseconds(200)
 $timer.Add_Tick({
-    $V.Bar.Width = [math]::Max(0.0, $V.BarBox.ActualWidth * [int]$S.Pct / 100)
-    $V.Txt.Text = "N'ouvre rien sur cette clé avant la fin.`n$((([string]$S.Status) -split "`n")[0])"
+    Update-Steps
     $t = $script:Task; if (-not $t -or -not $t.H.IsCompleted) { return }
     $timer.Stop(); $script:Task = $null; $res = $null; $err = ''
     try { $o = $t.PS.EndInvoke($t.H); if ($o.Count) { $res = $o[-1] } } catch { $err = $_.Exception.Message }
     try { $t.PS.Dispose(); $t.RS.Dispose() } catch {}
+    if ($script:Reading) {
+        $script:Reading = $false; $script:Keys = @($res.Cles | Where-Object { @($_.Parts).Count }); if ($script:Keys.Count) { Start-Next; return }
+        Set-Busy $false; $V.Btns.Children.Clear(); $V.Ttl.Text = 'Appareil USB non analysé'; $V.Ttl.Foreground = Get-Brush '#FBBF24'
+        $V.Txt.Text = 'Windows n''a trouvé aucune partition lisible : l''appareil a été retiré, ou il n''est pas formaté. L''onglet Clé USB du logiciel permet de le formater.'
+        Add-Button 'Fermer' { $Win.Close() } 'Main'; return
+    }
     Show-Result $res $err
 })
 function Start-Next {
     $script:Index++; if ($script:Index -ge $Keys.Count) { $Win.Close(); return }
-    $k = $Keys[$script:Index]; $script:Letter = [string]@($k.Parts | Where-Object { $_.Lettre } | ForEach-Object { $_.Lettre })[0]
-    $V.Ttl.Text = $(if ($k.Externe) { 'Disque USB détecté : vérification…' } else { 'Clé USB détectée : vérification…' }); $V.Ttl.Foreground = Get-Brush '#EBEBEC'; $V.Card.BorderBrush = Get-Brush '#3F8F78'
-    $V.Sub.Text = Get-KeyText $k; $V.BarBox.Visibility = 'Visible'; $V.Bar.Width = 0; $V.Txt.Text = 'N''ouvre rien sur cette clé avant la fin.'; $V.Btns.Children.Clear()
-    if ($Apercu) { Show-Result ([pscustomobject]@{ Items = @(); Arrete = $false; Defender = 'sain'; Fichiers = 128; Caches = 2 }) ''; $V.Sub.Text = 'Ceci est un exemple : aucune clé n''a été analysée.'; $V.Btns.Children.Clear(); Add-Button 'Fermer' { Close-Result } 'Main'; return }
-    Add-Button 'Arrêter l''analyse' { param($btn, $e) $S.Cancel = $true; $btn.IsEnabled = $false; $btn.Content = 'Arrêt en cours…' }
-    $S.Status = 'Préparation…'; $S.Pct = 0; $S.Cancel = $false
+    $k = $Keys[$script:Index]; $script:Letter = [string]@($k.Parts | Where-Object { $_.Lettre } | ForEach-Object { $_.Lettre })[0]; $script:Res = $null
+    $V.Ttl.Text = $(if ($k.Externe) { 'Analyse du disque USB en cours' } else { 'Analyse de la clé USB en cours' }) + $(if ($Keys.Count -gt 1) { " ($($script:Index + 1) sur $($Keys.Count))" }); $V.Ttl.Foreground = Get-Brush '#EBEBEC'; $V.Card.BorderBrush = Get-Brush '#3F8F78'
+    $V.Sub.Text = Get-KeyText $k; $V.Inf.Text = Get-KeyInfo $k; $V.Inf.Visibility = 'Visible'; $V.Btns.Children.Clear()
+    if ($Apercu) { Show-Result ([pscustomobject]@{ Items = @(); Arrete = $false; Defender = 'sain'; Fichiers = 128; Caches = 2; Programmes = 0; NonSignes = 0; Duree = 12 }) ''; $V.Sub.Text = 'Exemple : aucune clé n''a été analysée.'; $V.Btns.Children.Clear(); Add-Button 'Fermer' { Close-Result } 'Main'; return }
+    foreach ($n in 'Nb', 'NbCaches', 'SigN', 'SigT', 'Alertes', 'Pct') { $S[$n] = 0 }
+    $S.Status = ''; $S.Etape = 1; $S.Cancel = $false
     # Plus de 100 Go de fichiers : l'antivirus en aurait pour des heures, il est laissé au choix
     $S.Light = [bool](($k.Parts | Where-Object { $_.FS } | ForEach-Object { $_.Taille - $_.Libre } | Measure-Object -Sum).Sum -gt 100GB)
-    $rs = [RunspaceFactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.Open(); $rs.SessionStateProxy.SetVariable('S', $S)
-    $ps = [PowerShell]::Create(); $ps.Runspace = $rs
-    [void]$ps.AddScript([IO.File]::ReadAllText((Join-Path $ScriptDir 'CleUsb.ps1'))).AddStatement().AddScript('param($k) Invoke-UsbScan $k $S').AddArgument($k)
-    $script:Task = @{ PS = $ps; RS = $rs; H = $ps.BeginInvoke() }; $timer.Start()
+    Set-Busy $true; Update-Steps
+    Add-Button 'Arrêter l''analyse' { param($btn, $e) $S.Cancel = $true; $btn.IsEnabled = $false; $btn.Content = 'Arrêt en cours…' }
+    Start-Work 'param($k) Invoke-UsbScan $k $S' $k
 }
 $Win.Add_Closing({ if ($script:Task) { $S.Cancel = $true; try { [void]$script:Task.H.AsyncWaitHandle.WaitOne(6000) } catch {} } })
-$Win.Add_Loaded({ Start-Next })
+$Win.Add_Loaded({
+    if (-not $script:Reading) { Start-Next; return }
+    # Clé tout juste branchée : la fenêtre s'affiche aussitôt, pendant que Windows prépare la clé
+    $V.Ttl.Text = 'Appareil USB détecté'; $V.Sub.Text = 'Lecture des informations…'; $V.Inf.Visibility = 'Collapsed'; Update-Steps
+    Add-Button 'Fermer' { $Win.Close() }
+    Start-Work 'param($n) $end = (Get-Date).AddSeconds(20); $k = @()
+        while ((Get-Date) -lt $end -and -not $S.Cancel) {
+            $k = @(Get-UsbKeys @() | ForEach-Object { $_ } | Where-Object { $_.Num -eq $n })
+            if ($k.Count -and @($k[0].Parts | Where-Object { $_.Lettre -and $_.FS }).Count) { break }
+            Start-Sleep -Milliseconds 400
+        }
+        [pscustomobject]@{ Cles = $k }' ([int]$Disk)
+})
 [void]$Win.ShowDialog()

@@ -82,23 +82,23 @@ function Get-WingetReason([int]$code, [string]$text) {
     $r = [pscustomobject]@{ Ok = $false; Reboot = $false; NoRetry = $false; Msg = '' }
     switch ($hex) {
         '00000000' { $r.Ok = $true }
-        '8A150109' { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : redémarre le PC pour terminer.' }
+        '8A150109' { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : redémarrez le PC pour terminer.' }
         '8A15010B' { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : le PC va redémarrer pour terminer.' }
         '8A15010D' { $r.Ok = $true; $r.Msg = 'Déjà à jour.' }
         '8A15010E' { $r.Ok = $true; $r.Msg = 'Déjà à jour : une version plus récente est installée.' }
-        '8A150101' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est ouvert : ferme-le (regarde aussi près de l''horloge), puis réessaie.' }
-        '8A150111' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est utilisé par un autre programme : ferme les deux, puis réessaie.' }
-        '8A150103' { $r.NoRetry = $true; $r.Msg = 'Un de ses fichiers est utilisé : ferme le logiciel, puis réessaie.' }
-        '8A150102' { $r.NoRetry = $true; $r.Msg = 'Une autre installation est en cours : attends qu''elle finisse, puis réessaie.' }
+        '8A150101' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est ouvert : fermez-le (regardez aussi près de l''horloge), puis réessayez.' }
+        '8A150111' { $r.NoRetry = $true; $r.Msg = 'Le logiciel est utilisé par un autre programme : fermez les deux, puis réessayez.' }
+        '8A150103' { $r.NoRetry = $true; $r.Msg = 'Un de ses fichiers est utilisé : fermez le logiciel, puis réessayez.' }
+        '8A150102' { $r.NoRetry = $true; $r.Msg = 'Une autre installation est en cours : attendez qu''elle finisse, puis réessayez.' }
         '8A150105' { $r.NoRetry = $true; $r.Msg = 'Le disque est plein.' }
-        '8A150106' { $r.NoRetry = $true; $r.Msg = 'Pas assez de mémoire libre : ferme des logiciels, puis réessaie.' }
+        '8A150106' { $r.NoRetry = $true; $r.Msg = 'Pas assez de mémoire libre : fermez des logiciels, puis réessayez.' }
         '8A150107' { $r.NoRetry = $true; $r.Msg = 'La connexion Internet a été coupée pendant l''installation.' }
         '8A150008' { $r.NoRetry = $true; $r.Msg = 'Le téléchargement a échoué (connexion, ou fichier retiré du site de l''éditeur).' }
-        '8A15010A' { $r.NoRetry = $true; $r.Msg = 'Windows demande un redémarrage avant : redémarre le PC, puis réessaie.' }
+        '8A15010A' { $r.NoRetry = $true; $r.Msg = 'Windows demande un redémarrage avant : redémarrez le PC, puis réessayez.' }
         '8A15010C' { $r.NoRetry = $true; $r.Msg = 'Annulée dans la fenêtre du logiciel.' }
         '8A15010F' { $r.NoRetry = $true; $r.Msg = 'Bloquée par une règle de l''administrateur du PC (entreprise, école).' }
         '8A150113' { $r.NoRetry = $true; $r.Msg = 'Cette version n''est pas compatible avec ce PC.' }
-        '8A150011' { $r.NoRetry = $true; $r.Msg = 'Le fichier téléchargé n''est pas celui attendu : par sécurité, il a été refusé. Passe par le site de l''éditeur, ou réessaie dans quelques jours.' }
+        '8A150011' { $r.NoRetry = $true; $r.Msg = 'Le fichier téléchargé n''est pas celui attendu : par sécurité, il a été refusé. Passez par le site de l''éditeur, ou réessayez dans quelques jours.' }
         '8A150104' { $r.Msg = 'Il manque un composant dont le logiciel a besoin.' }
         '8A150110' { $r.Msg = 'Il manque un composant dont le logiciel a besoin.' }
         '8A150114' { $r.Msg = 'Ce logiciel ne se met pas à jour par-dessus l''ancienne version : passe par son site.' }
@@ -107,10 +107,10 @@ function Get-WingetReason([int]$code, [string]$text) {
         '8A150108' { $r.Msg = 'Le programme d''installation du logiciel a échoué.' }
         default {
             switch ($code) {
-                3010    { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : redémarre le PC pour terminer.' }
+                3010    { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : redémarrez le PC pour terminer.' }
                 1641    { $r.Ok = $true; $r.Reboot = $true; $r.Msg = 'Installée : le PC va redémarrer pour terminer.' }
                 1602    { $r.NoRetry = $true; $r.Msg = 'Annulée dans la fenêtre du logiciel.' }
-                1618    { $r.NoRetry = $true; $r.Msg = 'Une autre installation est en cours : attends qu''elle finisse, puis réessaie.' }
+                1618    { $r.NoRetry = $true; $r.Msg = 'Une autre installation est en cours : attendez qu''elle finisse, puis réessayez.' }
                 1603    { $r.Msg = 'Le programme d''installation du logiciel a échoué (erreur 1603).' }
                 default { $r.Msg = "Le programme d'installation a échoué (code 0x$hex)." }
             }
@@ -183,7 +183,7 @@ function Split-WingetList($list, [string]$file) {
     foreach ($w in @($list | Where-Object { $_ })) {
         if ([string]$w.Version -match '(?i)^(unknown|inconnue?)$') {
             [void]$skip.Add([pscustomobject]@{ Id = $w.Id; Nom = $w.Nom; Version = ''; Nouvelle = $w.Nouvelle; Url = $(if ($w.PSObject.Properties['Site']) { [string]$w.Site } else { Get-WingetSite '' '' $w.Nom })
-                Msg = 'Il ne donne pas sa version à Windows : impossible de savoir s''il est à jour, et winget refuse d''y toucher. Ouvre-le : beaucoup de ces logiciels se mettent à jour tout seuls.' }); continue
+                Msg = 'Il ne donne pas sa version à Windows : impossible de savoir s''il est à jour, et winget refuse d''y toucher. Ouvrez-le : beaucoup de ces logiciels se mettent à jour automatiquement.' }); continue
         }
         $m = $mem | Where-Object { $_.Id -eq $w.Id -and $_.Version -eq $w.Nouvelle } | Select-Object -First 1
         if ($m) { $old = $true; try { $old = ([datetime]$m.Date) -lt (Get-Date).AddDays(-30) } catch {}; if ($old) { $m = $null } }
@@ -216,7 +216,7 @@ function Invoke-WingetUpgrade([string]$exe, [string]$id, [string]$name, [string]
             $m = [regex]::Match($l.Text, '(?m)\s' + [regex]::Escape($id) + '\s+(\S+)')
             if ($m.Success -and $m.Groups[1].Value -ne $target -and $m.Groups[1].Value -notmatch '(?i)unknown' -and $l.Text.Substring($m.Index + $m.Length) -match ('\s' + [regex]::Escape($target) + '\s')) {
                 $na = $true
-                $x.Msg = "La version installée est la $($m.Groups[1].Value), pas la $target annoncée. Ferme complètement le logiciel et rouvre-le : beaucoup finissent leur mise à jour à ce moment-là. Sinon, cette version ne convient pas à ton installation (langue ou type) : passe par le site de l'éditeur."
+                $x.Msg = "La version installée est la $($m.Groups[1].Value), pas la $target annoncée. Fermez complètement le logiciel et rouvrez-le : beaucoup finissent leur mise à jour à ce moment-là. Sinon, cette version ne convient pas à votre installation (langue ou type) : passez par le site de l'éditeur."
                 $url = Get-WingetSite $exe $id $name
             }
         } catch {}

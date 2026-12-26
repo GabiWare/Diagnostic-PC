@@ -11,4 +11,4 @@ if (-not (Test-Path -LiteralPath $ui)) { exit 1 }
 $a = '--headless powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $ui + '" -UsbDrive ' + $PSScriptRoot.Substring(0, 2)
 if ($Page -match '^[a-z]{2,12}$') { $a += " -Page $Page" }
 if ($Drive -match '^([A-Za-z]):') { $a += " -Drive $($Matches[1]):" }
-try { Start-Process conhost.exe -Verb RunAs -ArgumentList $a -ErrorAction Stop } catch {}   # « Non » à Windows : rien ne se passe
+try { Start-Process conhost.exe -Verb RunAs -ArgumentList $a -ErrorAction Stop; return $true } catch { return $false }   # « Non » à Windows : rien ne se passe

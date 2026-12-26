@@ -26,10 +26,10 @@ function Get-SelfRelease {
     try { $r = Invoke-RestMethod "https://api.github.com/repos/$SelfRepo/releases/latest" -Headers @{ 'User-Agent' = 'DiagnosticPC'; Accept = 'application/vnd.github+json' } -TimeoutSec 20 -ErrorAction Stop }
     catch {
         if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { return [pscustomobject]@{ Etat = 'aucune'; Rel = $null; Texte = 'Aucune version n''est encore publiée.' } }
-        return [pscustomobject]@{ Etat = 'erreur'; Rel = $null; Texte = 'GitHub ne répond pas. Vérifie ta connexion, puis réessaie.' }
+        return [pscustomobject]@{ Etat = 'erreur'; Rel = $null; Texte = 'GitHub ne répond pas. Vérifiez votre connexion, puis réessayez.' }
     }
     $x = Read-SelfRelease $r
-    if (-not $x) { return [pscustomobject]@{ Etat = 'erreur'; Rel = $null; Texte = 'La dernière version publiée est incomplète. Réessaie plus tard.' } }
+    if (-not $x) { return [pscustomobject]@{ Etat = 'erreur'; Rel = $null; Texte = 'La dernière version publiée est incomplète. Réessayez plus tard.' } }
     return [pscustomobject]@{ Etat = 'ok'; Rel = $x; Texte = '' }
 }
 
@@ -48,7 +48,7 @@ function Test-SelfFolder([string]$root, [string]$tag) {
         if ($f.Name -match '\.\.|^[\\/]|:|^(?i)Rapports' -or ($f.Name -like '`[racine`]*' -and $f.Name -ne "[racine]\$SelfBat")) { throw "chemin refusé : $($f.Name)" }
         $p = Get-SelfPath $root $f.Name
         if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { throw "fichier absent : $($f.Name)" }
-        if ((Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash -ne [string]$f.Value) { throw "fichier abîmé ou modifié : $($f.Name)" }
+        if ((Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash -ne [string]$f.Value) { throw "fichier endommagé ou modifié : $($f.Name)" }
         if ($p -like '*.ps1') { $er = $null; [void][Management.Automation.Language.Parser]::ParseFile($p, [ref]$null, [ref]$er); if ($er.Count) { throw "script illisible : $($f.Name)" } }
     }
     foreach ($x in Get-ChildItem -LiteralPath $root -Recurse -File -Force) { $rel = $x.FullName.Substring($root.TrimEnd('\').Length + 1); if ($rel -ne 'outils\sceau.json' -and $names -notcontains $rel) { throw "fichier inattendu : $rel" } }
@@ -122,7 +122,7 @@ function Install-SelfUpdate($rel, [string]$root, [string]$current) {
             try { Invoke-WebRequest $rel.Url -OutFile $zip -UseBasicParsing -UserAgent 'DiagnosticPC' -TimeoutSec 60 -ErrorAction Stop; break }
             catch { if ($try -ge 2) { throw }; Start-Sleep -Seconds 2 }
         }
-        if ((Get-Item -LiteralPath $zip).Length -ne [long]$rel.Taille -or (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $rel.Sha) { throw 'le téléchargement est abîmé' }
+        if ((Get-Item -LiteralPath $zip).Length -ne [long]$rel.Taille -or (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $rel.Sha) { throw 'le téléchargement est endommagé' }
         return (Install-SelfZip $zip $root $rel.Tag $current)
     } finally { if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue } }
 }
